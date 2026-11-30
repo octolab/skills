@@ -33,4 +33,17 @@ export const products = {
       review: 'Writes a code, issue or security review report of a repository in one fixed form, and checks the form.',
     },
   },
+  reminders: {
+    emoji: '📅',
+    tagline: 'See every deadline coming.',
+    summary: 'Keep reminders as Markdown notes with a window from start to due, see what is hot on one timeline and let your agent propose a change you apply.',
+    install: 'brew install --formula octolab/tap/reminders',
+    guide: 'https://reminders.octolab.org/agents/',
+    releaseNotes: 'https://reminders.octolab.org/changelog/v{version}/',
+    embedded: true,
+    skills: {
+      reminders: 'Lists today’s windows, compares deadlines, creates and edits a note, completes, reopens and snoozes it through remindersctl or MCP.',
+      sync: 'Imports an Apple Reminders list into the vault or exports the vault to it, with a plan to review before anything is written.',
+    },
+  },
 }

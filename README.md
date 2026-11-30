@@ -114,5 +114,30 @@ maintainer skill status
 
 [maintainer]: https://maintainer.octolab.org/
 
+### 📅 [reminders][]
+
+See every deadline coming: read and change the working windows of Markdown
+reminders in your Obsidian vault, and move reminders to or from Apple
+Reminders.
+
+```bash
+claude plugin install reminders@octolab
+```
+
+```bash
+codex plugin add reminders@octolab
+```
+
+```bash
+npx skills add octolab/skills --skill reminders
+```
+
+```bash
+remindersctl skill install --agent claude-code
+remindersctl skill status
+```
+
+[reminders]: https://reminders.octolab.org/
+
 
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>

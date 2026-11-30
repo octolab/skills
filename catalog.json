@@ -24,6 +24,15 @@
       "homepage": "https://maintainer.octolab.org/",
       "license": "MIT",
       "keywords": ["github", "git", "checkouts", "workspace", "cli"]
+    },
+    "reminders": {
+      "repository": "tact-app/reminders",
+      "skill": "skills/reminders",
+      "extra-skills": ["sync"],
+      "description": "Teach your coding agent to read and change Markdown reminders with the Tact Reminders CLI and MCP tools",
+      "homepage": "https://reminders.octolab.org/",
+      "license": "MIT",
+      "keywords": ["reminders", "markdown", "obsidian", "deadlines", "cli"]
     }
   }
 }
