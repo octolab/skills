@@ -15,6 +15,11 @@
       "name": "maintainer",
       "description": "Teach your coding agent to keep a workspace of GitHub checkouts in step with the maintainer CLI",
       "source": "./plugins/maintainer"
+    },
+    {
+      "name": "reminders",
+      "description": "Teach your coding agent to read and change Markdown reminders with the Tact Reminders CLI and MCP tools",
+      "source": "./plugins/reminders"
     }
   ]
 }
