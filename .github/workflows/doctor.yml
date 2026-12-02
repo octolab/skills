@@ -2,10 +2,10 @@ name: doctor
 
 # A Pages domain or HTTPS change in Settings triggers no build: compare the
 # Pages configuration with .github/settings.json daily and smoke-test the
-# site, including a card for every tool that main publishes at its version.
-# While the repository variable HUB_PROVENANCE is 'on', it also checks the
-# provenance of every tool, so a bypass of skills-action or a publication the
-# catalog does not admit fails a scheduled run, which notifies the owner.
+# site, including a card for every tool that main holds at its version.
+# GitHub silences this schedule after 60 days without activity in the
+# repository; a publication is activity, and a silenced doctor shows on a
+# manual run (gh workflow run doctor.yml).
 
 on:
   schedule:
@@ -21,12 +21,6 @@ on:
 permissions:
   contents: read
 
-env:
-  HUB_PROVENANCE: ${{ vars.HUB_PROVENANCE }}
-  HUB_VARS: ${{ toJSON(vars) }}
-  HUB_MAINTAINERS: ${{ vars.HUB_MAINTAINERS }}
-  HUB_PROVENANCE_SINCE: ${{ vars.HUB_PROVENANCE_SINCE }}
-
 jobs:
   doctor:
     name: Diagnosing
@@ -36,18 +30,14 @@ jobs:
       pages: read
 
     steps:
-      # provenance needs the full history
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.1
-        with: { fetch-depth: 0 }
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24 }
 
       - name: Compare Pages with the settings
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/pages.mjs doctor
-      - name: Check provenance
-        if: ${{ !cancelled() && vars.HUB_PROVENANCE == 'on' }}
-        run: node .github/scripts/provenance.mjs

@@ -1,17 +1,15 @@
 name: cd.docs
 
-# Builds the catalog site in docs/ from the catalog itself and deploys it to
-# GitHub Pages at the domain of .github/settings.json, with HTTPS enforced. A
-# pull request builds it only; main deploys it and smoke-tests what Pages
-# serves, down to a card for every published tool at its version. A
-# publication commit of a tool's release touches plugins/ and catalog/, so a
-# new tool or version reaches the site with no hand in it. What a publisher
-# gets wrong is a warning and the tool shows from what is valid; what the
-# maintainer gets wrong, a maintainer record or docs/tiers.mjs, stops the
-# build (AGENTS.md, "The site"). While the repository variable
-# HUB_PROVENANCE is 'on', "Check provenance" fails on a tool that went
-# around skills-action or that the catalog does not admit, and the site
-# deploys without it.
+# Builds the catalog site with docs/hub/build.mjs from the files the hub holds
+# (plugins/, the records catalog/<tool>/index.json with their neighbors, the
+# history files history/<tool>/<tag>.json) and deploys it to GitHub Pages at
+# the domain of .github/settings.json. A pull request builds it only.
+#
+# It runs on a publication in the hub (a push to main that touches plugins/,
+# catalog/ or history/; skills-action commits with the token of the App, and
+# that push starts workflows) and by hand. It reads no index of another hub
+# and keeps no schedule: what the site shows about the other catalogs is what
+# each publisher passed in its record (delta Д4.5).
 
 on:
   pull_request:
@@ -20,9 +18,9 @@ on:
       - '.github/scripts/**'
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
-      - 'catalog.json'
       - 'catalog/**'
       - 'docs/**'
+      - 'history/**'
       - 'plugins/**'
   push:
     branches: [ main ]
@@ -30,12 +28,10 @@ on:
       - '.github/scripts/**'
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
-      - 'catalog.json'
       - 'catalog/**'
       - 'docs/**'
+      - 'history/**'
       - 'plugins/**'
-  schedule:
-    - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
   workflow_dispatch:
     inputs:
       reason:
@@ -44,27 +40,15 @@ on:
         default: manual healthcheck
         required: true
 
-# a newer push to a pull request replaces its build; on main the runs queue,
-# so a deployment and its smoke test are never cut off halfway
+# A newer push to a pull request replaces its build; on main nothing is
+# cancelled, the runs queue, so a deployment and its smoke test are never cut
+# off halfway.
 concurrency:
   group: docs-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
-
-# The build, the smoke test and the provenance check read the organization
-# variables shared with this repository (PUB_<NAME>, the gate of
-# skills-action) from the vars context, with no API call; HUB_PROVENANCE
-# turns the check on, HUB_MAINTAINERS, optional, lists the commit emails
-# whose commits are the maintainer's own, and HUB_PROVENANCE_SINCE, the sha
-# of main when the check was switched on, accepts that commit and its
-# ancestors as history.
-env:
-  HUB_PROVENANCE: ${{ vars.HUB_PROVENANCE }}
-  HUB_VARS: ${{ toJSON(vars) }}
-  HUB_MAINTAINERS: ${{ vars.HUB_MAINTAINERS }}
-  HUB_PROVENANCE_SINCE: ${{ vars.HUB_PROVENANCE_SINCE }}
 
 jobs:
   build:
@@ -73,57 +57,46 @@ jobs:
     permissions:
       contents: read
       pages: read
+    outputs:
+      sha: ${{ steps.checkout.outputs.sha }}
+      attempt: ${{ github.run_attempt }}
 
     steps:
-      # the release history of every tool comes from its <tool>--v* tags
+      # On main every build takes the head of main when it starts, a re-run
+      # of an old run too: building the commit of the event could deploy an
+      # older site over a newer one. A pull request builds its own commit.
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.1
-        with: { fetch-depth: 0 }
-      - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: docs/package-lock.json
+          ref: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'main') || github.sha }}
+          persist-credentials: false
+      - name: Remember the commit it builds
+        id: checkout
+        run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24 }
       - name: Set up GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
-        uses: actions/configure-pages@v6.0.0
-      # the build bakes the base path and the origin in: refuse a domain
-      # that .github/settings.json does not expect
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # the build bakes the domain in: refuse one .github/settings.json does
+      # not expect
       - name: Check the Pages domain
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: node .github/scripts/pages.mjs pages "${BASE_URL}"
-      - name: Resolve the preview URL
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
-        run: node .github/scripts/pages.mjs site-env >>"${GITHUB_ENV}"
 
-      - name: Test the site data, hub-kit, provenance and the Pages checks
-        run: node --test .github/scripts/*.test.mjs docs/catalog.test.mjs
-      # the tiers, the hero and every warning, as annotations of the run;
-      # a problem of a maintainer record or docs/tiers.mjs stops here. The
-      # token reads Formula/ of the tap and dist/ of install on main: a line
-      # that names one shows only once it holds the artifact.
-      - name: Read the catalog
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node docs/catalog.mjs
-      - name: Install dependencies
-        working-directory: docs
-        run: npm ci --no-audit --no-fund
+      - name: Test the build and the Pages checks
+        run: node --test --test-concurrency=1 .github/scripts/*.test.mjs docs/hub/*.test.mjs
+      # only the files of the hub: what a publisher got wrong is a warning,
+      # an annotation of the run, and the build goes on
       - name: Build the site
-        working-directory: docs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET: static
-          BASE_PATH: ${{ steps.pages.outputs.base_path || env.BASE_PATH }}
-          SITE_URL: ${{ steps.pages.outputs.base_url || env.SITE_URL }}
-        run: npm run build
+        run: node docs/hub/build.mjs --out dist
       - name: Upload the site
-        uses: actions/upload-pages-artifact@v5.0.0
-        with: { path: docs/dist }
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with: { path: dist }
 
   deploy:
     name: Deploying
@@ -139,39 +112,43 @@ jobs:
       pages: write
 
     steps:
-      - name: Deploy it to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5.0.1
-      # the full history tells which tools the site left out, while the
-      # provenance check is on
+      # the commit the build read tells which tools the page must show
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.1
-        with: { fetch-depth: 0 }
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: false
+      # A re-run of this job alone deploys the artifact of an earlier
+      # attempt, which may be older than the site live now, so refuse it and
+      # re-run all jobs instead. If main has moved
+      # under what the site reads, a push started a newer build, which
+      # deploys instead: do not put the older site over it.
+      - name: Refuse a superseded site
+        id: current
+        env:
+          BUILT: ${{ needs.build.outputs.sha }}
+          BUILT_ATTEMPT: ${{ needs.build.outputs.attempt }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          if [ "${BUILT_ATTEMPT}" != "${ATTEMPT}" ]; then
+            echo "deploy=false" >>"${GITHUB_OUTPUT}"
+            echo "::error::the site was built in attempt ${BUILT_ATTEMPT}, this is attempt ${ATTEMPT}: re-run all jobs, not the deployment alone"
+            exit 1
+          fi
+          git fetch --quiet origin main
+          if git diff --quiet "${BUILT}" FETCH_HEAD -- plugins catalog history docs .github/scripts .github/settings.json .github/workflows/cd.docs.yml; then
+            echo "deploy=true" >>"${GITHUB_OUTPUT}"
+          else
+            echo "deploy=false" >>"${GITHUB_OUTPUT}"
+            echo "::warning::main moved past ${BUILT} under what the site reads; the build of the newer commit deploys it"
+          fi
+      - name: Deploy it to GitHub Pages
+        if: steps.current.outputs.deploy == 'true'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       # Pages may serve the previous deployment for a few minutes: retries 20×15s
       - name: Smoke-test the site
+        if: steps.current.outputs.deploy == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node .github/scripts/pages.mjs smoke "${PAGE_URL}"
-
-  # For every file of plugins/<tool>/ and catalog/<tool>/, the last commit
-  # that changed it goes through provenance() of hub-kit with the
-  # organization variables (hub contract §5.3): a bot commit without the Publisher trailer of an octomation action
-  # went around skills-action, a publication from a repository the catalog
-  # does not admit is refused. Either fails here, and the daily doctor fails
-  # with it, while the build leaves the tool out and the site deploys without
-  # it. Off until the repository variable HUB_PROVENANCE is 'on': the
-  # publications before skills-action v0.3.0 carry no Publisher trailer.
-  provenance:
-    name: Check provenance
-    if: vars.HUB_PROVENANCE == 'on'
-    runs-on: ubuntu-24.04
-
-    steps:
-      - name: Checkout the repository
-        uses: actions/checkout@v7.0.1
-        with: { fetch-depth: 0 }
-      - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
-        with: { node-version: 24 }
-      - name: Check the provenance of every tool
-        run: node .github/scripts/provenance.mjs

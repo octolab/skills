@@ -21,7 +21,6 @@ permissions:
 env:
   CLAUDE_CODE_VERSION: 2.1.289
   CODEX_VERSION: 0.160.0
-  SKILLS_VERSION: 1.7.0
 
 jobs:
   check:
@@ -30,10 +29,21 @@ jobs:
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
       # ci.yml checks with the action and ci.install.yml inspects with it: one
       # version for both, whichever file a bump reaches.
+      # every uses: by SHA with its version (delta Д6, settings.json
+      # actions.sha_pinning_required), no exception
+      - name: Check that every action is pinned by its SHA
+        run: |
+          bad="$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows \
+            | grep -vE '@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+          if [ -n "${bad}" ]; then
+            echo "${bad}"
+            echo '::error::pin every action of .github/workflows as @<sha> # vX.Y.Z'
+            exit 1
+          fi
       - name: Check that the workflows pin one version of skills-action
         run: |
           pins="$(grep -rhoE 'uses:[[:space:]]*octomation/skills-action@[^[:space:]]+' .github/workflows | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
@@ -43,27 +53,58 @@ jobs:
             exit 1
           fi
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24 }
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
 
-      - name: Discover with the skills CLI
+      # the records, provenance.json, the digests of the skill folders and
+      # the <tool>--v* tags (fetch-depth: 0), plugin.json and
+      # marketplace.json: CONTRACT.md §7 of skills-action; transition reads
+      # the old forms too
+      - name: Check the records of the hub
+        uses: octomation/skills-action@ce0be4b71e7e7310c13be86822010c35d8d0816f # v0.3.0
+        with:
+          command: vet
+          mode: transition
+      # from skills-action, workflows/discovery.steps.yml: what the skills CLI
+      # finds against what the hub publishes (Д2), where check of v0.2 took
+      # the input discovery
+      - name: Set up Node.js for the skills CLI
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24 }
+
+      - name: List the skills with the skills CLI
         env:
+          SKILLS_VERSION: 1.9.0   # hub: the version of the skills CLI the hub pins
           DISABLE_TELEMETRY: '1'
         run: |
-          ( cd "$(mktemp -d)" && npx -y "skills@${SKILLS_VERSION}" add "${GITHUB_WORKSPACE}" \
-              --skill '*' -a claude-code --copy -y --json >"${RUNNER_TEMP}/skills.json" ) || true
-      # generated files, registry, payloads, digests, tags, claude plugin
-      # validate and the discovery result
-      - name: Check the catalog
-        uses: octomation/skills-action@v0.2.1
+          npm install --no-save --no-audit --no-fund --ignore-scripts --prefix "${RUNNER_TEMP}/skills-cli" "skills@${SKILLS_VERSION}"
+          node --input-type=module -e "
+            const m = await import(process.argv[1])
+            const warnings = []
+            const onWarning = (w) => warnings.push({ code: w?.code ?? null, message: String(w?.message ?? w) })
+            const s = await m.resolveSource(process.argv[2], { onWarning })
+            console.log(JSON.stringify({ version: m.version, source: s.source, skills: s.skills, warnings }, null, 2))
+            await s.dispose()
+          " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
+
+      - name: Compare it with the published skills
+        uses: octomation/skills-action@ce0be4b71e7e7310c13be86822010c35d8d0816f # v0.3.0
+        with:
+          command: discovery
+          listing: ${{ runner.temp }}/skills-listing.json
+
+      # vet does not run the validator of Claude Code, which check of v0.2 ran
+      - name: Validate the marketplace and the plugins with Claude Code
         env:
           CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
-        with:
-          command: check
-          discovery: ${{ runner.temp }}/skills.json
+        run: |
+          claude plugin validate "${GITHUB_WORKSPACE}"
+          for plugin in plugins/*/; do
+            claude plugin validate "${GITHUB_WORKSPACE}/${plugin%/}"
+          done
 
       # A directory marketplace loads plugins in place: this checks that the
       # manifests install, not the GitHub path users take (ci.install.yml does).

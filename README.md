@@ -65,49 +65,27 @@ A tool that embeds its skill installs the copy that matches the binary, offline:
 Use one channel per agent. Two copies of a skill — say, a plugin and an
 installed copy — both load, and an outdated one can mislead the agent.
 
-## 📦 Products
+## 📦 What the catalog holds
 
-Every tool of the catalog is on **<https://skills.octolab.org/>**, in its
-tier: a card for each product with a site of its own, a row for smaller
-tools and for the tools published a minute ago, with its skills, the
-binaries they support and its release history. The commands for one tool,
-`<tool>` standing for its name:
-
-```bash
-claude plugin install <tool>@octolab
-```
-
-```bash
-codex plugin add <tool>@octolab
-```
-
-```bash
-npx skills add octolab/skills --skill <tool>
-```
-
-A tool that embeds its skill installs it with its own binary, which is not
-always named after the tool: `remindersctl skill install --agent claude-code`
-for reminders. Each card on the site shows the command of its tool.
+Every tool, its skills, its version and how to install it are on
+**<https://skills.octolab.org/>**, grouped by theme, with a page per tool. The
+page is built from what the tools publish here; nothing in this README lists
+them by hand. The page of a tool lists every version the catalog published,
+with the command that keeps an agent on it.
 
 ## 🚪 How a tool gets in
 
-A tool publishes here with its release, through
-[skills-action](https://github.com/octomation/skills-action); from its v0.3.0
-on, no pull request to this repository is needed.
+A tool publishes its skills with its release, through
+[octomation/skills-action](https://github.com/octomation/skills-action). Until
+indexit, maintainer and reminders have moved to skills-action v0.3.0, no new tool
+is connected ([AGENTS.md](AGENTS.md#adding-a-tool)). To connect a tool, give your agent the action's skill,
+[`skills-action`](https://github.com/octomation/skills-action/tree/main/skills/skills-action):
+it sets up the tool's repository and names the two things only the owner of
+the organization grants, a token and the admission of the tool's name.
 
-- **Admission.** OctoLab admits a tool once, with an organization variable
-  `PUB_<TOOL>` = `<tool>=<owner>/<repo>` open to this repository. The action
-  refuses a tool it does not find there, before it writes anything, and says
-  how to admit it. Until skills-action v0.3.0 the gate is the `tools`
-  registry of [`catalog.json`](catalog.json).
-- **Description.** The tool describes itself in `.github/card.json`; each
-  publication writes it here as `catalog/<tool>/index.json`, next to the
-  plugin. A tool without one is shown as just published; the maintainers
-  keep some records by hand.
-- **Provenance.** Every publication commit names its source and its
-  publisher. Once the check is on, a tool that arrived around the action, or
-  from a repository the catalog does not admit, fails a check here and is
-  left off the site until the maintainers decide;
-  [AGENTS.md](AGENTS.md#a-red-provenance-check) says what to do.
+The catalog does not follow the tools' repositories: a new description, site
+or topic of a tool shows here with its next publication, its next release or
+a publication again of the same tag. [AGENTS.md](AGENTS.md) explains how the
+catalog works.
 
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>

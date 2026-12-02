@@ -7,36 +7,50 @@ is proven or moved into an issue.
 
 ## Watch
 
-### Dependencies of the site
+### The transition to skills-action v0.3.0
 
-- [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
-  the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
-  later, or drop it, and drop the katex and minimatch overrides its own
-  ranges cover. Proven when `npm audit` in `docs/` is clean and the site
-  builds.
-
-Overrides in `docs/package.json`:
-
-| Package | Override | Why |
-| --- | --- | --- |
-| katex | `^0.18.2` | advisories below 0.18.2; Nextra and mermaid ask for 0.16 |
-| minimatch | `^11.0.1` | advisories below 11.0.1; Nextra → ts-morph asks for 10 |
-| zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
-| @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
+- [ ] **When indexit, maintainer and reminders publish with v0.3.0**: each
+  publication writes a `published` record, its `neighbors` and the history
+  file of its version (`history/<tool>/<tag>.json`); `cd.docs` deploys and
+  the page of the tool lists the version. `tools` of `catalog.json` leaves
+  when no publisher pins v0.2.x, every tool whose manifests the last old
+  publication left off the rule has published again, and
+  `vet --mode strict` passes on main; then remove `tools` and switch
+  `mode: transition` to `mode: strict` in `ci.yml`.
+- [ ] **When the commit of the transition is on main**: the workflows pin
+  skills-action at `@ce0be4b71e7e7310c13be86822010c35d8d0816f # v0.3.0`,
+  the commit of its main that the tag v0.3.0 is to point at (check with
+  `gh api repos/octomation/skills-action/commits/v0.3.0 -q .sha` once the
+  tag is out; Dependabot moves the pin later). Turn on Settings →
+  Actions → require actions pinned to a full-length commit SHA
+  (`actions.sha_pinning_required` of `.github/settings.json`).
+  Proven when `ci` passes its step "Check that every action is pinned by its
+  SHA" and a run after the switch is not refused.
+- [ ] **On the first run of `ci` after the commit of the transition**: the
+  steps "List the skills with the skills CLI" and "Compare it with the
+  published skills" pass (skills CLI 1.9.0, `command: discovery`). If the CLI
+  changed its library API, the step names it; bump `SKILLS_VERSION`, the
+  line marked `# hub:`, only together with the version skills-action
+  supports.
+- [ ] **On the first run of `ci.install.yml` after the commit of the
+  transition** (the push runs it, the workflow changed): the step "Install
+  with the skills CLI" passes on skills CLI 1.9.0, which `ci.install.yml` now
+  shares with `ci.yml`; it was checked on 1.7.0. If the layout of
+  `.claude/skills` or `.agents/skills` moved, fix the paths, or pin 1.7.0
+  back here with the reason.
 
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.
 
-### After Dependabot fails or a security alert opens
+### After a long silence in the hub
 
-A security update of a transitive dependency of `docs/` fails with
-`security_update_not_possible` when its parent pins an older range.
+GitHub disables every scheduled workflow after 60 days without activity in
+the repository, `doctor.yml`, `ci.yml` and `ci.install.yml` alike, so
+nothing reports the silence. The site is not affected: it builds on a
+publication and by hand.
 
-- [ ] **Lift it with `overrides`** in `docs/package.json`, then `npm install`
-  and `npm audit` in `docs/`, and build the site. Proven when `npm ls <name>`
-  shows the patched version and the site builds; add a row to the table of
-  overrides above.
-- [ ] **When an override cannot be lifted** (the site breaks), dismiss the
-  alert as a tolerable risk with the reason and the upstream issue, and say
-  so in the table.
+- [ ] **Enable them** if no publication is near:
+  `gh workflow enable doctor.yml -R octolab/skills` (and `ci.yml`,
+  `ci.install.yml`), then `gh workflow run doctor.yml`. Proven when the run
+  passes.

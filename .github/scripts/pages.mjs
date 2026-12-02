@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 // The catalog site on GitHub Pages: what cd.docs.yml and doctor.yml check.
-// Adapted from octomation/skills-action, where it checks a documentation
-// site; here the site is one page that must show every tool the build shows,
-// at its version: the catalog of docs/catalog.mjs, validated and filtered as
-// the build does it. Zero dependencies: Node, git and, for doctor, gh.
+// The site is the folder docs/hub/build.mjs writes: a home page with a card
+// or a row per tool, a page per tool with its versions, site.css and its own
+// 404. The smoke test expects every tool the build
+// shows, at its version, read with docs/hub/read.mjs as the build reads it.
+// Zero dependencies: Node, git and, for doctor, gh.
 //
-//   pages.mjs site-env                          SITE_URL and BASE_PATH of a preview, from settings.json pages
 //   pages.mjs pages <base-url>                  the Pages URL matches settings.json pages
-//   pages.mjs smoke <site-url> [--retries <n>]  the deployed site serves its page, assets and the catalog
+//   pages.mjs smoke <site-url> [--retries <n>]  the deployed site serves its pages and every tool at its version
 //   pages.mjs doctor                            the Pages configuration on GitHub matches settings.json
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { loadCatalog } from '../../docs/catalog.mjs'
+import { SITE, readCatalog } from '../../docs/hub/read.mjs'
 
 export const SETTINGS = '.github/settings.json'
 
@@ -21,14 +21,11 @@ export function settings(file = SETTINGS) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 }
 
-// Every tool the page must show, with its version: the tools of the catalog
-// the build renders, from docs/catalog.mjs with the same checks and the same
-// filters. A plugin the build leaves out, for an unreadable provenance.json or
-// a provenance the check does not verify, is not expected; one without a
-// record is, under "Just published". What the other hubs hold changes no
-// tool, so they are not read. A maintainer's error throws, as in the build.
-export function expectedTools(root, options = {}) {
-  return loadCatalog(root, { hubs: null, ...options }).tools.map(({ tool, version }) => ({ tool, version }))
+// Every tool the page must show: the tools of the catalog as
+// docs/hub/read.mjs reads them for the build, the version of each from its
+// artifact (provenance.json).
+export function expectedTools(root = '.') {
+  return readCatalog({ root }).tools.map(({ name, version }) => ({ tool: name, version }))
 }
 
 // owner/name from GITHUB_REPOSITORY or the origin remote.
@@ -84,34 +81,26 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
   expect(home.status === 200 && home.type.includes('text/html'), `${site}: ${show(home)}, want an HTML page`)
   if (home.status !== 200) return errors
 
-  // A stale base path is exactly this: the page loads, its assets do not.
-  const assets = [...new Set(home.text.match(/(?:href|src)="([^"]*\/_next\/static\/[^"]+\.(?:css|js))"/g) || [])]
-    .map((a) => new URL(a.replace(/^(?:href|src)="|"$/g, ''), site).href)
-  expect(assets.length > 0, `${site}: no /_next/static assets referenced`)
-  for (const url of [assets.find((a) => a.endsWith('.css')), assets.find((a) => a.endsWith('.js'))].filter(Boolean)) {
+  // A stale base path is exactly this: the page loads, its stylesheet does not.
+  const css = home.text.match(/<link rel="stylesheet" href="([^"]+)"/)?.[1]
+  if (css) {
+    const url = new URL(css, site).href
     const r = await get(url, { method: 'HEAD' })
-    expect(r.status === 200, `${url}: ${show(r)}; the site was built for another base path, rebuild it`)
-  }
+    expect(r.status === 200 && r.type.includes('text/css'), `${url}: ${show(r)}, want the stylesheet; the site was built for another base path, rebuild it`)
+  } else errors.push(`${site}: no stylesheet linked`)
 
-  const og = home.text.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)?.[1]
-  if (og) {
-    expect(og.startsWith(site), `og:image ${og} is outside ${site}; SITE_URL is stale, rebuild the site`)
-    const r = await get(og, { method: 'HEAD' })
-    expect(r.status === 200 && r.type.startsWith('image/'), `${og}: ${show(r)}, want an image`)
-  } else {
-    errors.push(`${site}: no og:image`)
-  }
-
-  // The card or row of a tool carries its version (components/catalog.jsx):
-  // a publication that the site does not show yet means a stale deployment or
-  // a build that failed, on a maintainer record or docs/tiers.mjs.
+  // The card or row of a tool carries its version (docs/hub/render.mjs): a
+  // publication that the page does not show yet means a stale deployment
+  // or a build that failed.
   for (const { tool, version } of tools) {
     expect(home.text.includes(`data-tool="${tool}" data-version="${version}"`),
       `${site}: no card of ${tool} v${version}; rebuild the site, or fix what the failed cd.docs build names`)
+    const page = await get(new URL(`tools/${tool}/`, site).href)
+    expect(page.status === 200 && page.text.includes(`v${version}`), `${site}tools/${tool}/: ${page.status === 200 ? `no v${version} on it` : show(page)}, want the page of the tool at its version`)
   }
 
   const missing = await get(new URL('smoke-missing-page/', site).href)
-  expect(missing.status === 404 && missing.text.includes('/_next/static/'), `${site}smoke-missing-page/: ${show(missing)}, want the site's own 404`)
+  expect(missing.status === 404 && missing.text.includes('Not found · OctoLab skills'), `${site}smoke-missing-page/: ${show(missing)}, want the site's own 404`)
 
   // With HTTPS enforced, plain HTTP only redirects; so does the default
   // domain with a custom one.
@@ -120,11 +109,11 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
     expect([301, 302, 307, 308].includes(http.status) && http.location?.startsWith(site),
       `${site.replace(/^https:/, 'http:')}: ${show(http)} to ${http.location}, want a redirect to HTTPS; turn on Enforce HTTPS`)
   }
-  // og.png stands for any path: the redirect must keep it.
+  // site.css stands for any path: the redirect must keep it.
   if (fallback && fallback !== site) {
-    const r = await get(new URL('og.png', fallback).href)
-    expect([301, 302, 308].includes(r.status) && r.location === new URL('og.png', site).href,
-      `${fallback}og.png: ${show(r)} to ${r.location}, want a redirect to ${site}og.png`)
+    const r = await get(new URL('site.css', fallback).href)
+    expect([301, 302, 308].includes(r.status) && r.location === new URL('site.css', site).href,
+      `${fallback}site.css: ${show(r)} to ${r.location}, want a redirect to ${site}site.css`)
   }
   return errors
 }
@@ -176,29 +165,25 @@ async function doctor() {
   // a publication minutes before the run may still be deploying: retry 8×15s
   const errors = await smoke(pages.html_url, 8, { fallback: expectedSite(null, slug), https: want.https_enforced !== false, tools: expectedTools() })
   if (errors.length) errors.forEach((e) => fail(`site: ${e}`))
-  else ok(`site ${pages.html_url} serves its page, assets and every published tool`)
+  else ok(`site ${pages.html_url} serves its pages and every published tool`)
   return report
 }
 
 async function main([mode, ...rest]) {
   const retries = rest.includes('--retries') ? Number(rest[rest.indexOf('--retries') + 1]) : 20
   switch (mode) {
-    case 'site-env': {
-      const site = expectedSite(settings().pages, repoSlug())
-      if (!site) throw new Error('cannot resolve the Pages URL')
-      console.log(`SITE_URL=${site}`)
-      console.log(`BASE_PATH=${new URL(site).pathname.replace(/\/$/, '')}`)
-      return 0
-    }
     case 'pages': {
       const errors = pagesCheck(rest[0], settings().pages, repoSlug())
+      // the build writes SITE into the og:image of the pages
+      const expected = expectedSite(settings().pages, repoSlug())
+      if (expected && SITE !== expected) errors.push(`docs/hub/read.mjs SITE is ${SITE}, ${SETTINGS} expects ${expected}; change SITE with pages.cname`)
       errors.forEach((e) => console.error(`pages: ${e}`))
       return errors.length ? 1 : 0
     }
     case 'smoke': {
       const errors = await smoke(rest[0], retries, { fallback: expectedSite(null, repoSlug()), https: settings().pages?.https_enforced !== false, tools: expectedTools() })
       errors.forEach((e) => console.error(`smoke: ${e}`))
-      if (!errors.length) console.log(`smoke: ${slash(rest[0])} serves its page, assets and every published tool`)
+      if (!errors.length) console.log(`smoke: ${slash(rest[0])} serves its pages and every published tool`)
       return errors.length ? 1 : 0
     }
     case 'doctor': {
@@ -207,7 +192,7 @@ async function main([mode, ...rest]) {
       return report.some(([s]) => s === 'fail') ? 1 : 0
     }
     default:
-      console.error('usage: pages.mjs site-env | pages <base-url> | smoke <site-url> [--retries <n>] | doctor')
+      console.error('usage: pages.mjs pages <base-url> | smoke <site-url> [--retries <n>] | doctor')
       return 2
   }
 }

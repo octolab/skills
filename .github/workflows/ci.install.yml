@@ -30,7 +30,7 @@ permissions:
 env:
   CLAUDE_CODE_VERSION: 2.1.289
   CODEX_VERSION: 0.160.0
-  SKILLS_VERSION: 1.7.0
+  SKILLS_VERSION: 1.9.0   # the skills CLI of ci.yml (discovery.steps.yml)
 
 jobs:
   tags:
@@ -41,7 +41,7 @@ jobs:
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
       - name: Resolve the catalog tags
         id: tags
@@ -87,10 +87,10 @@ jobs:
 
     steps:
       - name: Checkout the tag
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: '${{ matrix.tag }}' }
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24 }
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
@@ -100,7 +100,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@v0.2.1
+        uses: octomation/skills-action@ce0be4b71e7e7310c13be86822010c35d8d0816f # v0.3.0
         with:
           command: inspect
           tool: ${{ matrix.tool }}

@@ -24,41 +24,33 @@ test('pagesCheck: refuses a domain that settings.json does not expect', () => {
   assert.match(pagesCheck('http://skills.octolab.org/', pages, 'octolab/skills')[0], /Enforce HTTPS/)
 })
 
-// expectedTools reads the catalog as the build does: a published tool
-// without a record is expected, under "Just published"; a plugin with an
-// unreadable provenance.json, or one the provenance check leaves out, is not.
-test('expectedTools: the tools the build shows, at their versions, and nothing it leaves out', () => {
+// expectedTools reads the catalog as the build does (docs/hub/read.mjs): a
+// published tool without a record is expected, at the version of its
+// provenance.json; a plugin folder without provenance.json is not a tool.
+test('expectedTools: the tools the build shows, at their versions', () => {
   const root = mkdtempSync(join(tmpdir(), 'catalog-'))
-  writeFileSync(join(root, 'catalog.json'), JSON.stringify({ marketplace: { name: 'octolab' } }))
   const plugin = (tool, provenance) => {
     mkdirSync(join(root, 'plugins', tool, 'skills', tool), { recursive: true })
-    writeFileSync(join(root, 'plugins', tool, 'skills', tool, 'SKILL.md'), `---\nname: ${tool}\nmetadata:\n  version: "0.4.2"\n---\n`)
-    if (provenance !== undefined) writeFileSync(join(root, 'plugins', tool, 'provenance.json'), provenance)
+    writeFileSync(join(root, 'plugins', tool, 'skills', tool, 'SKILL.md'), `---\nname: ${tool}\ndescription: A skill.\nmetadata:\n  version: "0.4.2"\n  tool: ${tool}\n  tool-version-range: ">=0.4.2 <0.5.0"\n---\n`)
+    if (provenance) writeFileSync(join(root, 'plugins', tool, 'provenance.json'), JSON.stringify(provenance))
   }
-  plugin('indexit', JSON.stringify({ version: '0.4.2', source: { repository: 'octopot/indexit', tag: 'v0.4.2', path: 'skills/indexit' } }))
-  plugin('broken', '{ not json')
+  plugin('indexit', { schema: 1, tool: 'indexit', version: '0.4.2', source: { repository: 'octopot/indexit', tag: 'v0.4.2', sha: 'a'.repeat(40), path: 'skills/indexit' }, digest: 'sha256:' + '0'.repeat(64), publisher: 'octomation/skills-action@v0.3.0' })
   plugin('draft')
-  const opts = { hero: [], hidden: new Map() }
-  assert.deepEqual(expectedTools(root, opts), [{ tool: 'indexit', version: '0.4.2' }])
-  assert.deepEqual(expectedTools(root, { ...opts, hidden: new Map([['indexit', ['bypass']]]) }), [], 'the site leaves out what provenance does not verify')
-  assert.throws(() => expectedTools(root, { ...opts, hero: ['ghost'] }), /HERO names ghost/, 'a maintainer error stops the smoke test as it stops the build')
+  assert.deepEqual(expectedTools(root), [{ tool: 'indexit', version: '0.4.2' }])
 })
 
-// The site as GitHub Pages serves it: the page with a card per tool, assets,
-// its own 404, an HTTPS redirect and the default domain redirecting to the
-// custom one.
-const cards = TOOLS.map((t) => `<article class="sk-card" id="${t.tool}" data-tool="${t.tool}" data-version="${t.version}">`).join('')
+// The site as GitHub Pages serves it: the page with a card per tool, its
+// stylesheet, a page per tool, its own 404, an HTTPS redirect
+// and the default domain redirecting to the custom one.
+const cards = TOOLS.map((t) => `<article class="card" id="${t.tool}" data-tool="${t.tool}" data-version="${t.version}">`).join('')
 function server(overrides = {}) {
-  const home = `<link href="/_next/static/css/a.css"><script src="/_next/static/chunks/b.js"></script>` +
-    `<meta property="og:image" content="${SITE}og.png">${cards}`
   const routes = {
-    [SITE]: { status: 200, type: 'text/html', text: home },
-    [`${SITE}_next/static/css/a.css`]: { status: 200, type: 'text/css' },
-    [`${SITE}_next/static/chunks/b.js`]: { status: 200, type: 'text/javascript' },
-    [`${SITE}og.png`]: { status: 200, type: 'image/png' },
-    [`${SITE}smoke-missing-page/`]: { status: 404, type: 'text/html', text: '<script src="/_next/static/x.js">' },
+    [SITE]: { status: 200, type: 'text/html', text: `<link rel="stylesheet" href="site.css">${cards}` },
+    [`${SITE}site.css`]: { status: 200, type: 'text/css; charset=utf-8' },
+    ...Object.fromEntries(TOOLS.map((t) => [`${SITE}tools/${t.tool}/`, { status: 200, type: 'text/html', text: `<h1>${t.tool}</h1><dd>v${t.version}</dd>` }])),
+    [`${SITE}smoke-missing-page/`]: { status: 404, type: 'text/html', text: '<title>Not found · OctoLab skills</title>' },
     'http://skills.octolab.org/': { status: 301, location: SITE },
-    [`${FALLBACK}og.png`]: { status: 301, location: `${SITE}og.png` },
+    [`${FALLBACK}site.css`]: { status: 301, location: `${SITE}site.css` },
     ...overrides,
   }
   return async (url) => ({ type: '', text: '', location: null, ...(routes[url] || { status: 404 }) })
@@ -71,9 +63,20 @@ test('smokeOnce: a healthy site passes', async () => {
 test('smokeOnce: a published version the page does not show fails', async () => {
   const tools = [{ tool: 'indexit', version: '0.4.3' }, { tool: 'pulse', version: '0.1.0' }]
   const errors = await smokeOnce(SITE, { fallback: FALLBACK, tools, get: server() })
-  assert.equal(errors.length, 2)
   assert.match(errors[0], /no card of indexit v0\.4\.3/)
-  assert.match(errors[1], /the failed cd\.docs build/)
+  assert.ok(errors.some((e) => /no card of pulse v0\.1\.0; rebuild the site, or fix what the failed cd\.docs build names/.test(e)), errors.join('\n'))
+  assert.ok(errors.some((e) => /tools\/pulse\/: HTTP 404/.test(e)), errors.join('\n'))
+})
+
+test('smokeOnce: a tool page of the previous deployment fails', async () => {
+  const get = server({ [`${SITE}tools/indexit/`]: { status: 200, type: 'text/html', text: '<dd>v0.0.1</dd>' } })
+  const errors = (await smokeOnce(SITE, { fallback: FALLBACK, tools: TOOLS, get })).join('\n')
+  assert.match(errors, /tools\/indexit\/: no v0\.4\.2 on it/)
+})
+
+test('smokeOnce: the site has no /index.json any more and does not need one', async () => {
+  const get = server({ [`${SITE}index.json`]: { status: 404 } })
+  assert.deepEqual(await smokeOnce(SITE, { fallback: FALLBACK, tools: TOOLS, get }), [])
 })
 
 test('smokeOnce: plain HTTP must redirect to HTTPS', async () => {
@@ -82,19 +85,15 @@ test('smokeOnce: plain HTTP must redirect to HTTPS', async () => {
   assert.match(errors[0], /Enforce HTTPS/)
 })
 
-test('smokeOnce: assets of another base path and a foreign og:image fail', async () => {
-  const get = server({
-    [`${SITE}_next/static/css/a.css`]: { status: 404 },
-    [SITE]: { status: 200, type: 'text/html', text: '<link href="/_next/static/css/a.css"><meta property="og:image" content="http://localhost:3000/og.png">' },
-  })
-  const errors = await smokeOnce(SITE, { fallback: FALLBACK, get })
-  assert.ok(errors.some((e) => /another base path/.test(e)), errors.join('\n'))
-  assert.ok(errors.some((e) => /SITE_URL is stale/.test(e)), errors.join('\n'))
+test('smokeOnce: a stylesheet of another base path fails', async () => {
+  const get = server({ [`${SITE}site.css`]: { status: 404 } })
+  const errors = (await smokeOnce(SITE, { fallback: FALLBACK, get })).join('\n')
+  assert.match(errors, /another base path/)
 })
 
 test('smokeOnce: the default domain must redirect, keeping the path', async () => {
-  const errors = await smokeOnce(SITE, { fallback: FALLBACK, tools: TOOLS, get: server({ [`${FALLBACK}og.png`]: { status: 200 } }) })
-  assert.match(errors.join('\n'), /want a redirect to https:\/\/skills\.octolab\.org\/og\.png/)
+  const errors = await smokeOnce(SITE, { fallback: FALLBACK, tools: TOOLS, get: server({ [`${FALLBACK}site.css`]: { status: 200 } }) })
+  assert.match(errors.join('\n'), /want a redirect to https:\/\/skills\.octolab\.org\/site\.css/)
 })
 
 test('smokeOnce: plain HTTP may stay when HTTPS is not enforced', async () => {
@@ -102,13 +101,13 @@ test('smokeOnce: plain HTTP may stay when HTTPS is not enforced', async () => {
   assert.deepEqual(await smokeOnce(SITE, { fallback: FALLBACK, https: false, tools: TOOLS, get }), [])
 })
 
-test('smokeOnce: no og:image and a 404 that is not the site\'s own fail', async () => {
+test('smokeOnce: no stylesheet and a 404 that is not the site\'s own fail', async () => {
   const get = server({
-    [SITE]: { status: 200, type: 'text/html', text: '<link href="/_next/static/css/a.css">' },
+    [SITE]: { status: 200, type: 'text/html', text: cards },
     [`${SITE}smoke-missing-page/`]: { status: 404, type: 'text/html', text: 'Not Found' },
   })
   const errors = (await smokeOnce(SITE, { fallback: FALLBACK, get })).join('\n')
-  assert.match(errors, /no og:image/)
+  assert.match(errors, /no stylesheet linked/)
   assert.match(errors, /want the site's own 404/)
 })
 

@@ -1,37 +1,84 @@
 {
-  "schema": 1,
-  "name": "maintainer",
+  "schema": 2,
+  "profile": "derived",
+  "repository_id": 325270885,
   "repository": "octomation/maintainer",
-  "title": "maintainer",
-  "emoji": "\ud83d\udc68\u200d\ud83d\udd27",
-  "tagline": "See all of your open source. Move it every day.",
-  "summary": "A local hub shows every checkout and every issue across your repositories in one place, and one CLI keeps the checkouts current and plans your next contribution.",
-  "site": "https://maintainer.octolab.org/",
-  "changelog": "https://maintainer.octolab.org/changelog/v{version}/",
-  "kind": "service",
-  "status": "active",
-  "icon": "icon.svg",
-  "og": "og.png",
-  "hub": {
-    "description": "Teach your coding agent to keep a workspace of GitHub checkouts in step with the maintainer CLI",
-    "embedded": true,
-    "extra-skills": [
-      "review"
-    ],
-    "guide": "https://maintainer.octolab.org/agents/",
-    "install": "brew install --formula octolab/tap/maintainer",
-    "keywords": [
-      "github",
-      "git",
-      "checkouts",
-      "workspace",
-      "cli"
-    ],
-    "skill": "skills/maintainer",
-    "skills": {
-      "maintainer": "Plans and applies fetch, reads status across checkouts, runs the local hub and plans contributions with the calendar.",
-      "review": "Writes a code, issue or security review report of a repository in one fixed form, and checks the form."
-    }
+  "tag": "v0.6.2",
+  "sha": "8b73de35768ff20dada7cd4930983e92c0513ba4",
+  "published_at": "2026-11-27T18:25:27Z",
+  "slogan": "Room to breathe",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
   },
-  "publisher": "maintainer"
+  "publisher": "octomation/skills-action@v0.3.0",
+  "project": {
+    "name": "maintainer",
+    "title": "I'm a maintainer",
+    "about": "Contribution assistant for open-source projects.",
+    "description": null,
+    "emoji": "👨‍🔧",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "service",
+    "theme": "dev-workflow",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "skills": [
+    {
+      "name": "maintainer",
+      "summary": null,
+      "platforms": null
+    },
+    {
+      "name": "review",
+      "summary": null,
+      "platforms": null
+    }
+  ],
+  "tool_version_range": ">=0.6.2 <0.7.0",
+  "platforms": null,
+  "surface": null,
+  "guide": null,
+  "neighbors": {
+    "brew": {
+      "url": "https://brew.octolab.org/maintainer/",
+      "install": [
+        {
+          "id": "brew",
+          "command": "brew install octolab/tap/maintainer"
+        }
+      ],
+      "service": true
+    },
+    "install": {
+      "url": "https://install.octolab.org/catalog/maintainer/",
+      "install": [
+        {
+          "id": "curl",
+          "command": "curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin"
+        }
+      ],
+      "since": "v0.6.2",
+      "platforms": [
+        "darwin/amd64",
+        "darwin/arm64",
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    "vanity": {
+      "url": "https://go.octolab.org/toolset/maintainer/",
+      "install": [
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/toolset/maintainer@v0.6.2"
+        }
+      ]
+    }
+  }
 }
