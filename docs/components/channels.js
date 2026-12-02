@@ -26,11 +26,13 @@ export const CHANNELS = {
     update: () => 'npx skills update',
     note: 'Any agent the skills CLI knows. Add -a claude-code -a codex to choose agents, -g for your user.',
   },
+  // The command is the tool's binary, which its record names (hub.binary):
+  // reminders installs its skill with remindersctl.
   binary: {
     label: 'The binary',
     register: null,
-    install: (t) => (t.embedded ? [`${t.tool} skill install --agent claude-code`] : []),
-    update: (t) => `${t.tool} skill status`,
+    install: (t) => (t.embedded ? [`${t.binary} skill install --agent claude-code`] : []),
+    update: (t) => `${t.binary} skill status`,
     updateLabel: 'Check',
     note: 'The binary installs the copy it embeds, offline, at its own version; use --agent codex for Codex.',
   },
