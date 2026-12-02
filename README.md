@@ -67,77 +67,47 @@ installed copy — both load, and an outdated one can mislead the agent.
 
 ## 📦 Products
 
-### 🗃️ [indexit][]
-
-Export Telegram dialogs, history and media as JSONL.
+Every tool of the catalog is on **<https://skills.octolab.org/>**, in its
+tier: a card for each product with a site of its own, a row for smaller
+tools and for the tools published a minute ago, with its skills, the
+binaries they support and its release history. The commands for one tool,
+`<tool>` standing for its name:
 
 ```bash
-claude plugin install indexit@octolab
+claude plugin install <tool>@octolab
 ```
 
 ```bash
-codex plugin add indexit@octolab
+codex plugin add <tool>@octolab
 ```
 
 ```bash
-npx skills add octolab/skills --skill indexit
+npx skills add octolab/skills --skill <tool>
 ```
 
-```bash
-indexit skill install --agent claude-code
-indexit skill status
-```
+A tool that embeds its skill installs it with its own binary, which is not
+always named after the tool: `remindersctl skill install --agent claude-code`
+for reminders. Each card on the site shows the command of its tool.
 
-[indexit]: https://indexit.octolab.org/
+## 🚪 How a tool gets in
 
-### 👨‍🔧 [maintainer][]
+A tool publishes here with its release, through
+[skills-action](https://github.com/octomation/skills-action); from its v0.3.0
+on, no pull request to this repository is needed.
 
-Keep a workspace of GitHub checkouts in step: plan and apply clones, refreshes
-and moves, and see local work across checkouts.
-
-```bash
-claude plugin install maintainer@octolab
-```
-
-```bash
-codex plugin add maintainer@octolab
-```
-
-```bash
-npx skills add octolab/skills --skill maintainer
-```
-
-```bash
-maintainer skill install --agent claude-code
-maintainer skill status
-```
-
-[maintainer]: https://maintainer.octolab.org/
-
-### 📅 [reminders][]
-
-See every deadline coming: read and change the working windows of Markdown
-reminders in your Obsidian vault, and move reminders to or from Apple
-Reminders.
-
-```bash
-claude plugin install reminders@octolab
-```
-
-```bash
-codex plugin add reminders@octolab
-```
-
-```bash
-npx skills add octolab/skills --skill reminders
-```
-
-```bash
-remindersctl skill install --agent claude-code
-remindersctl skill status
-```
-
-[reminders]: https://reminders.octolab.org/
-
+- **Admission.** OctoLab admits a tool once, with an organization variable
+  `PUB_<TOOL>` = `<tool>=<owner>/<repo>` open to this repository. The action
+  refuses a tool it does not find there, before it writes anything, and says
+  how to admit it. Until skills-action v0.3.0 the gate is the `tools`
+  registry of [`catalog.json`](catalog.json).
+- **Description.** The tool describes itself in `.github/card.json`; each
+  publication writes it here as `catalog/<tool>/index.json`, next to the
+  plugin. A tool without one is shown as just published; the maintainers
+  keep some records by hand.
+- **Provenance.** Every publication commit names its source and its
+  publisher. Once the check is on, a tool that arrived around the action, or
+  from a repository the catalog does not admit, fails a check here and is
+  left off the site until the maintainers decide;
+  [AGENTS.md](AGENTS.md#a-red-provenance-check) says what to do.
 
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>
