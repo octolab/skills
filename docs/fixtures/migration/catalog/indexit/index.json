@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "indexit",
+  "repository": "octopot/indexit",
+  "title": "indexit",
+  "emoji": "\ud83d\uddc3\ufe0f",
+  "tagline": "Your Telegram. Your data.",
+  "summary": "Export dialogs, history and media as JSONL, fetch messages by link and turn a post into a Markdown note whose photos keep displaying.",
+  "site": "https://indexit.octolab.org/",
+  "changelog": "https://indexit.octolab.org/changelog/v{version}/",
+  "kind": "service",
+  "status": "active",
+  "icon": null,
+  "og": null,
+  "hub": {
+    "binary": "indexit",
+    "description": "Teach your coding agent to export Telegram data with the indexit CLI",
+    "embedded": true,
+    "guide": "https://indexit.octolab.org/guide/agents/",
+    "install": "brew install --formula octolab/tap/indexit",
+    "keywords": [
+      "telegram",
+      "export",
+      "jsonl",
+      "cli"
+    ],
+    "skill": "skills/indexit",
+    "skills": {
+      "indexit": "Lists dialogs and forum topics, exports history as JSONL, downloads media and saves a post as a note with its photos."
+    }
+  },
+  "publisher": "maintainer"
+}

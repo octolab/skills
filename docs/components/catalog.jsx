@@ -1,22 +1,27 @@
 // The parts of the page drawn from the catalog at build time (catalog.mjs):
-// the counts of the hero, the install terminal, a card for every published
-// tool and the channels table. Server components: the data never reaches the
-// browser except as markup and the few fields the install commands need.
+// the counts of the hero, the install terminal of the hero tools, the tiers
+// with a card or a row for every published tool, and the channels table.
+// Server components: the data never reaches the browser except as markup and
+// the few fields the install commands need.
+// catalog() is a promise: it reads what the other hubs hold first.
 import { catalog, formatDate } from '../catalog.mjs'
 import { CATALOG, CHANNELS } from './channels'
 import { InstallTerminal, ToolCommand, Copy } from './install'
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-// Only what the client components read.
-const forClient = (t) => ({ tool: t.tool, install: t.install, embedded: Boolean(t.embedded), skills: t.skills.map((s) => ({ name: s.name, id: s.id })) })
+// Only what the client components read. embedded is null for a tool that
+// does not say.
+const forClient = (t) => ({ tool: t.tool, binary: t.binary, install: t.install, embedded: t.embedded, skills: t.skills.map((s) => ({ name: s.name, id: s.id })) })
 
-export function HeroInstall() {
-  return <InstallTerminal tools={catalog().tools.map(forClient)} />
+// The hero tools of docs/tiers.mjs, at most three.
+export async function HeroInstall() {
+  const c = await catalog()
+  return <InstallTerminal tools={c.hero.map(forClient)} whole={c.hero.length === c.tools.length} />
 }
 
-export function HeroNote() {
-  const c = catalog()
+export async function HeroNote() {
+  const c = await catalog()
   return (
     <p className="hero-note">
       {plural(c.tools.length, 'tool')} · {plural(c.skills, 'skill')}{c.releases > 0 && <> · {plural(c.releases, 'publication')}</>}
@@ -25,12 +30,12 @@ export function HeroNote() {
   )
 }
 
-export function Shelf() {
-  const { tools } = catalog()
+export async function Shelf() {
+  const { tools } = await catalog()
   return (
     <nav className="sk-shelf" aria-label="Tools in the catalog">
       {tools.map((t) => (
-        <a key={t.tool} href={`#${t.tool}`}><span aria-hidden="true">{t.emoji}</span><b>{t.tool}</b><span>v{t.version}</span></a>
+        <a key={t.tool} href={`#${t.anchor}`}><span aria-hidden="true">{t.emoji}</span><b>{t.tool}</b><span>v{t.version}</span></a>
       ))}
     </nav>
   )
@@ -64,7 +69,7 @@ function History({ tool }) {
 function ToolCard({ tool, index }) {
   const t = tool
   return (
-    <article className="sk-card" id={t.tool} data-tool={t.tool} data-version={t.version}>
+    <article className="sk-card" id={t.anchor} data-tool={t.tool} data-version={t.version}>
       <header className="sk-card-head">
         <span className="card-number">{String(index + 1).padStart(2, '0')} / {t.repository.toUpperCase()}</span>
         <span className="sk-stamp">v{t.version}{t.published && <> · <time dateTime={t.published}>{formatDate(t.published)}</time></>}</span>
@@ -72,8 +77,8 @@ function ToolCard({ tool, index }) {
       <div className="sk-card-body">
         <div className="sk-card-about">
           <h3><span className="sk-card-emoji" aria-hidden="true">{t.emoji}</span><a href={t.homepage}>{t.tool}</a></h3>
-          <p className="sk-tagline">{t.tagline}</p>
-          <p className="sk-summary">{t.summary}</p>
+          {t.tagline && <p className="sk-tagline">{t.tagline}</p>}
+          {t.summary && <p className="sk-summary">{t.summary}</p>}
           <div className="sk-card-links">
             <a className="button-primary" href={t.homepage}>{new URL(t.homepage).host} <span aria-hidden="true">↗</span></a>
             {t.releaseNotes && <a className="button-text" href={t.releaseNotes}>Release notes v{t.version} <span aria-hidden="true">↗</span></a>}
@@ -86,7 +91,7 @@ function ToolCard({ tool, index }) {
             {t.skills.map((s, i) => (
               <li key={s.name}>
                 <code>{s.id}</code>{i === 0 && <span className="sk-badge">main</span>}
-                <p>{s.summary}</p>
+                {s.summary && <p>{s.summary}</p>}
               </li>
             ))}
           </ul>
@@ -106,16 +111,57 @@ function ToolCard({ tool, index }) {
   )
 }
 
-export function Tools() {
-  const { tools } = catalog()
-  return <div className="sk-cards">{tools.map((t, i) => <ToolCard key={t.tool} tool={t} index={i} />)}</div>
+// A row of a lower tier: the facts of a card in one block, with the same
+// anchor and data attributes, which the smoke test of the site reads.
+function ToolRow({ tool, index }) {
+  const t = tool
+  return (
+    <article className="sk-row" id={t.anchor} data-tool={t.tool} data-version={t.version}>
+      <div className="sk-row-about">
+        <p className="card-number">{String(index + 1).padStart(2, '0')} / {t.repository.toUpperCase()}</p>
+        <h3>
+          {t.emoji && <span className="sk-card-emoji" aria-hidden="true">{t.emoji}</span>}<a href={t.homepage}>{t.tool}</a>
+          {!t.described && <span className="sk-badge">just published</span>}
+        </h3>
+        {(t.tagline || t.summary) && <p className="sk-summary">{t.tagline && <b>{t.tagline} </b>}{t.summary}</p>}
+        <p className="sk-row-skills">{t.skills.map((s) => <code key={s.name} title={s.summary ?? undefined}>{s.id}</code>)}</p>
+        <p className="sk-row-links">
+          <a href={t.catalogUrl}>{t.catalogTag}</a> · <a href={t.sourceUrl}>{t.source.repository}@{t.source.tag}</a>
+          {t.releaseNotes && <> · <a href={t.releaseNotes}>release notes</a></>}
+          {t.guide && <> · <a href={t.guide}>agent guide</a></>}
+        </p>
+      </div>
+      <div className="sk-row-install">
+        <span className="sk-stamp">v{t.version}{t.published && <> · <time dateTime={t.published}>{formatDate(t.published)}</time></>}</span>
+        <ToolCommand tool={forClient(t)} />
+      </div>
+    </article>
+  )
+}
+
+// The tiers of the page, in the order of catalog.mjs, each with its copy
+// from docs/tiers.mjs: products as cards, the others as rows, the earlier
+// ones collapsed. A tier without tools is not drawn.
+function Tier({ tier, from }) {
+  const head = <div className="sk-tier-head"><p className="eyebrow">{tier.eyebrow}</p><p>{tier.lead}</p></div>
+  const body = tier.id === 'products'
+    ? <div className="sk-cards">{tier.tools.map((t, i) => <ToolCard key={t.tool} tool={t} index={from + i} />)}</div>
+    : <div className="sk-rows">{tier.tools.map((t, i) => <ToolRow key={t.tool} tool={t} index={from + i} />)}</div>
+  if (tier.collapsed) return <details className="sk-tier" data-tier={tier.id}><summary>{head}</summary>{body}</details>
+  return <div className="sk-tier" data-tier={tier.id}>{head}{body}</div>
+}
+
+export async function Tools() {
+  const tiers = (await catalog()).tiers.filter((t) => t.tools.length)
+  const from = (i) => tiers.slice(0, i).reduce((n, t) => n + t.tools.length, 0)
+  return <>{tiers.map((tier, i) => <Tier key={tier.id} tier={tier} from={from(i)} />)}</>
 }
 
 // The channels table of the README, with real commands for one tool: the
-// first that embeds its skill, so that every channel has a command.
-export function Channels() {
-  const { tools } = catalog()
-  const t = tools.find((x) => x.embedded) || tools[0]
+// first hero tool that embeds its skill, so that every channel has a command.
+export async function Channels() {
+  const { hero, tools } = await catalog()
+  const t = [...hero, ...tools].find((x) => x.embedded) || tools[0]
   if (!t) return null
   const sample = { ...forClient(t) }
   return (
@@ -123,7 +169,7 @@ export function Channels() {
       {Object.entries(CHANNELS).map(([key, c], i) => {
         const steps = [
           c.register && ['Register once', c.register],
-          key === 'binary' && ['Get the tool', t.install],
+          key === 'binary' && t.install && ['Get the tool', t.install],
           ...c.install(sample).map((cmd) => [key === 'skills' ? 'Install by skill' : 'Install', cmd]),
           c.all && ['Or every skill', c.all],
           (key !== 'binary' || t.embedded) && [c.updateLabel || 'Update', c.update(sample)],
@@ -146,10 +192,10 @@ export function Channels() {
 }
 
 // Pinning, with the tag of the latest publication in the catalog.
-const latest = () => [...catalog().tools].sort((a, b) => (a.published || '').localeCompare(b.published || '')).at(-1)
+const latest = (tools) => [...tools].sort((a, b) => (a.published || '').localeCompare(b.published || '')).at(-1)
 
-export function Pin() {
-  const t = latest()
+export async function Pin() {
+  const t = latest((await catalog()).tools)
   if (!t) return null
   const code = [
     '# one skill at a release',

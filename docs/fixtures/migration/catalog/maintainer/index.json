@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "name": "maintainer",
+  "repository": "octomation/maintainer",
+  "title": "maintainer",
+  "emoji": "\ud83d\udc68\u200d\ud83d\udd27",
+  "tagline": "Keep the little things moving.",
+  "summary": "Keep a workspace of GitHub checkouts in step, see local work across them in a local hub and plan your next contribution.",
+  "site": "https://maintainer.octolab.org/",
+  "changelog": "https://maintainer.octolab.org/changelog/v{version}/",
+  "kind": "service",
+  "status": "active",
+  "icon": null,
+  "og": null,
+  "hub": {
+    "binary": "maintainer",
+    "description": "Teach your coding agent to keep a workspace of GitHub checkouts in step with the maintainer CLI",
+    "embedded": true,
+    "extra-skills": [
+      "review"
+    ],
+    "guide": "https://maintainer.octolab.org/agents/",
+    "install": "brew install --formula octolab/tap/maintainer",
+    "keywords": [
+      "github",
+      "git",
+      "checkouts",
+      "workspace",
+      "cli"
+    ],
+    "skill": "skills/maintainer",
+    "skills": {
+      "maintainer": "Plans and applies fetch, reads status across checkouts, runs the local hub and plans contributions with the calendar.",
+      "review": "Writes a code, issue or security review report of a repository in one fixed form, and checks the form."
+    }
+  },
+  "publisher": "maintainer"
+}

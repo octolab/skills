@@ -77,27 +77,29 @@ export function ChannelSwitch({ label = 'Your agent', compact = false }) {
 // commands, the count and the skills the agent learns all come from one list.
 const reached = (channel, tools) => (channel === 'binary' ? tools.filter((t) => t.embedded) : tools)
 
-function heroLines(channel, tools) {
+// A tool that does not say how to get its binary shows no such line.
+function heroLines(channel, tools, whole) {
   const c = CHANNELS[channel]
-  if (channel === 'skills') return [c.all]
-  if (channel === 'binary') return tools.flatMap((t) => [t.install, ...c.install(t)])
+  if (channel === 'skills') return whole ? [c.all] : tools.flatMap((t) => c.install(t))
+  if (channel === 'binary') return tools.flatMap((t) => [t.install, ...c.install(t)]).filter(Boolean)
   return [c.register, ...tools.flatMap((t) => c.install(t))]
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 'S'}`
 
-// The hero: everything the catalog holds, for the chosen agent.
-export function InstallTerminal({ tools: all }) {
+// The hero: the tools of docs/tiers.mjs, for the chosen agent; whole when
+// they are everything the catalog holds.
+export function InstallTerminal({ tools: all, whole = true }) {
   const channel = useChannel()
   const c = CHANNELS[channel]
   const tools = reached(channel, all)
-  const lines = heroLines(channel, tools)
+  const lines = heroLines(channel, tools, whole)
   const shows = tools.flatMap((t) => t.skills.map((s) => (channel === 'skills' || channel === 'binary' ? s.name : s.id)))
   return (
     <div className="sk-hero-demo">
       <ChannelSwitch label="Install for" />
       <div className="workflow-terminal sk-terminal">
-        <div className="workflow-title"><span><span aria-hidden="true">● ● ●</span>{c.label} · install the catalog</span><span>{plural(tools.length, 'TOOL')}</span></div>
+        <div className="workflow-title"><span><span aria-hidden="true">● ● ●</span>{c.label}{whole ? ' · install the catalog' : ' · install the featured tools'}</span><span>{plural(tools.length, 'TOOL')}</span></div>
         <div className="workflow-command-row">
           <pre className="workflow-command">{lines.length
             ? lines.map((line, i) => <span key={i} className="sk-line"><span aria-hidden="true">$ </span>{line}{'\n'}</span>)
@@ -121,7 +123,7 @@ export function ToolCommand({ tool }) {
   const channel = useChannel()
   const c = CHANNELS[channel]
   let lines = [...(c.register ? [c.register] : []), ...c.install(tool)]
-  if (channel === 'binary') lines = [tool.install, ...lines]
+  if (channel === 'binary') lines = [tool.install, ...lines].filter(Boolean)
   return (
     <div className="sk-tool-install">
       <ChannelSwitch label={`Install ${tool.tool} for`} compact />
@@ -129,7 +131,7 @@ export function ToolCommand({ tool }) {
         <code>{lines.map((l, i) => <span key={i}>{l}{'\n'}</span>)}</code>
         <Copy text={lines.join('\n')} label={`install ${tool.tool} with ${c.label}`} />
       </div>
-      {channel === 'binary' && !tool.embedded && <p className="sk-tool-note">{tool.tool} does not embed its skill: pick another channel.</p>}
+      {channel === 'binary' && !tool.embedded && <p className="sk-tool-note">{tool.embedded === false ? `${tool.tool} does not embed its skill` : `${tool.tool} is not described yet`}: pick another channel.</p>}
     </div>
   )
 }
