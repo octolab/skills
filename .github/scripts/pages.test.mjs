@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { expectedSite, pagesCheck, published, smoke, smokeOnce } from './pages.mjs'
+import { expectedSite, expectedTools, pagesCheck, smoke, smokeOnce } from './pages.mjs'
 
 const SITE = 'https://skills.octolab.org/'
 const FALLBACK = 'https://octolab.github.io/skills/'
@@ -24,13 +24,24 @@ test('pagesCheck: refuses a domain that settings.json does not expect', () => {
   assert.match(pagesCheck('http://skills.octolab.org/', pages, 'octolab/skills')[0], /Enforce HTTPS/)
 })
 
-test('published: every plugin with a provenance record, with its version', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'plugins-'))
-  mkdirSync(join(dir, 'indexit'))
-  writeFileSync(join(dir, 'indexit', 'provenance.json'), JSON.stringify({ version: '0.4.2' }))
-  mkdirSync(join(dir, 'draft'))
-  assert.deepEqual(published(dir), [{ tool: 'indexit', version: '0.4.2' }])
-  assert.deepEqual(published(join(dir, 'missing')), [])
+// expectedTools reads the catalog as the build does: a published tool
+// without a record is expected, under "Just published"; a plugin with an
+// unreadable provenance.json, or one the provenance check leaves out, is not.
+test('expectedTools: the tools the build shows, at their versions, and nothing it leaves out', () => {
+  const root = mkdtempSync(join(tmpdir(), 'catalog-'))
+  writeFileSync(join(root, 'catalog.json'), JSON.stringify({ marketplace: { name: 'octolab' } }))
+  const plugin = (tool, provenance) => {
+    mkdirSync(join(root, 'plugins', tool, 'skills', tool), { recursive: true })
+    writeFileSync(join(root, 'plugins', tool, 'skills', tool, 'SKILL.md'), `---\nname: ${tool}\nmetadata:\n  version: "0.4.2"\n---\n`)
+    if (provenance !== undefined) writeFileSync(join(root, 'plugins', tool, 'provenance.json'), provenance)
+  }
+  plugin('indexit', JSON.stringify({ version: '0.4.2', source: { repository: 'octopot/indexit', tag: 'v0.4.2', path: 'skills/indexit' } }))
+  plugin('broken', '{ not json')
+  plugin('draft')
+  const opts = { hero: [], hidden: new Map() }
+  assert.deepEqual(expectedTools(root, opts), [{ tool: 'indexit', version: '0.4.2' }])
+  assert.deepEqual(expectedTools(root, { ...opts, hidden: new Map([['indexit', ['bypass']]]) }), [], 'the site leaves out what provenance does not verify')
+  assert.throws(() => expectedTools(root, { ...opts, hero: ['ghost'] }), /HERO names ghost/, 'a maintainer error stops the smoke test as it stops the build')
 })
 
 // The site as GitHub Pages serves it: the page with a card per tool, assets,
@@ -62,7 +73,7 @@ test('smokeOnce: a published version the page does not show fails', async () => 
   const errors = await smokeOnce(SITE, { fallback: FALLBACK, tools, get: server() })
   assert.equal(errors.length, 2)
   assert.match(errors[0], /no card of indexit v0\.4\.3/)
-  assert.match(errors[1], /docs\/products\.mjs/)
+  assert.match(errors[1], /the failed cd\.docs build/)
 })
 
 test('smokeOnce: plain HTTP must redirect to HTTPS', async () => {

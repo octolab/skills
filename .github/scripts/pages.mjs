@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The catalog site on GitHub Pages: what cd.docs.yml and doctor.yml check.
 // Adapted from octomation/skills-action, where it checks a documentation
-// site; here the site is one page that must show every published tool at the
-// version plugins/<tool>/provenance.json records. Zero dependencies: Node,
-// git and, for doctor, gh.
+// site; here the site is one page that must show every tool the build shows,
+// at its version: the catalog of docs/catalog.mjs, validated and filtered as
+// the build does it. Zero dependencies: Node, git and, for doctor, gh.
 //
 //   pages.mjs site-env                          SITE_URL and BASE_PATH of a preview, from settings.json pages
 //   pages.mjs pages <base-url>                  the Pages URL matches settings.json pages
@@ -11,8 +11,9 @@
 //   pages.mjs doctor                            the Pages configuration on GitHub matches settings.json
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { loadCatalog } from '../../docs/catalog.mjs'
 
 export const SETTINGS = '.github/settings.json'
 
@@ -20,13 +21,14 @@ export function settings(file = SETTINGS) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 }
 
-// Every published tool with its version, as the checkout records it: the
-// page must show each of them, or the site is stale.
-export function published(dir = 'plugins') {
-  if (!existsSync(dir)) return []
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(`${dir}/${e.name}/provenance.json`))
-    .map((e) => ({ tool: e.name, version: JSON.parse(readFileSync(`${dir}/${e.name}/provenance.json`, 'utf8')).version }))
+// Every tool the page must show, with its version: the tools of the catalog
+// the build renders, from docs/catalog.mjs with the same checks and the same
+// filters. A plugin the build leaves out, for an unreadable provenance.json or
+// a provenance the check does not verify, is not expected; one without a
+// record is, under "Just published". What the other hubs hold changes no
+// tool, so they are not read. A maintainer's error throws, as in the build.
+export function expectedTools(root, options = {}) {
+  return loadCatalog(root, { hubs: null, ...options }).tools.map(({ tool, version }) => ({ tool, version }))
 }
 
 // owner/name from GITHUB_REPOSITORY or the origin remote.
@@ -100,12 +102,12 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
     errors.push(`${site}: no og:image`)
   }
 
-  // The card of a tool carries its version (components/catalog.jsx): a
-  // publication that the site does not show yet means a stale deployment or a
-  // build that failed on a missing card in docs/products.mjs.
+  // The card or row of a tool carries its version (components/catalog.jsx):
+  // a publication that the site does not show yet means a stale deployment or
+  // a build that failed, on a maintainer record or docs/tiers.mjs.
   for (const { tool, version } of tools) {
     expect(home.text.includes(`data-tool="${tool}" data-version="${version}"`),
-      `${site}: no card of ${tool} v${version}; rebuild the site, or add its card to docs/products.mjs if the build failed`)
+      `${site}: no card of ${tool} v${version}; rebuild the site, or fix what the failed cd.docs build names`)
   }
 
   const missing = await get(new URL('smoke-missing-page/', site).href)
@@ -172,7 +174,7 @@ async function doctor() {
     fail(`the domain ${want.cname} is ${pages.protected_domain_state}; verify it for the organization`)
   }
   // a publication minutes before the run may still be deploying: retry 8×15s
-  const errors = await smoke(pages.html_url, 8, { fallback: expectedSite(null, slug), https: want.https_enforced !== false, tools: published() })
+  const errors = await smoke(pages.html_url, 8, { fallback: expectedSite(null, slug), https: want.https_enforced !== false, tools: expectedTools() })
   if (errors.length) errors.forEach((e) => fail(`site: ${e}`))
   else ok(`site ${pages.html_url} serves its page, assets and every published tool`)
   return report
@@ -194,7 +196,7 @@ async function main([mode, ...rest]) {
       return errors.length ? 1 : 0
     }
     case 'smoke': {
-      const errors = await smoke(rest[0], retries, { fallback: expectedSite(null, repoSlug()), https: settings().pages?.https_enforced !== false, tools: published() })
+      const errors = await smoke(rest[0], retries, { fallback: expectedSite(null, repoSlug()), https: settings().pages?.https_enforced !== false, tools: expectedTools() })
       errors.forEach((e) => console.error(`smoke: ${e}`))
       if (!errors.length) console.log(`smoke: ${slash(rest[0])} serves its page, assets and every published tool`)
       return errors.length ? 1 : 0

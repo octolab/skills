@@ -4,27 +4,34 @@ name: cd.docs
 # GitHub Pages at the domain of .github/settings.json, with HTTPS enforced. A
 # pull request builds it only; main deploys it and smoke-tests what Pages
 # serves, down to a card for every published tool at its version. A
-# publication commit of a tool's release touches plugins/ and catalog files,
-# so a new version reaches the site with no hand in it; a new tool or skill
-# stops the build until docs/products.mjs has its card (AGENTS.md, "The site").
+# publication commit of a tool's release touches plugins/ and catalog/, so a
+# new tool or version reaches the site with no hand in it. What a publisher
+# gets wrong is a warning and the tool shows from what is valid; what the
+# maintainer gets wrong, a maintainer record or docs/tiers.mjs, stops the
+# build (AGENTS.md, "The site"). While the repository variable
+# HUB_PROVENANCE is 'on', "Check provenance" fails on a tool that went
+# around skills-action or that the catalog does not admit, and the site
+# deploys without it.
 
 on:
   pull_request:
     branches: [ main ]
     paths:
-      - '.github/scripts/pages*.mjs'
+      - '.github/scripts/**'
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
       - 'catalog.json'
+      - 'catalog/**'
       - 'docs/**'
       - 'plugins/**'
   push:
     branches: [ main ]
     paths:
-      - '.github/scripts/pages*.mjs'
+      - '.github/scripts/**'
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
       - 'catalog.json'
+      - 'catalog/**'
       - 'docs/**'
       - 'plugins/**'
   schedule:
@@ -45,6 +52,19 @@ concurrency:
 
 permissions:
   contents: read
+
+# The build, the smoke test and the provenance check read the organization
+# variables shared with this repository (PUB_<NAME>, the gate of
+# skills-action) from the vars context, with no API call; HUB_PROVENANCE
+# turns the check on, HUB_MAINTAINERS, optional, lists the commit emails
+# whose commits are the maintainer's own, and HUB_PROVENANCE_SINCE, the sha
+# of main when the check was switched on, accepts that commit and its
+# ancestors as history.
+env:
+  HUB_PROVENANCE: ${{ vars.HUB_PROVENANCE }}
+  HUB_VARS: ${{ toJSON(vars) }}
+  HUB_MAINTAINERS: ${{ vars.HUB_MAINTAINERS }}
+  HUB_PROVENANCE_SINCE: ${{ vars.HUB_PROVENANCE_SINCE }}
 
 jobs:
   build:
@@ -80,14 +100,23 @@ jobs:
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         run: node .github/scripts/pages.mjs site-env >>"${GITHUB_ENV}"
 
-      - name: Test the site data and the Pages checks
-        run: node --test .github/scripts/pages.test.mjs docs/catalog.test.mjs
+      - name: Test the site data, hub-kit, provenance and the Pages checks
+        run: node --test .github/scripts/*.test.mjs docs/catalog.test.mjs
+      # the tiers, the hero and every warning, as annotations of the run;
+      # a problem of a maintainer record or docs/tiers.mjs stops here. The
+      # token reads Formula/ of the tap and dist/ of install on main: a line
+      # that names one shows only once it holds the artifact.
+      - name: Read the catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node docs/catalog.mjs
       - name: Install dependencies
         working-directory: docs
         run: npm ci --no-audit --no-fund
       - name: Build the site
         working-directory: docs
         env:
+          GH_TOKEN: ${{ github.token }}
           TARGET: static
           BASE_PATH: ${{ steps.pages.outputs.base_path || env.BASE_PATH }}
           SITE_URL: ${{ steps.pages.outputs.base_url || env.SITE_URL }}
@@ -113,10 +142,36 @@ jobs:
       - name: Deploy it to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+      # the full history tells which tools the site left out, while the
+      # provenance check is on
       - name: Checkout the repository
         uses: actions/checkout@v7.0.1
+        with: { fetch-depth: 0 }
       # Pages may serve the previous deployment for a few minutes: retries 20×15s
       - name: Smoke-test the site
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node .github/scripts/pages.mjs smoke "${PAGE_URL}"
+
+  # For every file of plugins/<tool>/ and catalog/<tool>/, the last commit
+  # that changed it goes through provenance() of hub-kit with the
+  # organization variables (hub contract §5.3): a bot commit without the Publisher trailer of an octomation action
+  # went around skills-action, a publication from a repository the catalog
+  # does not admit is refused. Either fails here, and the daily doctor fails
+  # with it, while the build leaves the tool out and the site deploys without
+  # it. Off until the repository variable HUB_PROVENANCE is 'on': the
+  # publications before skills-action v0.3.0 carry no Publisher trailer.
+  provenance:
+    name: Check provenance
+    if: vars.HUB_PROVENANCE == 'on'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with: { node-version: 24 }
+      - name: Check the provenance of every tool
+        run: node .github/scripts/provenance.mjs
