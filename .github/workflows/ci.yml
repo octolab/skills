@@ -63,7 +63,7 @@ jobs:
       # marketplace.json: CONTRACT.md §7 of skills-action; transition reads
       # the old forms too
       - name: Check the records of the hub
-        uses: octomation/skills-action@ce0be4b71e7e7310c13be86822010c35d8d0816f # v0.3.0
+        uses: octomation/skills-action@09b1285e27b2aac3d6eaf9b47014b037e4521929 # v0.3.1
         with:
           command: vet
           mode: transition
@@ -90,7 +90,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@ce0be4b71e7e7310c13be86822010c35d8d0816f # v0.3.0
+        uses: octomation/skills-action@09b1285e27b2aac3d6eaf9b47014b037e4521929 # v0.3.1
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json
