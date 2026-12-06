@@ -1,0 +1,13 @@
+{
+  "name": "skills-action",
+  "version": "0.3.0",
+  "description": "Connect a tool repository to the OctoLab skills hub with octomation/skills-action: add the hub blocks to AGENTS.md, put the skills channel into the hub workflows (cd.hub.yml, the job hub of the release workflow, the job hub-check of CI), name what the hub owner must do, and run check to show what the project lacks. Use when the user wants to publish a project's agent skills to the skills hub, connect or reconnect a repository to it, update its AGENTS.md hub blocks or hub workflows, publish a release again, or find out why check or publish of skills-action refuses.",
+  "author": {
+    "name": "octomation",
+    "url": "https://github.com/octomation"
+  },
+  "homepage": "https://skills-action.octolab.org/",
+  "repository": "https://github.com/octomation/skills-action",
+  "license": "MIT",
+  "keywords": []
+}
