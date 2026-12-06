@@ -8,7 +8,7 @@
 //
 //   pages.mjs pages <base-url>                  the Pages URL matches settings.json pages
 //   pages.mjs smoke <site-url> [--retries <n>]  the deployed site serves its pages and every tool at its version
-//   pages.mjs doctor                            the Pages configuration on GitHub matches settings.json
+//   pages.mjs doctor                            the Pages configuration and the actions policy on GitHub match settings.json
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -131,18 +131,49 @@ export async function smoke(site, retries, { wait = 15000, ...opts } = {}) {
   return errors
 }
 
+// Settings → Actions against settings.json actions.sha_pinning_required.
+// `actual` is GET repos/<slug>/actions/permissions, or the error of reading
+// it: that endpoint needs the administration permission, which the built-in
+// github.token (GITHUB_TOKEN) never has, so there the check is a note, not a failure; run
+// doctor locally with gh signed in as an admin to check it.
+export function actionsCheck(actual, policy, slug) {
+  const want = policy?.sha_pinning_required
+  if (want === undefined) return null
+  if (actual instanceof Error) {
+    const why = (actual.stderr || actual.message || '').trim()
+    if (/HTTP 403|not accessible by integration/i.test(why)) {
+      return ['note', `actions permissions are not readable with this token (403; github.token has no administration); with gh signed in as an admin, run node .github/scripts/pages.mjs doctor`]
+    }
+    return ['fail', `actions permissions are not readable (${why})`]
+  }
+  if (Boolean(actual.sha_pinning_required) === want) return ['ok', `actions ${want ? 'must' : 'need not'} be pinned by SHA, as ${SETTINGS} declares`]
+  return ['fail', `sha_pinning_required is ${Boolean(actual.sha_pinning_required)}, ${SETTINGS} wants ${want}; run: gh api -X PUT repos/${slug}/actions/permissions -F enabled=true -f allowed_actions=${actual.allowed_actions || 'all'} -F sha_pinning_required=${want}`]
+}
+
 function gh(...args) {
   return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 }
 
-// Settings → Pages against settings.json; a domain change triggers no build.
+// Settings → Actions and Settings → Pages against settings.json; neither
+// change triggers a build.
 async function doctor() {
   const report = []
   const ok = (m) => report.push(['ok', m])
   const fail = (m) => report.push(['fail', m])
+  const { pages: want, actions: policy } = settings()
+  if (!want && policy?.sha_pinning_required === undefined) return [['ok', `${SETTINGS} declares no Pages site and no actions policy`]]
   const slug = repoSlug()
-  const want = settings().pages
-  if (!want) return [['ok', `${SETTINGS} declares no Pages site`]]
+  if (!slug) return [['fail', 'cannot resolve the repository; set GITHUB_REPOSITORY or the origin remote']]
+  if (policy?.sha_pinning_required !== undefined) {
+    let permissions
+    try {
+      permissions = JSON.parse(gh('api', `repos/${slug}/actions/permissions`))
+    } catch (e) {
+      permissions = e
+    }
+    report.push(actionsCheck(permissions, policy, slug))
+  }
+  if (!want) return [...report, ['ok', `${SETTINGS} declares no Pages site`]]
   const where = `https://github.com/${slug}/settings/pages`
   let pages
   try {

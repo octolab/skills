@@ -248,7 +248,11 @@ and compares every skill that `inspect` reads from the tag with the tool's
 release: each new tag, weekly and on a change of the workflow.
 
 `doctor` runs daily: it compares the Pages settings with
-`.github/settings.json` and smoke-tests the live site for a card and a page
+`.github/settings.json`, and Settings → Actions with its
+`actions.sha_pinning_required`, printing the `gh api` command that aligns
+them; the built-in `github.token` cannot read that setting, so the daily run
+notes it and `node .github/scripts/pages.mjs doctor` checks it locally with
+gh signed in as an admin. It smoke-tests the live site for a card and a page
 of every tool at its version. GitHub silences it after 60 days without
 activity in the repository; a manual `gh workflow run doctor.yml` shows the
 silence. A red `doctor` the morning after a release means the site did not

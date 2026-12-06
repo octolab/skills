@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { expectedSite, expectedTools, pagesCheck, smoke, smokeOnce } from './pages.mjs'
+import { actionsCheck, expectedSite, expectedTools, pagesCheck, smoke, smokeOnce } from './pages.mjs'
 
 const SITE = 'https://skills.octolab.org/'
 const FALLBACK = 'https://octolab.github.io/skills/'
@@ -22,6 +22,30 @@ test('pagesCheck: refuses a domain that settings.json does not expect', () => {
   assert.match(pagesCheck(FALLBACK, pages, 'octolab/skills')[0], /expects https:\/\/skills\.octolab\.org\//)
   assert.match(pagesCheck('', pages, 'octolab/skills')[0], /configure-pages/)
   assert.match(pagesCheck('http://skills.octolab.org/', pages, 'octolab/skills')[0], /Enforce HTTPS/)
+})
+
+test('actionsCheck: SHA pinning as settings.json declares passes, otherwise fails with the command', () => {
+  const policy = { sha_pinning_required: true }
+  assert.deepEqual(actionsCheck({ enabled: true, allowed_actions: 'all', sha_pinning_required: true }, policy, 'octolab/skills')[0], 'ok')
+  const [status, msg] = actionsCheck({ enabled: true, allowed_actions: 'selected', sha_pinning_required: false }, policy, 'octolab/skills')
+  assert.equal(status, 'fail')
+  assert.match(msg, /sha_pinning_required is false, \.github\/settings\.json wants true/)
+  assert.match(msg, /run: gh api -X PUT repos\/octolab\/skills\/actions\/permissions -F enabled=true -f allowed_actions=selected -F sha_pinning_required=true$/)
+  assert.match(actionsCheck({ enabled: true }, policy, 'octolab/skills')[1], /allowed_actions=all /)
+  assert.equal(actionsCheck({ sha_pinning_required: true }, {}, 'octolab/skills'), null)
+})
+
+test('actionsCheck: a token without administration is a note, another error fails', () => {
+  const policy = { sha_pinning_required: true }
+  const denied = Object.assign(new Error('Command failed'), { stderr: 'gh: Resource not accessible by integration (HTTP 403)' })
+  assert.equal(actionsCheck(denied, policy, 'octolab/skills')[0], 'note')
+  const forbidden = Object.assign(new Error('Command failed'), { stderr: 'gh: Forbidden (HTTP 403)' })
+  assert.equal(actionsCheck(forbidden, policy, 'octolab/skills')[0], 'note')
+  for (const code of [401, 404, 500]) {
+    const e = Object.assign(new Error('Command failed'), { stderr: `gh: Error (HTTP ${code})` })
+    assert.equal(actionsCheck(e, policy, 'octolab/skills')[0], 'fail', `HTTP ${code}`)
+  }
+  assert.equal(actionsCheck(new Error('gh: command not found'), policy, 'octolab/skills')[0], 'fail')
 })
 
 // expectedTools reads the catalog as the build does (docs/hub/read.mjs): a
