@@ -20,8 +20,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-02T05:35:26Z
-updatedAt: 2026-12-02T05:35:26Z
-lastEditedAt: null
+updatedAt: 2026-12-06T19:01:07Z
+lastEditedAt: 2026-12-06T19:01:07Z
 closedAt: null
 ---
 
@@ -29,33 +29,35 @@ closedAt: null
 
 ## Motivation
 
-The provenance check of [[issue-6]] decides who published a tool from what the publication commit says about itself: the author is the bot of the App, and the message carries the trailers `Source: <owner>/<repo>@<sha>` and `Publisher: <action>`. Both are text. Anyone who can push to the hub, or who holds a token of the App, can write the same text; the check proves that a commit looks like a publication, not that the admitted repository's release made it. [[issue-7]] adds the identity of the repository to the same text and keeps the weakness.
+skills-action v0.3.x guards a publication at the moment it writes: `publish` admits the release by the `repository_id` in `PUB_SKILLS`, requires a signed tag of the source, and checks the signature of its own commit to the hub and of the tag `<tool>--vX.Y.Z` after writing. The hub itself checks afterwards only what it holds: `vet` in `ci` checks the records, `provenance.json`, the digest of every skill folder, the tags and the history. Nothing in the hub tells who made a commit under `plugins/`, `catalog/` or `history/`.
 
-GitHub and Sigstore offer evidence that the writer of a commit cannot forge: the verified signature of a commit made through the API by an App, artifact attestations signed with the OIDC identity of a workflow run (its repository id, workflow file and ref), and rulesets that limit who may push to `plugins/` and `catalog/`. A scheme built on them could let the hub verify a publication from the release that produced it, and could reshape how the actions, the gate and the records fit together. The research decides whether it is worth a redesign, before one is planned.
+So whoever holds a token of the App "OctoLab Releaser" can write a commit that looks like a publication: the author is the bot, the commit is verified (GitHub signs what an App writes through the API), and the trailers `Source:` and `Published-by:` are text. Such a token is minted in the release workflow of every publisher, without `permission-*`, with all the permissions of the installation, which `publish` needs to read `PUB_SKILLS`; the owner accepted that risk for v0.3.0 (CONTRACT.md of skills-action, the risks). The provenance check of [[issue-6]] that judged the trailers is gone with hub-kit.
+
+GitHub and Sigstore offer evidence the writer of a commit cannot forge: artifact attestations signed with the OIDC identity of a workflow run (its repository id, workflow file and ref), and rulesets that limit who may push to `plugins/`, `catalog/` and `history/`. The research decides whether the hub should verify a publication from the release that produced it, and at what cost, before anything is planned.
 
 ## PoC
 
 ```bash
-# today: what the hub reads, all of it written by the committer
-$ git log -1 --format='%an%n%(trailers:key=Source,key=Publisher)' -- plugins/reminders
+# what the hub has today: the bot as author, a verified commit, trailers as text
+$ git log -1 --format='%an%n%(trailers:key=Source,key=Published-by)' dc493c7
 octolab-releaser[bot]
-Source: tact-app/reminders@<sha>
-Publisher: octomation/skills-action
+Source: octomation/skills-action@ce0be4b71e7e7310c13be86822010c35d8d0816f (v0.3.0)
+Published-by: octomation/skills-action@v0.3.0
+$ gh api repos/octolab/skills/commits/dc493c7 -q '.commit.verification|"\(.verified) \(.reason)"'
+true valid
 
-# candidates: evidence the committer cannot write
-$ gh api repos/octolab/skills/commits/<sha> -q .commit.verification
+# a candidate: evidence bound to the run of the publisher, not to the committer
 $ gh attestation verify <artifact> --repo tact-app/reminders --signer-workflow octomation/skills-action/.github/workflows/<file>
 ```
 
 ## Acceptance criteria
 
-- [ ] A threat model of a publication: who can write to a hub today (the owner, the App, its tokens in each publisher's workflow, a bypass), what each can forge, and what the current check catches.
-- [ ] Each candidate is tried on a real publication of reminders and judged by what it proves, what it costs every publisher and hub, and whether it works offline in `cd.docs`: commit signature verification, artifact attestations (build provenance of the release, an attestation of the publication), push rulesets with the App as the only writer, and any other found on the way.
-- [ ] The identifier of [[issue-7]] is placed where the chosen scheme needs it: the trailer, the record, the attestation's certificate, or nowhere.
-- [ ] A recommendation, with a migration from the current trailers that keeps old publications readable, or a reasoned "keep the current scheme"; the follow-up tasks are named, not started.
+- [ ] A threat model of a publication under skills-action v0.3.x: who can write to the hub (the owner, the App and its tokens in each publisher's workflow, a person with push access), what each can forge, and what `publish` and `vet` catch.
+- [ ] Each candidate is tried on a real publication and judged by what it proves, what it costs every publisher and the hub, and whether `ci` can check it offline: artifact attestations of the release or of the publication, push rulesets with the App as the only writer of `plugins/`, `catalog/` and `history/`, a narrower token for `publish`, and any other found on the way.
+- [ ] A recommendation, with a migration that keeps the publications made so far readable, or a reasoned "keep the current scheme and the accepted risk"; the follow-up tasks are named, not started.
 - [ ] The result is a report in `.github/reports/` linked from this task.
 
 ## Out of scope
 
 - Implementing the scheme: this task ends with the recommendation.
-- The hub-catalogs rollout of [[issue-6]]: provenance turns on with the current scheme as planned.
+- The other hubs.
