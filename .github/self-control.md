@@ -17,27 +17,6 @@ is proven or moved into an issue.
   publication left off the rule has published again, and
   `vet --mode strict` passes on main; then remove `tools` and switch
   `mode: transition` to `mode: strict` in `ci.yml`.
-- [x] **When the commit of the transition is on main**: the workflows pin
-  skills-action by the SHA of its tag, now
-  `@09b1285e27b2aac3d6eaf9b47014b037e4521929 # v0.3.1`
-  (`gh api repos/octomation/skills-action/commits/v0.3.1 -q .sha`;
-  Dependabot moves the pin later). Turn on Settings →
-  Actions → require actions pinned to a full-length commit SHA
-  (`actions.sha_pinning_required` of `.github/settings.json`).
-  Proven when `ci` passes its step "Check that every action is pinned by its
-  SHA" and a run after the switch is not refused.
-- [x] **On the first run of `ci` after the commit of the transition**: the
-  steps "List the skills with the skills CLI" and "Compare it with the
-  published skills" pass (skills CLI 1.9.0, `command: discovery`). If the CLI
-  changed its library API, the step names it; bump `SKILLS_VERSION`, the
-  line marked `# hub:`, only together with the version skills-action
-  supports.
-- [x] **On the first run of `ci.install.yml` after the commit of the
-  transition** (the push runs it, the workflow changed): the step "Install
-  with the skills CLI" passes on skills CLI 1.9.0, which `ci.install.yml` now
-  shares with `ci.yml`; it was checked on 1.7.0. If the layout of
-  `.claude/skills` or `.agents/skills` moved, fix the paths, or pin 1.7.0
-  back here with the reason.
 
 ## Checks by occasion
 
