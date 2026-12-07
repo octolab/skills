@@ -135,7 +135,7 @@ maintainer of this hub relies on:
 
 A tool's release workflow calls skills-action after its GitHub release
 exists; the action's skill
-[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.2/skills/skills-action)
+[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.3/skills/skills-action)
 connects a tool, and the action's README describes the inputs. Each
 publication is one commit `chore(<tool>): publish vX.Y.Z` with the trailer
 `Published-by: octomation/skills-action@vX.Y.Z`, writing `plugins/<tool>/`,

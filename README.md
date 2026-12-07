@@ -79,7 +79,7 @@ A tool publishes its skills with its release, through
 [octomation/skills-action](https://github.com/octomation/skills-action). Until
 indexit, maintainer and reminders have moved to skills-action v0.3.0, no new tool
 is connected ([AGENTS.md](AGENTS.md#adding-a-tool)). To connect a tool, give your agent the action's skill,
-[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.2/skills/skills-action):
+[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.3/skills/skills-action):
 it sets up the tool's repository and names the two things only the owner of
 the organization grants, a token and the admission of the tool's name.
 
