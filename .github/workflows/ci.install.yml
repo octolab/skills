@@ -1,4 +1,4 @@
-name: ci (install)
+name: Continuous integration (install)
 
 # Installs a published skill from GitHub through every channel, the way users
 # do, and compares each installed copy with the tool's release. Runs for each

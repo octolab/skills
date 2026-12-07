@@ -11,7 +11,7 @@ is proven or moved into an issue.
 
 - [ ] **When indexit, maintainer and reminders publish with v0.3.x**: each
   publication writes a `published` record, its `neighbors` and the history
-  file of its version (`history/<tool>/<tag>.json`); `cd.docs` deploys and
+  file of its version (`history/<tool>/<tag>.json`); Documentation delivery deploys and
   the page of the tool lists the version. `tools` of `catalog.json` leaves
   when no publisher pins v0.2.x, every tool whose manifests the last old
   publication left off the rule has published again, and

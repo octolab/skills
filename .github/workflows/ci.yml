@@ -1,4 +1,4 @@
-name: ci
+name: Continuous integration
 
 on:
   pull_request:
@@ -31,17 +31,17 @@ jobs:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      # ci.yml checks with the action and ci.install.yml inspects with it: one
-      # version for both, whichever file a bump reaches.
-      # every uses: by SHA with its version (settings.json
-      # actions.sha_pinning_required), no exception
+      # ci.yml and cd.docs.yml check with the action and ci.install.yml
+      # inspects with it: one version for all, whichever file a bump reaches.
+      # every uses: of the workflows and the local actions by SHA with its
+      # version (settings.json actions.sha_pinning_required), no exception
       - name: Check that every action is pinned by its SHA
         run: |
-          bad="$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows \
+          bad="$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows .github/actions \
             | grep -vE '@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
           if [ -n "${bad}" ]; then
             echo "${bad}"
-            echo '::error::pin every action of .github/workflows as @<sha> # vX.Y.Z'
+            echo '::error::pin every action of .github/workflows and .github/actions as @<sha> # vX.Y.Z'
             exit 1
           fi
       - name: Check that the workflows pin one version of skills-action

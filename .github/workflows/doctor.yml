@@ -1,4 +1,4 @@
-name: doctor
+name: Repository doctor
 
 # A Pages domain or HTTPS change in Settings triggers no build: compare the
 # Pages configuration with .github/settings.json daily and smoke-test the

@@ -1,8 +1,7 @@
 // What the generator reads of a skill: the frontmatter of SKILL.md, in the
 // subset of YAML the hub contract allows (AGENTS.md, "Skill"), and the order
-// of versions. Copied from docs/catalog.mjs, the site of generation 1, so the
-// generator of the site loads nothing of it (neither tiers.mjs nor
-// hub-kit) and survives its removal.
+// of versions. Zero dependencies: the generator of the site reads SKILL.md
+// with this file alone.
 
 export function frontmatter(text) {
   const lines = text.split(/\r?\n/)

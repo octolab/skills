@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { actionsCheck, expectedSite, expectedTools, pagesCheck, smoke, smokeOnce } from './pages.mjs'
+import { actionsCheck, expectedSite, expectedTools, pagesCheck, settingsCheck, smoke, smokeOnce } from './pages.mjs'
 
 const SITE = 'https://skills.octolab.org/'
 const FALLBACK = 'https://octolab.github.io/skills/'
@@ -48,6 +48,18 @@ test('actionsCheck: a token without administration is a note, another error fail
   assert.equal(actionsCheck(new Error('gh: command not found'), policy, 'octolab/skills')[0], 'fail')
 })
 
+test('settingsCheck: the Pages source, domain and HTTPS as settings.json declares', () => {
+  const want = { cname: 'skills.octolab.org', https_enforced: true, build_type: 'workflow' }
+  const good = { build_type: 'workflow', cname: 'skills.octolab.org', https_enforced: true, protected_domain_state: 'verified' }
+  assert.deepEqual(settingsCheck(good, want, 'octolab/skills'), [])
+  assert.deepEqual(settingsCheck(good, undefined, 'octolab/skills'), [])
+  assert.match(settingsCheck({ ...good, build_type: 'legacy' }, want, 'octolab/skills')[0], /Source: GitHub Actions/)
+  assert.match(settingsCheck({ ...good, cname: null }, want, 'octolab/skills')[0], /domain is default, .* says skills\.octolab\.org/)
+  assert.match(settingsCheck({ ...good, https_enforced: false }, want, 'octolab/skills')[0], /HTTPS enforcement is off/)
+  assert.match(settingsCheck({ ...good, protected_domain_state: 'pending' }, want, 'octolab/skills')[0], /is pending; verify it/)
+  assert.equal(settingsCheck({ build_type: 'legacy', cname: null, https_enforced: false }, want, 'octolab/skills').length, 3)
+})
+
 // expectedTools reads the catalog as the build does (docs/hub/read.mjs): a
 // published tool without a record is expected, at the version of its
 // provenance.json; a plugin folder without provenance.json is not a tool.
@@ -88,7 +100,7 @@ test('smokeOnce: a published version the page does not show fails', async () => 
   const tools = [{ tool: 'indexit', version: '0.4.3' }, { tool: 'pulse', version: '0.1.0' }]
   const errors = await smokeOnce(SITE, { fallback: FALLBACK, tools, get: server() })
   assert.match(errors[0], /no card of indexit v0\.4\.3/)
-  assert.ok(errors.some((e) => /no card of pulse v0\.1\.0; rebuild the site, or fix what the failed cd\.docs build names/.test(e)), errors.join('\n'))
+  assert.ok(errors.some((e) => /no card of pulse v0\.1\.0; rebuild the site, or fix what the failed Documentation delivery run names/.test(e)), errors.join('\n'))
   assert.ok(errors.some((e) => /tools\/pulse\/: HTTP 404/.test(e)), errors.join('\n'))
 })
 

@@ -74,8 +74,9 @@ block: never an error.
 
 ## Change the domain
 
-The domain is `pages.cname` of `.github/settings.json`; the build of `cd.docs`
-refuses a Pages domain that differs from it, and `doctor` compares Settings
+The domain is `pages.cname` of `.github/settings.json`; the build of
+Documentation delivery (`cd.docs.yml`) refuses a Pages domain or Pages settings
+that differ from it, and Repository doctor (`doctor.yml`) compares Settings
 with it daily. Change together: Settings → Pages → Custom domain,
 `pages.cname` and `SITE` in `hub/read.mjs` (the address of `og:image`); "Check
 the Pages domain" refuses a `SITE` that differs from `pages.cname`. Then

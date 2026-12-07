@@ -1,8 +1,7 @@
 // Tests of the rules of the generator that the stubs of real projects can't
 // reach: the neighbors of a record, a record behind its
-// artifact, the history files, a value outside the vocabulary
-//, a hub-kit status with no counterpart. Made-up data, no
-// artifacts of real tools.
+// artifact, the history files, a value outside the vocabulary, a file of
+// another schema. Made-up data, no artifacts of real tools.
 //
 //   node --test docs/hub/read.test.mjs
 
@@ -48,13 +47,11 @@ const NEIGHBORS = {
   changelog: { url: 'https://kamil.samigullin.info/changelog/x-v0.1.0/', slogan: 'From the chronology' },
 }
 
-test('a hub-kit status becomes the flags of the core', () => {
-  const p = (status) => readRecord({ schema: 1, repository: 'octolab/x', status, hub: {} }).project
-  assert.equal(shownState(p('archived')), 'archived')
-  assert.equal(p('fork').fork, true)
-  assert.equal(p('template').kind, 'template')
-  assert.equal(p('personal').status, 'legacy')
-  assert.equal(p('experimental').status, 'experimental')
+test('only a schema 2 file is a record', () => {
+  assert.equal(readRecord({ schema: 1, repository: 'octolab/x', status: 'active', hub: {} }), null)
+  assert.equal(readRecord(null), null)
+  assert.equal(readRecord(record('v0.1.0')).form, 'schema 2')
+  assert.equal(shownState(readRecord(record('v0.1.0', { project: { archived: true } })).project), 'archived')
 })
 
 // fixtures/display.json: the cases of the rules of display. Rules 1–4 are

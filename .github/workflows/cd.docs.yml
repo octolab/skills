@@ -1,9 +1,12 @@
-name: cd.docs
+name: Documentation delivery
 
 # Builds the catalog site with docs/hub/build.mjs from the files the hub holds
 # (plugins/, the records catalog/<tool>/index.json with their neighbors, the
 # history files history/<tool>/<tag>.json) and deploys it to GitHub Pages at
 # the domain of .github/settings.json. A pull request builds it only.
+#
+# First vet of skills-action checks what the hub holds; a refusal stops the
+# run, and the site keeps its last good deployment.
 #
 # It runs on a publication in the hub (a push to main that touches plugins/,
 # catalog/ or history/; skills-action commits with the token of the App, and
@@ -15,6 +18,7 @@ on:
   pull_request:
     branches: [ main ]
     paths:
+      - '.github/actions/**'
       - '.github/scripts/**'
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
@@ -25,6 +29,7 @@ on:
   push:
     branches: [ main ]
     paths:
+      - '.github/actions/**'
       - '.github/scripts/**'
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
@@ -51,28 +56,57 @@ permissions:
   contents: read
 
 jobs:
+  # vet runs the code of skills-action: in a job of its own, with a
+  # read-only token, whose workspace never reaches the artifact of Pages. It
+  # fixes the commit every later job builds, deploys and checks
+  check:
+    name: Checking the records
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.checkout.outputs.sha }}
+
+    steps:
+      # On main every run takes the head of main when it starts, a re-run
+      # of an old run too: building the commit of the event could deploy an
+      # older site over a newer one. A pull request checks its own commit.
+      # fetch-depth: 0 for the <tool>--v* tags vet checks
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'main') || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fix the commit of this run
+        id: checkout
+        run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+      # the records, provenance.json, the digests of the skill folders, the
+      # <tool>--v* tags and the history, as ci.yml checks them; a refusal
+      # stops the build and the deployment
+      - name: Check the records of the hub
+        uses: octomation/skills-action@b42f9d8ddf2570fd624a9f534004c5679cf9e7f3 # v0.3.2
+        with:
+          command: vet
+          mode: transition
+
   build:
     name: Building
+    needs: [ check ]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: read
     outputs:
-      sha: ${{ steps.checkout.outputs.sha }}
+      sha: ${{ needs.check.outputs.sha }}
       attempt: ${{ github.run_attempt }}
 
     steps:
-      # On main every build takes the head of main when it starts, a re-run
-      # of an old run too: building the commit of the event could deploy an
-      # older site over a newer one. A pull request builds its own commit.
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'main') || github.sha }}
+          ref: ${{ needs.check.outputs.sha }}
           persist-credentials: false
-      - name: Remember the commit it builds
-        id: checkout
-        run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24 }
@@ -87,6 +121,12 @@ jobs:
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: node .github/scripts/pages.mjs pages "${BASE_URL}"
+      # the source, the domain and Enforce HTTPS, as .github/settings.json declares
+      - name: Check the Pages settings
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/pages.mjs settings
 
       - name: Test the build and the Pages checks
         run: node --test --test-concurrency=1 .github/scripts/*.test.mjs docs/hub/*.test.mjs
@@ -152,3 +192,23 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node .github/scripts/pages.mjs smoke "${PAGE_URL}"
+
+  notify:
+    name: Notifying
+    needs: [ check, build, deploy ]
+    runs-on: ubuntu-24.04
+    # every run but a pull request speaks, a failed one included
+    if: github.event_name != 'pull_request' && !cancelled()
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Send notification
+        uses: ./.github/actions/notify
+        with:
+          emoji: 📚
+          channel: ${{ secrets.SLACK_WEBHOOK }}
+          success: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

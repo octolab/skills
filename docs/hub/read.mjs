@@ -3,9 +3,8 @@
 //
 // - the artifacts of every publication: plugins/<tool>/ (provenance.json,
 //   plugin.json, the skills and their SKILL.md frontmatter);
-// - the record of each tool, catalog/<tool>/index.json: schema 2 of the new
-//   contract (the core and the fields of the channel), or the hub-kit schema 1
-//   record of generation 1, read as the mixed case;
+// - the record of each tool, catalog/<tool>/index.json: schema 2 of the
+//   contract of skills-action (the core and the fields of the channel);
 // - neighbors of the record: the only source of a link to another catalog
 //   and of the release note of the chronology;
 // - history/<tool>/<tag>.json: one file per version the hub listed, the
@@ -176,9 +175,8 @@ function channelOf(rec) {
 
 const EMPTY_PROJECT = { title: null, about: null, description: null, emoji: null, url: null, kind: null, theme: null, family: null, status: null, archived: false, fork: false, upstream: null, license: null }
 
-// What the page reads from a record, whichever its form. A schema 2 record
-// is read as it is; a hub-kit schema 1 record only by the fields that mean
-// the same (the mixed case); without a record nothing describes the tool.
+// What the page reads from a record: a schema 2 record as it is. A file of
+// another schema is no record; without a record nothing describes the tool.
 export function readRecord(rec, tool) {
   if (rec?.schema === 2) {
     return {
@@ -200,39 +198,6 @@ export function readRecord(rec, tool) {
       skillNames: (rec.skills ?? []).map((k) => k.name),
       range: rec.tool_version_range ?? null,
       neighbors: rec.neighbors,
-    }
-  }
-  if (rec?.schema === 1) {
-    const h = rec.hub ?? {}
-    return {
-      form: 'hub-kit schema 1',
-      profile: null,
-      repository_id: null,
-      repository: rec.repository,
-      tag: null,
-      sha: null,
-      published_at: null,
-      slogan: null,
-      release: null,
-      publisher: rec.publisher,
-      // hub-kit status: active, experimental, legacy as they are; archived
-      // and fork become the flags; template is a kind;
-      // personal has no counterpart and is shown as legacy, in Earlier.
-      project: {
-        ...EMPTY_PROJECT,
-        title: text(rec.title),
-        about: text(rec.tagline),
-        description: text(rec.summary),
-        emoji: text(rec.emoji),
-        url: text(rec.site),
-        kind: rec.status === 'template' ? 'template' : text(rec.kind),
-        status: ['active', 'experimental', 'legacy'].includes(rec.status) ? rec.status : rec.status === 'personal' ? 'legacy' : 'active',
-        archived: rec.status === 'archived',
-        fork: rec.status === 'fork',
-      },
-      thumb: null,
-      channel: { binary: text(h.binary), embedded: h.embedded === true, mcp: false, guide: text(h.guide), platforms: [] },
-      summaries: h.skills ?? {},
     }
   }
   return null
@@ -314,20 +279,20 @@ function readTool(root, tool, ctx) {
     }
   }
   const rec = readRecord(raw, tool)
-  if (!rec) ctx.warn(`${tool}: no record; shown from its plugin.json until a publication writes one`)
-  else if (rec.form !== 'schema 2') ctx.warn(`${tool}: ${rec.form} record (mixed case), read by the fields that mean the same`)
+  if (!rec && raw) ctx.warn(`${tool}: catalog/${tool}/index.json is not a schema 2 record; shown from its plugin.json until a publication writes one`)
+  else if (!rec) ctx.warn(`${tool}: no record; shown from its plugin.json until a publication writes one`)
   // A record behind its artifact: an old pin published a newer version. The
   // version shown is the artifact's; the words of the record stay, but what
   // belongs to its release (slogan, release link, neighbors) is not shown
   // next to another version.
   const tag = prov.source.tag
-  const lagging = rec?.form === 'schema 2' && rec.tag !== tag
+  const lagging = rec !== null && rec.tag !== tag
   if (lagging) ctx.warn(`${tool}: outdated ${rec.profile} record (${rec.tag}, the artifact is ${tag}); its next publication rewrites it`)
-  const own = rec?.form === 'schema 2' && !lagging
+  const own = rec !== null && !lagging
 
   const order = prov.skills ? Object.keys(prov.skills) : [tool]
-  // The words of a skill come from the record (schema 2: skills[] of the
-  // record; schema 1: hub.skills); without a record, from SKILL.md itself.
+  // The words of a skill come from skills[] of the record; without a record,
+  // from SKILL.md itself.
   const skills = readSkills(dir, order).map((s) => ({
     ...s,
     summary: rec ? text(rec.summaries?.[s.name]) : s.summary,

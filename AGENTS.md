@@ -77,10 +77,12 @@ plugins/<tool>/
   skills/<name>/                    exact copy of each extra skill the release published
 docs/hub/                           the site build: read, render, build
 .github/workflows/
-  ci.yml                            the pins, vet, discovery, claude plugin validate, install with Claude Code and Codex
-  ci.install.yml                    install a published tag through every channel
-  cd.docs.yml                       build and deploy the site
-  doctor.yml                        daily: Pages against settings.json, smoke test
+  ci.yml                            Continuous integration: the pins, vet, discovery, claude plugin validate, install with Claude Code and Codex
+  ci.install.yml                    Continuous integration (install): install a published tag through every channel
+  cd.docs.yml                       Documentation delivery: vet, build, the Pages checks, deploy, smoke test, notify
+  doctor.yml                        Repository doctor, daily: Pages against settings.json, smoke test
+  cleanup.runs.yml                  Workflow runs cleanup, monthly
+.github/actions/notify/             the Slack notification of a run
 .github/scripts/
   pages.mjs                         the Pages checks and the smoke test of the deployed site
 ```
@@ -101,7 +103,8 @@ discover them.
 
 The contract of the records, `provenance.json`, `plugin.json`, the entries of
 `marketplace.json`, the admission and the commands is the action's:
-CONTRACT.md of skills-action v0.3.0. What a maintainer of this hub relies on:
+CONTRACT.md of skills-action v0.3.2, the version the workflows pin. What a
+maintainer of this hub relies on:
 
 - **Skill.** `SKILL.md` uses only Agent Skills fields; `metadata` has
   `version` (the tool release without `v`), `tool`, `tool-version-range`
@@ -132,7 +135,7 @@ CONTRACT.md of skills-action v0.3.0. What a maintainer of this hub relies on:
 
 A tool's release workflow calls skills-action after its GitHub release
 exists; the action's skill
-[`skills-action`](https://github.com/octomation/skills-action/tree/main/skills/skills-action)
+[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.2/skills/skills-action)
 connects a tool, and the action's README describes the inputs. Each
 publication is one commit `chore(<tool>): publish vX.Y.Z` with the trailer
 `Published-by: octomation/skills-action@vX.Y.Z`, writing `plugins/<tool>/`,
@@ -148,12 +151,16 @@ agent prints the command and runs it only with the owner's OK.
 
 ## What the hub does itself
 
-- **Build the site.** `cd.docs.yml` builds on a publication (a push to `main`
-  under `plugins/`, `catalog/` or `history/`; skills-action commits with the
-  token of the App, and that push starts workflows) and by hand. It reads
-  only the files of the hub: no index of another hub, no git tag, no API. It
-  deploys the site and smoke-tests it. Nothing runs on a schedule but
-  `doctor` and the checks; nothing refreshes the records between
+- **Build the site.** Documentation delivery (`cd.docs.yml`) builds on a
+  publication (a push to `main` under `plugins/`, `catalog/` or `history/`;
+  skills-action commits with the token of the App, and that push starts
+  workflows) and by hand. First `vet` of skills-action checks what the hub
+  holds; a refusal stops the run and the site keeps its last good
+  deployment. The build reads only the files of the hub: no index of
+  another hub, no git tag, no API. On `main` it checks the Pages domain and
+  settings against `.github/settings.json`, deploys the site, smoke-tests it
+  and notifies. Nothing runs on a schedule but Repository doctor, the checks
+  and the cleanup of old runs; nothing refreshes the records between
   publications.
 - **The initial filling, once.** `describe` of skills-action is not a
   workflow of this hub. It runs once, locally, when the hub is prepared: it
@@ -164,7 +171,7 @@ agent prints the command and runs it only with the owner's OK.
 
 ## Adding a tool
 
-Until the transition ends (step 3 of [the transition](#the-transition-to-skills-action-v030)), no new tool is connected: a
+Until the transition ends (step 2 of [the transition](#the-transition-to-skills-action-v030)), no new tool is connected: a
 publisher still on v0.2.x rewrites `marketplace.json` from `tools` of
 `catalog.json` and admits only the tools listed there, so a new tool would
 drop out of the marketplace with its next publication, or the old publication
@@ -176,8 +183,9 @@ site shows it.
    the refusal of `publish`, or from the action's skill).
 2. In the tool's repository, the action's skill sets up the release workflow
    and the block `hub:presentation`.
-3. Release the tool; check that `ci`, `ci.install` and `cd.docs` pass and that
-   the tool is on <https://skills.octolab.org/>.
+3. Release the tool; check that Continuous integration, Continuous
+   integration (install) and Documentation delivery pass and that the tool
+   is on <https://skills.octolab.org/>.
 
 A tool whose repository adds an extra skill: the owner adds its name to
 `PUB_SKILLS` before the release that ships it.
@@ -223,19 +231,20 @@ by hand, `provenance()` with `HUB_PROVENANCE`, `HUB_PROVENANCE_SINCE` and
 
 ## Checks
 
-`ci` runs on every push and pull request:
+Continuous integration (`ci.yml`) runs on every push and pull request:
 
 - `vet` of skills-action in the mode of the transition: the records,
   `provenance.json`, the digest of every skill folder, the `<tool>--v*` tags,
-  `plugin.json` and `marketplace.json`; it reads the hub-kit records of
-  generation 1 too, until none is left;
+  the history, `plugin.json` and `marketplace.json`; Documentation delivery
+  runs the same `vet` before it builds;
 - `discovery` of skills-action on the list the skills CLI builds for this
   checkout (`resolveSource` of the pinned skills CLI): every published skill
   found where the hub publishes it, and nothing else;
 - `claude plugin validate` of the marketplace and of every plugin;
 - installing every plugin from the working tree with Claude Code and Codex;
-- that every `uses:` of the workflows is pinned as `@<sha> # vX.Y.Z`, and
-  that they pin exactly one version of skills-action.
+- that every `uses:` of the workflows and of `.github/actions` is pinned as
+  `@<sha> # vX.Y.Z`, and that the workflows pin exactly one version of
+  skills-action.
   Dependabot moves the pins, with their version comments.
 
 Locally, the same check of the records: `npx --yes
@@ -243,20 +252,26 @@ github:octomation/skills-action#<the sha ci.yml pins> vet . --mode
 transition` (needs `cue` v0.18 in `PATH`). The tests of the site build and the Pages checks: `node --test
 --test-concurrency=1 .github/scripts/*.test.mjs docs/hub/*.test.mjs`.
 
-`ci.install.yml` installs a published tag from GitHub through every channel
-and compares every skill that `inspect` reads from the tag with the tool's
-release: each new tag, weekly and on a change of the workflow.
+Continuous integration (install) (`ci.install.yml`) installs a published
+tag from GitHub through every channel and compares every skill that
+`inspect` reads from the tag with the tool's release: each new tag, weekly
+and on a change of the workflow.
 
-`doctor` runs daily: it compares the Pages settings with
-`.github/settings.json`, and Settings → Actions with its
+Repository doctor (`doctor.yml`) runs daily: it compares the Pages settings
+with `.github/settings.json`, and Settings → Actions with its
 `actions.sha_pinning_required`, printing the `gh api` command that aligns
 them; the built-in `github.token` cannot read that setting, so the daily run
 notes it and `node .github/scripts/pages.mjs doctor` checks it locally with
 gh signed in as an admin. It smoke-tests the live site for a card and a page
 of every tool at its version. GitHub silences it after 60 days without
 activity in the repository; a manual `gh workflow run doctor.yml` shows the
-silence. A red `doctor` the morning after a release means the site did not
-deploy it: read the failed `cd.docs` run.
+silence. A red doctor the morning after a release means the site did not
+deploy it: read the failed Documentation delivery run.
+
+Workflow runs cleanup (`cleanup.runs.yml`) deletes the completed runs of
+every workflow monthly, or of one workflow by hand. Documentation delivery
+and the cleanup notify Slack through `.github/actions/notify` when the
+secret `SLACK_WEBHOOK` is set.
 
 Not covered automatically: upgrading an installed plugin from one release to
 the next. Codex accepts only git hosts for upgradable catalogs, so this needs
@@ -276,7 +291,8 @@ app. Configure by hand:
   `skills.octolab.org` with Enforce HTTPS, as `pages` in
   `.github/settings.json` declares; the `github-pages` environment deploys
   from `main` only. Until the domain in Settings matches and Enforce HTTPS is
-  on, `cd.docs` on main stops at "Check the Pages domain";
+  on, Documentation delivery on main stops at "Check the Pages domain" or
+  "Check the Pages settings";
 - the tag ruleset "release tags" for `refs/tags/*--v*`: active, rules
   "Restrict updates" and "Restrict deletions", no bypass, so creation stays
   open to the publications;

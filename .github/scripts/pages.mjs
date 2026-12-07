@@ -4,9 +4,10 @@
 // or a row per tool, a page per tool with its versions, site.css and its own
 // 404. The smoke test expects every tool the build
 // shows, at its version, read with docs/hub/read.mjs as the build reads it.
-// Zero dependencies: Node, git and, for doctor, gh.
+// Zero dependencies: Node, git and, for settings and doctor, gh.
 //
 //   pages.mjs pages <base-url>                  the Pages URL matches settings.json pages
+//   pages.mjs settings                          the Pages source, domain and HTTPS on GitHub match settings.json
 //   pages.mjs smoke <site-url> [--retries <n>]  the deployed site serves its pages and every tool at its version
 //   pages.mjs doctor                            the Pages configuration and the actions policy on GitHub match settings.json
 
@@ -94,7 +95,7 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
   // or a build that failed.
   for (const { tool, version } of tools) {
     expect(home.text.includes(`data-tool="${tool}" data-version="${version}"`),
-      `${site}: no card of ${tool} v${version}; rebuild the site, or fix what the failed cd.docs build names`)
+      `${site}: no card of ${tool} v${version}; rebuild the site, or fix what the failed Documentation delivery run names`)
     const page = await get(new URL(`tools/${tool}/`, site).href)
     expect(page.status === 200 && page.text.includes(`v${version}`), `${site}tools/${tool}/: ${page.status === 200 ? `no v${version} on it` : show(page)}, want the page of the tool at its version`)
   }
@@ -154,6 +155,24 @@ function gh(...args) {
   return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 }
 
+// The Pages configuration on GitHub against settings.json: the source, the
+// custom domain, Enforce HTTPS and the verification of the domain. `actual`
+// is the answer of GET repos/<slug>/pages; one error per setting that differs.
+export function settingsCheck(actual, want, slug) {
+  const errors = []
+  if (!want) return errors
+  const where = `https://github.com/${slug}/settings/pages`
+  if (actual.build_type !== (want.build_type || 'workflow')) errors.push(`Pages builds from a branch; set Settings → Pages → Source: GitHub Actions (${where})`)
+  if ((actual.cname || null) !== (want.cname || null)) errors.push(`Pages domain is ${actual.cname || 'default'}, ${SETTINGS} says ${want.cname || 'default'}; align them (${where}), then rebuild the docs: gh workflow run cd.docs.yml`)
+  if (want.https_enforced !== undefined && Boolean(actual.https_enforced) !== want.https_enforced) {
+    errors.push(`Pages HTTPS enforcement is ${actual.https_enforced ? 'on' : 'off'}, ${SETTINGS} wants ${want.https_enforced ? 'on' : 'off'}; toggle Enforce HTTPS (${where})`)
+  }
+  if (actual.protected_domain_state && actual.protected_domain_state !== 'verified' && want.cname) {
+    errors.push(`the domain ${want.cname} is ${actual.protected_domain_state}; verify it for the organization`)
+  }
+  return errors
+}
+
 // Settings → Actions and Settings → Pages against settings.json; neither
 // change triggers a build.
 async function doctor() {
@@ -182,17 +201,9 @@ async function doctor() {
     fail(`Pages is not enabled or not readable, but ${SETTINGS} declares it; check ${where} (${(e.stderr || e.message).trim()})`)
     return report
   }
-  if (pages.build_type === (want.build_type || 'workflow')) ok(`Pages publishes ${pages.html_url} from GitHub Actions`)
-  else fail(`Pages builds from a branch; set Settings → Pages → Source: GitHub Actions (${where})`)
-  if ((pages.cname || null) === (want.cname || null)) ok(`Pages domain ${pages.cname || 'default'} matches ${SETTINGS}`)
-  else fail(`Pages domain is ${pages.cname || 'default'}, ${SETTINGS} says ${want.cname || 'default'}; align them (${where}), then rebuild the docs: gh workflow run cd.docs.yml`)
-  if (want.https_enforced !== undefined) {
-    if (pages.https_enforced === want.https_enforced) ok(`Pages HTTPS enforcement is ${pages.https_enforced ? 'on' : 'off'}`)
-    else fail(`Pages HTTPS enforcement is ${pages.https_enforced ? 'on' : 'off'}, ${SETTINGS} wants ${want.https_enforced ? 'on' : 'off'}; toggle Enforce HTTPS (${where})`)
-  }
-  if (pages.protected_domain_state && pages.protected_domain_state !== 'verified' && want.cname) {
-    fail(`the domain ${want.cname} is ${pages.protected_domain_state}; verify it for the organization`)
-  }
+  const mismatches = settingsCheck(pages, want, slug)
+  mismatches.forEach(fail)
+  if (!mismatches.length) ok(`Pages publishes ${pages.html_url} from GitHub Actions at ${pages.cname || 'the default domain'}${pages.https_enforced ? ', HTTPS enforced' : ''}, as ${SETTINGS} declares`)
   // a publication minutes before the run may still be deploying: retry 8×15s
   const errors = await smoke(pages.html_url, 8, { fallback: expectedSite(null, slug), https: want.https_enforced !== false, tools: expectedTools() })
   if (errors.length) errors.forEach((e) => fail(`site: ${e}`))
@@ -211,6 +222,17 @@ async function main([mode, ...rest]) {
       errors.forEach((e) => console.error(`pages: ${e}`))
       return errors.length ? 1 : 0
     }
+    case 'settings': {
+      const slug = repoSlug()
+      if (!slug) {
+        console.error('settings: cannot resolve the repository; set GITHUB_REPOSITORY or the origin remote')
+        return 1
+      }
+      const errors = settingsCheck(JSON.parse(gh('api', `repos/${slug}/pages`)), settings().pages, slug)
+      errors.forEach((e) => console.error(`settings: ${e}`))
+      if (!errors.length) console.log(`settings: Pages of ${slug} match ${SETTINGS}`)
+      return errors.length ? 1 : 0
+    }
     case 'smoke': {
       const errors = await smoke(rest[0], retries, { fallback: expectedSite(null, repoSlug()), https: settings().pages?.https_enforced !== false, tools: expectedTools() })
       errors.forEach((e) => console.error(`smoke: ${e}`))
@@ -223,7 +245,7 @@ async function main([mode, ...rest]) {
       return report.some(([s]) => s === 'fail') ? 1 : 0
     }
     default:
-      console.error('usage: pages.mjs pages <base-url> | smoke <site-url> [--retries <n>] | doctor')
+      console.error('usage: pages.mjs pages <base-url> | settings | smoke <site-url> [--retries <n>] | doctor')
       return 2
   }
 }
