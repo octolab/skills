@@ -1,18 +1,18 @@
-// The data of the catalog site of the hub redesign: what the page shows,
+// The data of the catalog site: what the page shows,
 // read at build time from the files the hub holds, and nothing else.
 //
 // - the artifacts of every publication: plugins/<tool>/ (provenance.json,
 //   plugin.json, the skills and their SKILL.md frontmatter);
 // - the record of each tool, catalog/<tool>/index.json: schema 2 of the new
-//   contract (core.md + the fields of the channel), or the hub-kit schema 1
+//   contract (the core and the fields of the channel), or the hub-kit schema 1
 //   record of generation 1, read as the mixed case;
 // - neighbors of the record: the only source of a link to another catalog
-//   and of the release note of the chronology (delta Д4.5);
+//   and of the release note of the chronology;
 // - history/<tool>/<tag>.json: one file per version the hub listed, the
-//   only source of the versions block and of listed_at (delta Д13).
+//   only source of the versions block and of listed_at.
 //
 // The build reads no index of a neighbour, no tag and no history of git, and
-// calls no API (Р22). It never derives nor corrects a value of the record:
+// calls no API. It never derives nor corrects a value of the record:
 // the fallbacks below show what the hub already holds. The rotation (hero,
 // fresh) is the catalog's own logic. Nothing here is read from a hand-kept
 // list.
@@ -55,17 +55,17 @@ const https = (v) => {
   }
 }
 
-// --- the neighbours, delta Д4.1 and Д4.2 ---------------------------------------------
+// --- the neighbours ---------------------------------------------------------------------
 
 // The neighbours this catalog shows and the fields it takes from each: its
-// row of the matrix of delta Д4.1. A neighbour not named here is not shown.
+// declared fields. A neighbour not named here is not shown.
 export const DECLARED = {
   brew: ['url', 'install', 'service', 'service_url'],
   install: ['url', 'install', 'since', 'platforms'],
   vanity: ['url', 'install'],
   changelog: ['url', 'slogan'],
 }
-// The ids of the commands of core.md §6; an unknown id is skipped.
+// The known ids of the install commands; an unknown id is skipped.
 const KNOWN_IDS = ['brew', 'curl', 'go-install', 'go-get', 'claude', 'codex', 'skills', 'binary']
 const FACTS = {
   // a list of { id, command }, every entry of that form (skills-action
@@ -81,7 +81,7 @@ const FACTS = {
   slogan: (v) => (line(v) && [...v].length <= 48 ? { value: v } : { bad: true }),
 }
 
-// The neighbors of a record as this catalog takes them (delta Д4.2): an
+// The neighbors of a record as this catalog takes them: an
 // undeclared neighbour or field is dropped silently; a bad fact is dropped
 // alone, with a warning; a link without a usable https url is dropped whole,
 // with a warning. Nothing of a neighbour is never an error.
@@ -112,7 +112,7 @@ export function readNeighbors(raw, warn = () => {}, who = 'the record') {
   return out
 }
 
-// --- the history, delta Д13 -------------------------------------------------------------
+// --- the history -------------------------------------------------------------------------
 
 // The files history/<tool>/<tag>.json, newest version first. A file that is
 // not JSON, has no tag or names another repository is left out with a
@@ -159,7 +159,7 @@ export function readHistory(root, tool, repositoryId, warn = () => {}) {
 // --- the record ----------------------------------------------------------------------
 
 // The fields of the channel of a schema 2 record. Their names are set by the
-// schema of skills-action (skills/contract/); this is the one place that
+// schema of skills-action; this is the one place that
 // knows them.
 // skills-action CONTRACT.md §2: skills[], tool_version_range, platforms,
 // surface {embedded, binary, mcp}, guide.
@@ -178,7 +178,7 @@ const EMPTY_PROJECT = { title: null, about: null, description: null, emoji: null
 
 // What the page reads from a record, whichever its form. A schema 2 record
 // is read as it is; a hub-kit schema 1 record only by the fields that mean
-// the same (the mixed case, Р8); without a record nothing describes the tool.
+// the same (the mixed case); without a record nothing describes the tool.
 export function readRecord(rec, tool) {
   if (rec?.schema === 2) {
     return {
@@ -216,7 +216,7 @@ export function readRecord(rec, tool) {
       release: null,
       publisher: rec.publisher,
       // hub-kit status: active, experimental, legacy as they are; archived
-      // and fork become the flags (data-register §3); template is a kind;
+      // and fork become the flags; template is a kind;
       // personal has no counterpart and is shown as legacy, in Earlier.
       project: {
         ...EMPTY_PROJECT,
@@ -238,7 +238,7 @@ export function readRecord(rec, tool) {
   return null
 }
 
-// --- the rules of display, core.md §4 --------------------------------------------------
+// --- the rules of display ----------------------------------------------------------------
 
 // Simple lowercase by code point, then letters and digits only (rule 1).
 const letters = (s) => [...(s ?? '')].map((c) => c.toLowerCase()).join('').replace(/[^\p{L}\p{N}]/gu, '')
@@ -255,14 +255,15 @@ export function shownDescription(p) {
 
 export const shownState = (p) => (p.archived ? 'archived' : p.status ?? 'active')
 
-// What's new (delta Д4.5): the slogan of the record, else the slogan of the
+// What's new: the slogan of the record, else the slogan of the
 // release note the publisher passed (neighbors.changelog); else no block.
 // The release note is shown only with neighbors.changelog; the release on
 // GitHub is links.release of the record, apart from the chronology.
 export const whatsNew = (slogan, changelog) =>
   slogan ? { shown: true, value: slogan, source: 'record' } : changelog?.slogan ? { shown: true, value: changelog.slogan, source: 'neighbors.changelog' } : { shown: false, value: null, source: null }
 
-// The rules of display of core.md §4 with delta Д4.5 on one record.
+// The rules of display on one record (fixtures/display.json); what's new and
+// the release note come only from the record and its neighbors.
 export function display(rec, warn) {
   const p = { ...EMPTY_PROJECT, ...rec.project }
   const d = shownDescription(p)
@@ -318,7 +319,7 @@ function readTool(root, tool, ctx) {
   // A record behind its artifact: an old pin published a newer version. The
   // version shown is the artifact's; the words of the record stay, but what
   // belongs to its release (slogan, release link, neighbors) is not shown
-  // next to another version (delta Д4.5).
+  // next to another version.
   const tag = prov.source.tag
   const lagging = rec?.form === 'schema 2' && rec.tag !== tag
   if (lagging) ctx.warn(`${tool}: outdated ${rec.profile} record (${rec.tag}, the artifact is ${tag}); its next publication rewrites it`)
@@ -337,7 +338,7 @@ function readTool(root, tool, ctx) {
   const repository = rec?.repository ?? prov.source.repository
   const project = rec?.project ?? { ...EMPTY_PROJECT }
 
-  // The versions: the history files of the hub (delta Д13.4). The current
+  // The versions: the history files of the hub. The current
   // one is the file of the artifact's tag; a publication of an old pin
   // writes none, and the version is then shown without a day in the hub.
   const history = readHistory(root, tool, rec?.repository_id ?? null, ctx.warn)
@@ -426,7 +427,7 @@ export function readCatalog({ root, now = new Date().toISOString() }) {
   // a row for the rest; earlier (legacy, archived, fork) and unsorted apart.
   const earlier = []
   const unsorted = []
-  // no prototype: a theme is an open value, "constructor" included (Д5)
+  // no prototype: a theme is an open value, "constructor" included
   const shelves = Object.create(null)
   for (const t of byDate) {
     if (t.state === 'legacy' || t.state === 'archived' || t.project.fork) earlier.push(t.name)
@@ -438,10 +439,10 @@ export function readCatalog({ root, now = new Date().toISOString() }) {
     }
   }
   // The shelves: the theme of the latest publication first, ties in the order
-  // of the vocabulary (structure.md §2). byDate fills them newest first.
+  // of the vocabulary. byDate fills them newest first.
   const THEME_ORDER = ['agents', 'dev-workflow', 'knowledge', 'productivity', 'go-toolkit', 'platform']
   const latest = (th) => byDate.find((t) => t.project.theme === th && shelves[th].cards.concat(shelves[th].rows).includes(t.name))?.listed_at ?? ''
-  // A value outside the vocabulary is a theme as it is (delta Д5): after the
+  // A value outside the vocabulary is a theme as it is: after the
   // known ones on a tie, by its name.
   const rank = (th) => (THEME_ORDER.includes(th) ? THEME_ORDER.indexOf(th) : THEME_ORDER.length)
   const shelfOrder = Object.keys(shelves).sort((a, b) => latest(b).localeCompare(latest(a)) || rank(a) - rank(b) || a.localeCompare(b))

@@ -1,13 +1,12 @@
-// The pages of the catalog site in the structure of stage 2
-// (skills/stage-2/catalog/structure.md): the home page with the hero, "just
+// The pages of the catalog site: the home page with the hero, "just
 // published", the shelves by theme, "not sorted yet", "earlier and forks",
 // the channels and the versions; a page per tool at /tools/<name>/ with its
-// versions (delta Д13.4). Plain HTML: the page is whole without scripts, the
+// versions. Plain HTML: the page is whole without scripts, the
 // facets only filter it.
 
 import { SITE, anchor, installCommands } from './read.mjs'
 
-// Site copy: the words of the themes and families (data-register Р21).
+// Site copy: the words of the themes and families.
 export const THEMES = {
   agents: { label: 'Agents', glyph: '🤖', lead: 'Tools that run or set up agents themselves.' },
   'dev-workflow': { label: 'Developer workflow', glyph: '🛠️', lead: 'Repositories, releases, CI, running and checking commands.' },
@@ -18,7 +17,7 @@ export const THEMES = {
 }
 const FAMILIES = { octolab: 'OctoLab', tact: 'Tact', sparkle: 'Sparkle', hugs: 'Hugs', lifeos: 'LifeOS' }
 const UNSORTED = '📦'
-// A theme outside the vocabulary is shown as it is (delta Д5): its raw value
+// A theme outside the vocabulary is shown as it is: its raw value
 // as the title of its shelf, the glyph of the unsorted.
 export const themeOf = (th) => (Object.hasOwn(THEMES, th) ? THEMES[th] : { label: th, glyph: UNSORTED, lead: '' })
 const familyOf = (f) => (Object.hasOwn(FAMILIES, f) ? FAMILIES[f] : f)
@@ -51,7 +50,7 @@ export function render(cat, { fileLinks = false } = {}) {
   // looks for, one card or row per tool at the version the build shows.
   const facetAttrs = (t) => `data-tool="${esc(t.name)}" data-version="${esc(t.version)}" data-surf="${t.surfaces.join(' ')}" data-family="${t.project.family ?? ''}" data-plat="${[...new Set(t.skills.flatMap((s) => s.platforms))].join(' ')}"`
   const whatsNew = (t) => (t.slogan ? `<div class="new"><b>What's new in v${esc(t.version)}:</b> ${esc(t.slogan)}</div>` : '')
-  // Two blocks (delta Д4.5): the release note, only from neighbors.changelog;
+  // Two blocks: the release note, only from neighbors.changelog;
   // the release on GitHub, from links.release of the record.
   const notesLink = (t) => `${t.notes ? `<a href="${esc(t.notes)}">Release notes v${esc(t.version)}</a>` : ''}${t.release ? `<a href="${esc(t.release)}">Release on GitHub</a>` : ''}`
 
@@ -87,7 +86,7 @@ export function render(cat, { fileLinks = false } = {}) {
   const hero = cat.hero.map((n) => T[n])
   const skillsCount = cat.tools.reduce((n, t) => n + t.skills.length, 0)
   const pubs = cat.tools.reduce((n, t) => n + t.history.length, 0)
-  // The terminal of the hero, one view per agent (structure.md §2, H): the
+  // The terminal of the hero, one view per agent: the
   // commands of the channels for the three latest publications. Without
   // scripts Claude Code shows; the switch picks another.
   const $ = (c) => `<span class="p">$</span> ${esc(c)}`

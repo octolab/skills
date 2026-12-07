@@ -8,7 +8,7 @@
 // --file-links  links end in index.html, so the folder opens from disk
 //
 // It reads only files of the hub: no index of a neighbour, no git and no
-// network (delta Д4.5, Д13.1). Writes index.html, tools/<name>/index.html,
+// network. Writes index.html, tools/<name>/index.html,
 // 404.html, site.css and the thumbs of the records; prints the warnings.
 // Opens no port.
 

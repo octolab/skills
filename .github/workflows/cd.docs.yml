@@ -9,7 +9,7 @@ name: cd.docs
 # catalog/ or history/; skills-action commits with the token of the App, and
 # that push starts workflows) and by hand. It reads no index of another hub
 # and keeps no schedule: what the site shows about the other catalogs is what
-# each publisher passed in its record (delta Д4.5).
+# each publisher passed in its record.
 
 on:
   pull_request:

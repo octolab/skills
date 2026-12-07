@@ -33,7 +33,7 @@ jobs:
         with: { fetch-depth: 0 }
       # ci.yml checks with the action and ci.install.yml inspects with it: one
       # version for both, whichever file a bump reaches.
-      # every uses: by SHA with its version (delta Д6, settings.json
+      # every uses: by SHA with its version (settings.json
       # actions.sha_pinning_required), no exception
       - name: Check that every action is pinned by its SHA
         run: |
@@ -68,7 +68,7 @@ jobs:
           command: vet
           mode: transition
       # from skills-action, workflows/discovery.steps.yml: what the skills CLI
-      # finds against what the hub publishes (Д2), where check of v0.2 took
+      # finds against what the hub publishes, where check of v0.2 took
       # the input discovery
       - name: Set up Node.js for the skills CLI
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

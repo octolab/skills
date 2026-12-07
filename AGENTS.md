@@ -168,7 +168,7 @@ Until the transition ends (step 3 of [the transition](#the-transition-to-skills-
 publisher still on v0.2.x rewrites `marketplace.json` from `tools` of
 `catalog.json` and admits only the tools listed there, so a new tool would
 drop out of the marketplace with its next publication, or the old publication
-would be refused (Р26). After that, nothing in this repository changes for a
+would be refused. After that, nothing in this repository changes for a
 new tool: its first publication brings its plugin and its record, and the
 site shows it.
 
@@ -184,7 +184,7 @@ A tool whose repository adds an extra skill: the owner adds its name to
 
 ## Removing a tool
 
-The owner's decision; no publication brings it, and no workflow does it. The
+Only the owner removes a tool; no publication brings it, and no workflow does it. The
 owner asks an agent to run `revoke` of the action's skill with the tool and
 the reason, under the owner's `gh` (it needs the right to write the
 variables of the organization). It first takes the tool's names, main and

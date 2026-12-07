@@ -1,7 +1,7 @@
 // Tests of the rules of the generator that the stubs of real projects can't
-// reach: the neighbors of a record (delta Д4.2, Д4.5), a record behind its
-// artifact, the history files (delta Д13), a value outside the vocabulary
-// (delta Д5), a hub-kit status with no counterpart. Made-up data, no
+// reach: the neighbors of a record, a record behind its
+// artifact, the history files, a value outside the vocabulary
+//, a hub-kit status with no counterpart. Made-up data, no
 // artifacts of real tools.
 //
 //   node --test docs/hub/read.test.mjs
@@ -57,10 +57,9 @@ test('a hub-kit status becomes the flags of the core', () => {
   assert.equal(p('experimental').status, 'experimental')
 })
 
-// fixtures/display.json: a copy of the shared rules of display of the hub
-// redesign (shared/stage-3/fixtures/rules/display.json). Rules 1–4 hold as
-// they are; rules 5 and 6 read the chronology index, which delta Д4.5
-// replaces with neighbors.changelog: tested below.
+// fixtures/display.json: the cases of the rules of display. Rules 1–4 are
+// checked here; what's new and the release note come only from the record
+// and neighbors.changelog: tested below.
 test('the rules of display 1–4 of the package', () => {
   const { cases } = JSON.parse(readFileSync(new URL('fixtures/display.json', import.meta.url)))
   for (const c of cases) {
@@ -70,7 +69,7 @@ test('the rules of display 1–4 of the package', () => {
   }
 })
 
-test('what is new, the release note and the release on GitHub are separate (delta Д4.5)', () => {
+test('what is new, the release note and the release on GitHub are separate', () => {
   const r = record('v0.1.0')
   assert.deepEqual(display(r).whats_new, { shown: true, value: 'Fresh news', source: 'record' })
   assert.equal(display(r).notes, null)
@@ -81,7 +80,7 @@ test('what is new, the release note and the release on GitHub are separate (delt
   assert.equal(display({ ...r, slogan: null }).whats_new.shown, false)
 })
 
-test('neighbors: what the catalog declared, as it takes it (delta Д4.1, Д4.2)', () => {
+test('neighbors: what the catalog declared, as it takes it', () => {
   const warnings = []
   const got = readNeighbors({ ...NEIGHBORS, skills: { url: 'https://skills.octolab.org/tools/x/' }, pypi: { url: 'https://pypi.org/x' } }, (m) => warnings.push(m))
   assert.deepEqual(Object.keys(got), ['brew', 'install', 'vanity', 'changelog'])
@@ -182,7 +181,7 @@ test('a record behind its artifact does not lend its release nor its neighbours 
   assert.equal(t.history[0].slogan, 'Old news')
 })
 
-test('a theme outside the vocabulary is a shelf of its own, as it is (delta Д5)', () => {
+test('a theme outside the vocabulary is a shelf of its own, as it is', () => {
   const { root, w, tool } = hub()
   tool('x', '0.1.0', record('v0.1.0', { project: { name: 'x', title: 'X', about: 'X.', theme: 'robotics', kind: 'appliance', status: 'incubating' } }))
   w('history/x/v0.1.0.json', history('v0.1.0'))
@@ -194,7 +193,7 @@ test('a theme outside the vocabulary is a shelf of its own, as it is (delta Д5)
   assert.match(home, /<span class="badge">incubating<\/span>/)
 })
 
-test('an axis value that names a property of an object is still a value as it is (delta Д5)', () => {
+test('an axis value that names a property of an object is still a value as it is', () => {
   const { root, w, tool } = hub()
   tool('x', '0.1.0', record('v0.1.0', { project: { name: 'x', title: 'X', about: 'X.', theme: 'constructor', family: 'constructor', status: 'active' } }))
   w('history/x/v0.1.0.json', history('v0.1.0'))
@@ -206,7 +205,7 @@ test('an axis value that names a property of an object is still a value as it is
   assert.doesNotMatch(home, /native code/)
 })
 
-test('a row shows the release note and the release on GitHub, each on its own (delta Д4.5)', () => {
+test('a row shows the release note and the release on GitHub, each on its own', () => {
   const { root, w, tool } = hub()
   tool('x', '0.1.0', record('v0.1.0', { project: { name: 'x', title: 'X', about: 'X.', theme: 'dev-workflow', status: 'experimental' }, neighbors: { changelog: NEIGHBORS.changelog } }))
   w('history/x/v0.1.0.json', history('v0.1.0'))
