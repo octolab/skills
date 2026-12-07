@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "tool": "install-action",
+  "version": "0.3.1",
+  "source": {
+    "repository": "octomation/install-action",
+    "tag": "v0.3.1",
+    "commit": "839633ba46a86f4fd4933ca3c1fe4b00e63f96c1",
+    "path": "skills/install-action"
+  },
+  "digest": {
+    "algorithm": "octolab-skill-sha256-v1",
+    "value": "sha256:4869e722008c668ff4caa00fd77a17efd7e77371e6fe0bffe3ee8f328f37401d"
+  },
+  "publisher": "octomation/skills-action@v0.3.2"
+}

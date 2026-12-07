@@ -1,0 +1,13 @@
+{
+  "name": "install-action",
+  "version": "0.3.1",
+  "description": "Connect a GoReleaser project to the OctoLab install hub (install.octolab.org) with octomation/install-action: keep the hub blocks of AGENTS.md (the common block hub:presentation word for word and the block hub:install), put the install areas into .github/workflows/cd.hub.yml, call it from the release workflow, add the check to CI, run the check and show what the project's card still lacks; revoke a name from the hub for its owner. Use when the user wants a project's install script in the hub, asks to prepare a release for the hubs, a publish of install-action was refused, or an owner wants a project out of the hub.",
+  "author": {
+    "name": "octomation",
+    "url": "https://github.com/octomation"
+  },
+  "homepage": "https://install-action.octolab.org/",
+  "repository": "https://github.com/octomation/install-action",
+  "license": "MIT",
+  "keywords": []
+}
