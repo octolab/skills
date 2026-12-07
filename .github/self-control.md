@@ -9,7 +9,7 @@ is proven or moved into an issue.
 
 ### The transition to skills-action v0.3.0
 
-- [ ] **When indexit, maintainer and reminders publish with v0.3.0**: each
+- [ ] **When indexit, maintainer and reminders publish with v0.3.x**: each
   publication writes a `published` record, its `neighbors` and the history
   file of its version (`history/<tool>/<tag>.json`); `cd.docs` deploys and
   the page of the tool lists the version. `tools` of `catalog.json` leaves
