@@ -3,8 +3,8 @@ name: brew-action
 description: Connect a project to the OctoLab Homebrew tap (octolab/homebrew-tap) through octomation/brew-action, and take a package out of it. Puts the hub blocks into the project's AGENTS.md (the common block on how the hubs present a project and the block of the tap), puts the tap's areas into the shared hub workflow cd.hub.yml, the job hub into the release workflow and the check into CI, migrates the layout of the earlier skill, names what the owner of the tap has to do (PUB_BREW), and runs the check to show what the project lacks for a full card. Revokes a package from the tap on the owner's request. Use when a project should be installable with brew install from the tap, when its brew setup or its AGENTS.md section on releases needs to follow the tap, or when a package must leave the tap.
 metadata:
   tool: brew-action
-  version: "0.2.0"
-  tool-version-range: ">=0.2.0 <0.3.0"
+  version: "0.2.1"
+  tool-version-range: ">=0.2.1 <0.3.0"
   summary: "Connects a project to the OctoLab Homebrew tap: AGENTS.md blocks, cd.hub.yml, the release and CI jobs, a check of the card; revokes a package."
   platforms: "macos linux"
 ---
@@ -13,7 +13,7 @@ metadata:
 
 The tap shows a card for every package, built from the repository itself: its description, website, topics, README, `docs/public/thumb.png`, `docs/public/icon.svg`, the release, and the links the other hubs give about the project. This skill prepares a project for it. It works in the project's checkout and writes nothing to GitHub; only the revocation (section 6) writes, on the owner's request.
 
-`<skill>` below is the directory of this file. The skill keeps only its version, v0.2.0. `workflows.mjs` resolves the tag to its commit (`git ls-remote`, an annotated tag peeled) and pins `octomation/brew-action@<sha> # v0.2.0`; without the network or the tag it pins `@v0.2.0`, says so, and the next run pins the SHA.
+`<skill>` below is the directory of this file. The skill keeps only its version, v0.2.1. `workflows.mjs` resolves the tag to its commit (`git ls-remote`, an annotated tag peeled) and pins `octomation/brew-action@<sha> # v0.2.0`; without the network or the tag it pins `@v0.2.0`, says so, and the next run pins the SHA.
 
 ## 1. AGENTS.md
 
@@ -41,7 +41,7 @@ Show the user the notes it prints.
    - `.github/workflows/cd.hub.yml`, the one workflow of every hub, from its skeleton (`<skill>/workflows/cd.hub.yml`), with the tap's areas `hub:link:brew` and `hub:publish:brew`. Other hubs' areas stay; ours goes in alphabetical order of the channel. The workflow runs from the release, or by hand with a tag (section 5).
    - the job `hub` in the release workflow (the one run by pushed tags), after the job that releases: `needs:` it, `uses: ./.github/workflows/cd.hub.yml` with the tag. Without a release workflow it writes the minimal `cd.yml`.
    - the job `hub-check` with the area `hub:check:brew` in the workflow run on pull requests, or `ci.hub.yml` when there is none.
-   - the earlier skill's layout migrated, once the job `hub` is in place: its `brew.yml` removed with the job that calls it (`needs:` then names `hub`), and the input `source-tag` of a brew-action step rewritten as `tag`, the step moved to the pin of v0.2.0 with it. A workflow on v0.2.0 with `source-tag` publishes the latest stable tag instead of its own: the rename is incompatible. When the job that releases is not found for sure, the earlier layout stays as it is, since it is what still publishes.
+   - the earlier skill's layout migrated, once the job `hub` is in place: its `brew.yml` removed with the job that calls it (`needs:` then names `hub`), and the input `source-tag` of a brew-action step rewritten as `tag`, the step moved to the skill's pin with it. A workflow on v0.2.0 or later with `source-tag` publishes the latest stable release instead of its own: the rename is incompatible. When the job that releases is not found for sure, the earlier layout stays as it is, since it is what still publishes.
 
    In the action's own repository (`action.yml` at the root, the origin `octomation/brew-action`; `--repository` names it otherwise) the tap's areas call the action as `uses: ./`: a commit can't pin itself, and `./` is the code of the release commit. The other hubs' areas stay pinned by sha.
 
@@ -55,7 +55,7 @@ The tap publishes a name only for the repository its organization variable `PUB_
 ## 4. The check
 
 ```sh
-npx -y github:octomation/brew-action#v0.2.0 check --name <name> [--formula dist/homebrew/Formula/<name>.rb]
+npx -y github:octomation/brew-action#v0.2.1 check --name <name> [--formula dist/homebrew/Formula/<name>.rb]
 ```
 
 With `GITHUB_TOKEN` set (`gh auth token`), it reads the repository's metadata and topics and the working copy's `README.md` and `docs/public/`, and prints the card as the tap would get it, the axes it read, what refuses it and the warnings. Show the user what the card lacks, field by field, and which step of the common block fixes it: the description line, the website, the topics `kind--…`, `theme--…`, `family--…` (one value each; a value the tap's dictionaries do not know yet is named, not refused), the README header, `thumb.png`, `icon.svg`. A refusal must be fixed before the next tag; warnings are for the user to decide. The same check runs in the job `hub-check` on every pull request. If the project's releases are tagged without a pull request, tell the user that `check` is then theirs to run before every tag, in the working copy of the release commit. A `thumb.png` must have the exact size: an existing `og.png` of another size cannot just be renamed.
@@ -89,5 +89,5 @@ In this order, each step skipped when it is done already, so a second run finish
 The skill ships in the repository of the action, `skills/brew-action/`, self-contained: the scripts, the blocks and the workflows are next to this file, and nothing else is needed but Node.js 22 or later. The skills hub serves it as a plugin once the action's release publishes it there; until then copy it from a tag:
 
 ```sh
-mkdir -p ~/.claude/skills && curl -sSfL https://github.com/octomation/brew-action/archive/refs/tags/v0.2.0.tar.gz | tar -xz -C ~/.claude/skills --strip-components=2 brew-action-0.2.0/skills/brew-action
+mkdir -p ~/.claude/skills && curl -sSfL https://github.com/octomation/brew-action/archive/refs/tags/v0.2.1.tar.gz | tar -xz -C ~/.claude/skills --strip-components=2 brew-action-0.2.1/skills/brew-action
 ```

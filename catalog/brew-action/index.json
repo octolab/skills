@@ -3,14 +3,14 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.2.0",
-  "sha": "815740a18ec91201879657af7d1a808f9bc19720",
-  "published_at": "2026-12-07T08:40:52Z",
-  "slogan": "One variable, one schema, the tap you name",
+  "tag": "v0.2.1",
+  "sha": "3da959d57546cb9ba00bffbd9ef7e0abb8f3f9a5",
+  "published_at": "2026-12-07T09:57:38Z",
+  "slogan": "An empty tag is the latest stable release",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.0"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.1"
   },
-  "publisher": "octomation/skills-action@v0.3.1",
+  "publisher": "octomation/skills-action@v0.3.2",
   "project": {
     "name": "brew-action",
     "title": "Brew action",
@@ -38,7 +38,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.0 <0.3.0",
+  "tool_version_range": ">=0.2.1 <0.3.0",
   "platforms": [
     "macos",
     "linux"
@@ -51,8 +51,8 @@
   "guide": null,
   "neighbors": {
     "changelog": {
-      "url": "https://brew-action.octolab.org/changelog/v0.2.0/",
-      "slogan": "One variable, one schema, the tap you name"
+      "url": "https://brew-action.octolab.org/changelog/v0.2.1/",
+      "slogan": "An empty tag is the latest stable release"
     }
   }
 }
