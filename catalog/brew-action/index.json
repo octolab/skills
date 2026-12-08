@@ -3,14 +3,14 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.2.1",
-  "sha": "3da959d57546cb9ba00bffbd9ef7e0abb8f3f9a5",
-  "published_at": "2026-12-07T09:57:38Z",
-  "slogan": "An empty tag is the latest stable release",
+  "tag": "v0.2.2",
+  "sha": "fd0f66f4aa3cefdc9d848dc5bf0db2be336e9abe",
+  "published_at": "2026-12-08T09:33:54Z",
+  "slogan": "One vocabulary for every hub action",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.1"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.2"
   },
-  "publisher": "octomation/skills-action@v0.3.2",
+  "publisher": "octomation/skills-action@v0.3.3",
   "project": {
     "name": "brew-action",
     "title": "Brew action",
@@ -38,7 +38,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.1 <0.3.0",
+  "tool_version_range": ">=0.2.2 <0.3.0",
   "platforms": [
     "macos",
     "linux"
@@ -51,8 +51,8 @@
   "guide": null,
   "neighbors": {
     "changelog": {
-      "url": "https://brew-action.octolab.org/changelog/v0.2.1/",
-      "slogan": "An empty tag is the latest stable release"
+      "url": "https://brew-action.octolab.org/changelog/v0.2.2/",
+      "slogan": "One vocabulary for every hub action"
     }
   }
 }
