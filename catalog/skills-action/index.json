@@ -3,14 +3,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.3.2",
-  "sha": "b42f9d8ddf2570fd624a9f534004c5679cf9e7f3",
-  "published_at": "2026-12-07T09:31:18Z",
-  "slogan": "Safer revoke, honest links, a working cd.yml",
+  "tag": "v0.3.3",
+  "sha": "f8faf397961cf17d88179b8bc2a3b867888a15f2",
+  "published_at": "2026-12-08T09:22:59Z",
+  "slogan": "One contract for every hub",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.2"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.3"
   },
-  "publisher": "octomation/skills-action@v0.3.2",
+  "publisher": "octomation/skills-action@v0.3.3",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -39,7 +39,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.2 <0.4.0",
+  "tool_version_range": ">=0.3.3 <0.4.0",
   "platforms": [
     "macos",
     "linux",
@@ -53,8 +53,8 @@
   "guide": null,
   "neighbors": {
     "changelog": {
-      "url": "https://skills-action.octolab.org/changelog/v0.3.2/",
-      "slogan": "Safer revoke, honest links, a working cd.yml"
+      "url": "https://skills-action.octolab.org/changelog/v0.3.3/",
+      "slogan": "One contract for every hub"
     }
   }
 }
