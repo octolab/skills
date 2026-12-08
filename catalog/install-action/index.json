@@ -3,14 +3,14 @@
   "profile": "published",
   "repository_id": 1474013747,
   "repository": "octomation/install-action",
-  "tag": "v0.3.1",
-  "sha": "839633ba46a86f4fd4933ca3c1fe4b00e63f96c1",
-  "published_at": "2026-12-07T13:47:45Z",
-  "slogan": "One card in every hub",
+  "tag": "v0.3.2",
+  "sha": "60257c148fa86fb0be2ad2834b2d7a6ec925cef3",
+  "published_at": "2026-12-08T10:16:30Z",
+  "slogan": "One shape in every hub action",
   "links": {
-    "release": "https://github.com/octomation/install-action/releases/tag/v0.3.1"
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.3.2"
   },
-  "publisher": "octomation/skills-action@v0.3.2",
+  "publisher": "octomation/skills-action@v0.3.3",
   "project": {
     "name": "install-action",
     "title": "Install action",
@@ -38,7 +38,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.1 <0.4.0",
+  "tool_version_range": ">=0.3.2 <0.4.0",
   "platforms": [
     "macos",
     "linux"
@@ -51,8 +51,8 @@
   "guide": null,
   "neighbors": {
     "changelog": {
-      "url": "https://install-action.octolab.org/changelog/v0.3.1/",
-      "slogan": "One card in every hub"
+      "url": "https://install-action.octolab.org/changelog/v0.3.2/",
+      "slogan": "One shape in every hub action"
     }
   }
 }
