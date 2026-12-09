@@ -7,22 +7,21 @@ is proven or moved into an issue.
 
 ## Watch
 
-### The transition to skills-action v0.3.0
+### The transition to contract 1
 
-- [ ] **When indexit, maintainer and reminders publish with v0.3.x**: each
-  publication writes a `published` record, its `neighbors` and the history
-  file of its version (`history/<tool>/<tag>.json`); Documentation delivery deploys and
-  the page of the tool lists the version. `tools` of `catalog.json` leaves
-  when no publisher pins v0.2.x, every tool whose manifests the last old
-  publication left off the rule has published again, and
-  `vet --mode strict` passes on main; then remove `tools` and switch
-  `mode: transition` to `mode: strict` in `ci.yml`.
+- [ ] **When indexit, maintainer and reminders publish with the skills-action
+  of contract 1**: each publication writes a `published` card, its
+  `neighbors` and the file of its version (`history/<tool>/<tag>.json`);
+  Documentation delivery deploys and the page of the tool lists the
+  version. Once `vet` in the mode of the transition names no tool in its
+  warnings and `vet --mode strict` passes on main, switch `mode: transition`
+  to `mode: strict` in `ci.yml` and `cd.docs.yml`.
 
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.
 
-### After a long silence in the hub
+### After a long silence in the showcase
 
 GitHub disables every scheduled workflow after 60 days without activity in
 the repository, `doctor.yml`, `ci.yml` and `ci.install.yml` alike, so

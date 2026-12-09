@@ -3,43 +3,33 @@
 This repository is a catalog of agent skills for OctoLab tools. The tools'
 release workflows fill it through
 [octomation/skills-action](https://github.com/octomation/skills-action), and
-each publication rebuilds its site, <https://skills.octolab.org/>. It holds
-data, the history of versions, the site build and its own workflows; the
-publisher, the checks of the records and `describe` live in the action. It is
-one of the four OctoLab hubs, next to octolab/homebrew-tap, octolab/install
-and octolab/vanity. It reads none of them: what a page says about another
-catalog is what the tool's publisher passed in the record. Read this before
-changing anything.
+each publication rebuilds its site, <https://skills.octolab.org/>. It is a
+showcase of type `skills` of [Hugs](https://github.com/octolab/hugs): its
+records follow contract 1 of Hugs, and Hugs builds its site. It holds data,
+the history of versions, the inventory of the marketplace and its own
+workflows; the publisher, the checks of the records against the inventory
+and `describe` live in the action, the check of the contract and the pages
+in Hugs. It is one of the OctoLab showcases, next to octolab/homebrew-tap,
+octolab/install, octolab/vanity and octolab/changelog. It reads none of them:
+a card names the tool's other channels as links, and Hugs finds their sites
+in the lock of the family it carries. Read this before changing anything.
 
 ## What is generated and what is not
 
 | Path | Written by | Edit by hand |
 | --- | --- | --- |
+| `hugs.json` | maintainers | yes: the showcase, see [Layout](#layout) |
 | `plugins/<tool>/` | `publish` of the tool's release | never, except [removing a tool](#removing-a-tool); a published skill is frozen |
 | `catalog/<tool>/index.json`, `catalog/<tool>/thumb.png` | `publish`, or once `describe` of the initial filling | never, except [removing a tool](#removing-a-tool) |
 | `history/<tool>/<tag>.json` | `publish`, or once the initial filling | never, except [removing a tool](#removing-a-tool) |
 | `plugins/<tool>/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | `publish` (`describe` does not write them) | never, except [removing a tool](#removing-a-tool) |
-| `catalog.json` | maintainers | only the `marketplace` header and, until the transition ends, `tools` (below) |
-| `docs/hub/` | maintainers | yes: the site build, see [docs/README.md](docs/README.md) |
 | `README.md`, `AGENTS.md`, `.github/` | maintainers | yes |
 
 What a person reads about a tool, its title, description, theme, site and
 picture, comes from the tool's repository: its description, topics, homepage,
 the README and `docs/public/thumb.png`, as the block `hub:presentation` of the
-tool's AGENTS.md describes them. The catalog shows what the record holds and
+tool's AGENTS.md describes them. The site shows what the record holds and
 never derives or corrects it.
-
-`tools` of `catalog.json` is the gate of skills-action up to v0.2.x: a
-publisher still pinned to v0.2.x needs its tool listed there. It leaves, with
-its last reader, when three things hold: no publisher pins v0.2.x; every tool
-whose entry of `marketplace.json` or `plugin.json` the last old publication
-left off the rule has published again with the new action (`vet` in the
-mode of the transition names them in its warnings); `vet --mode strict`
-passes. The
-site does not read it; `vet` in the mode of the transition reads only
-`tools[*].description`, to warn while an entry of `marketplace.json` still
-carries the description of `catalog.json`; `vet --mode strict` does not read
-it.
 
 ## Promises and trade-offs
 
@@ -49,13 +39,15 @@ it.
    themselves. A tool brings them by publishing again: its next release, or
    the `Hubs` workflow (`cd.hub.yml`) of its repository run by hand, which
    publishes the latest stable tag again without a new release.
-2. What a record says about the other catalogs (a brew line, an install
-   script, `go install`, the release note) is what the publisher passed when
-   it published. It may differ from the other catalog: a publication there
-   failed while this one passed, or the tool was revoked there. That is
-   allowed; a publication again fixes it.
-3. No link to a catalog, no block of it on the page. A missing link is never
-   an error: not of the record, not of the build, not of the publication.
+2. A link to another channel (Homebrew, the install script, the Go module,
+   the release announcement) is what the publisher declared when it
+   published. It may differ from that channel: a publication there failed
+   while this one passed, or the tool was revoked there. That is allowed; a
+   publication again fixes it.
+3. No link to a channel, no block of it on the page; a link to a showcase
+   that is not in the lock of the family is not shown either. A missing link
+   is never an error: not of the record, not of the build, not of the
+   publication.
 4. A revoked tool leaves the catalog; what was already installed is revoked
    by the means of its channel (see [Removing a tool](#removing-a-tool)).
 5. The token of the App in the publishing step of a tool is issued without
@@ -66,28 +58,38 @@ it.
 ## Layout
 
 ```text
-hub.json                            the declaration of the hub: repository, site, marketplace (#Hub of skills-action)
-catalog.json                        the marketplace header; tools: the gate of skills-action up to v0.2.x
-catalog/<tool>/index.json           the card of a tool, schema 1, with its digest and link: published by its release or derived by describe
-catalog/<tool>/thumb.png            the picture of a published record
-history/<tool>/<tag>.json           one small file per version the hub listed: day, slogan, release note, skills, the commands of that version
+hugs.json                           the showcase: contract 1, type skills, its site and its marketplace "octolab"
+catalog/<tool>/index.json           the card of a tool (#SkillsRecord of Hugs): published by its release or derived by describe
+catalog/<tool>/thumb.png            the picture a card names
+history/<tool>/<tag>.json           one file per version the catalog listed (#SkillsVersion): day, slogan, release note, skills, the showcase tag
 .claude-plugin/marketplace.json     catalog "octolab" for Claude Code, Codex and the skills CLI
 plugins/<tool>/
   .claude-plugin/plugin.json        version = the tool release
   provenance.json                   source repository, tag, commit, digest of every skill
   skills/<tool>/                    exact copy of the tool's main skill at the release tag
   skills/<name>/                    exact copy of each extra skill the release published
-docs/hub/                           the site build: read, render, build
 .github/workflows/
-  ci.yml                            Continuous integration: the pins, vet, discovery, claude plugin validate, install with Claude Code and Codex
+  ci.yml                            Continuous integration: the pins, hugs.json, vet, discovery, claude plugin validate, install with Claude Code and Codex
   ci.install.yml                    Continuous integration (install): install a published tag through every channel
-  cd.docs.yml                       Documentation delivery: vet, build, the Pages checks, deploy, smoke test, notify
+  cd.docs.yml                       Documentation delivery: vet, check and build of Hugs, the Pages checks, deploy, smoke test, notify
   doctor.yml                        Repository doctor, daily: Pages against settings.json, smoke test
   cleanup.runs.yml                  Workflow runs cleanup, monthly
 .github/actions/notify/             the Slack notification of a run
 .github/scripts/
-  pages.mjs                         the Pages checks and the smoke test of the deployed site
+  pages.mjs                         the Pages checks, the check of a build against its manifest and the smoke test of the deployed site
 ```
+
+`hugs.json` is the showcase as Hugs and skills-action read it:
+`{"schema": 1, "type": "skills", "site": "https://skills.octolab.org",
+"marketplace": "octolab"}`. `schema` is the contract the showcase accepts:
+`publish` of an action of a later contract refuses to write here until
+`hugs.json` accepts that contract, with the workflows pinning a Hugs that
+knows it. `site` is the origin of every page and
+must be the domain of `.github/settings.json`; `marketplace` is the name in
+the commands of the site, the `name` of `.claude-plugin/marketplace.json`.
+Continuous integration checks both. The repository is not written there:
+Hugs is given it (`github.repository` in the action, `--repository` on the
+command line).
 
 A tool has one main skill, named after the tool, and may publish extra skills
 next to it. Agents show plugin skills as `<plugin>:<skill>`, e.g.
@@ -98,16 +100,18 @@ repository.
 Claude Code and Codex read the same `.claude-plugin/` manifests. The skills CLI
 follows the catalog's local `./plugins/<tool>` entries; keep every entry
 local. Don't add a `bin/` or `CLAUDE.md` to a plugin root, or `SKILL.md` files
-anywhere outside `plugins/`, the site build included: the skills CLI would
-discover them.
+anywhere outside `plugins/`, a local build of the site included: the skills
+CLI would discover them.
 
 ## Contracts
 
-The contract of the records, `provenance.json`, `plugin.json`, the entries of
-`marketplace.json`, the admission and the commands is the action's: its
-`schema/record.cue` and the documentation of skills-action
+The contract of the cards and the files of versions is contract 1 of Hugs,
+the package `schema/` of octolab/hugs, of which skills-action keeps a copy.
+The format of `provenance.json`, `plugin.json`, the entries of
+`marketplace.json`, the admission and the commands of the action is the
+action's: its `schema/inventory.cue` and the documentation of skills-action
 (https://skills-action.octolab.org/) at the version the workflows pin. What
-a maintainer of this hub relies on:
+a maintainer of this catalog relies on:
 
 - **Skill.** `SKILL.md` uses only Agent Skills fields; `metadata` has
   `version` (the tool release without `v`), `tool`, `tool-version-range`
@@ -117,42 +121,49 @@ a maintainer of this hub relies on:
   bytewise order of its UTF-8 POSIX relative path, sha256 takes the path, NUL,
   the decimal byte length, NUL and the bytes. `vet` hashes every folder
   against `provenance.json`.
-- **Record.** `catalog/<tool>/index.json`, the card, `schema: 1`, the number
-  of the card of every OctoLab hub; it carries `digest`, the digest of the
-  main skill in `provenance.json`, and `link`, `{ url, install }`: its page
-  on the site and the commands that install its current version, each
-  whole (`claude plugin marketplace add octolab/skills && claude plugin
-  install <tool>@octolab`, the same for Codex, the skills CLI with every
-  skill, and the binary when the tool embeds its skills). The site shows
-  these commands as they are and derives none. Profile `published`:
-  written by `publish` of the tool's release, `tag` and `sha` equal to
-  `provenance.json`. Profile `derived`: written whole by `describe` for a tool
-  once, at the initial filling of the hub, for a tool whose release did not
-  write one, from the repository of its artifact. A publication replaces it
-  with a `published` one. Both may carry `neighbors`: for each catalog this
-  one shows (`brew`, `install`, `vanity`, `changelog`), the link the
-  publisher passed, cut to the fields this catalog takes (docs/README.md).
-- **History.** `history/<tool>/<tag>.json`, one per version the hub listed:
-  its day in the hub (`listed_at`), release, slogan, release note, skills,
-  the range of the binary and `install`, the commands that install exactly
-  that version from its tag `<tool>--vX.Y.Z` (the binary has none: it
-  installs the skills of its own version). `publish` writes the file of its version in
-  the commit of the record; a publication of an older tag writes or fixes
-  only that file. The page of a tool lists its versions from these files.
+- **Card.** `catalog/<tool>/index.json`, `#SkillsRecord`: `schema: 1`,
+  `type: "skills"`, the project and its release, `written_by` (the action
+  and its version that wrote it), the skills with their summaries and
+  platforms, the range of the binary, `surface`, `guide`, `digest` (the
+  digest of the main skill in `provenance.json`), `thumb` (the file name of
+  its picture or `null`) and `neighbors`: a link per other channel of the
+  release, each naming its type, the repository of its showcase, the name of
+  the project there, its tag and the facts of that channel. Facts only: no
+  address and no command, of its own or of a neighbour. Profile
+  `published`: written by `publish` of the tool's release, `tag` and `sha`
+  equal to `provenance.json`. Profile `derived`: written whole by
+  `describe` for a tool once, at the initial filling of the catalog, for a
+  tool whose release did not write one, from the repository of its
+  artifact. A publication replaces it with a `published` one.
+- **Version.** `history/<tool>/<tag>.json`, `#SkillsVersion`, one per version
+  the catalog listed: its day in the catalog (`listed_at`), release, slogan,
+  release note, skills, the range of the binary and `ref`, the showcase tag
+  `<tool>--vX.Y.Z` the action set for it, or `null`. `publish` writes the
+  file of its version in the commit of the card; a publication of an older
+  tag writes or fixes only that file.
 - **Tags.** `<tool>--v<version>` points at the commit that published that
   version. Tags are never moved or deleted: the action never does it, and the
   ruleset "release tags" refuses it to everyone, admins included.
+
+A card or file of the contract before (with `link` or `publisher`) is
+refused by `vet`, and the check of Hugs refuses it too, as it refuses a
+`hub.json` or `catalog.json` at the root: such data comes from a publisher
+pinned to a skills-action of the contract before, and the tool publishes
+again with the action of contract 1.
 
 ## Publishing
 
 A tool's release workflow calls skills-action after its GitHub release
 exists; the action's skill
-[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.4/skills/skills-action)
-connects a tool, and the action's README describes the inputs. Each
-publication is one commit `chore(<tool>): publish vX.Y.Z` with the trailer
+[`skills/skills-action`](https://github.com/octomation/skills-action/tree/main/skills/skills-action)
+connects a tool, naming `octolab/skills` as the showcase, and the action's
+README describes the inputs. Each publication is one commit
+`chore(<tool>): publish vX.Y.Z` with the trailer
 `Published-by: octomation/skills-action@vX.Y.Z`, writing `plugins/<tool>/`,
-the record and its picture, `plugin.json` and the tool's entry of
-`marketplace.json`, and the tag `<tool>--vX.Y.Z` on it.
+the card and its picture, the file of its version, `plugin.json` and the
+tool's entry of `marketplace.json`, and the tag `<tool>--vX.Y.Z` on it.
+Before it writes, `publish` reads `hugs.json` and refuses a showcase of
+another type or of an older contract.
 
 Who may publish: the organization variable `PUB_SKILLS` of octolab, open to
 this repository, a JSON object `{"<skill name>": <repository_id>}`, one key
@@ -161,35 +172,86 @@ find under every name it publishes, and names the command that admits it.
 The owner of the organization sets the variable and adds each new name; an
 agent prints the command and runs it only with the owner's OK.
 
-## What the hub does itself
+## What the catalog checks, and what Hugs does
 
-- **Build the site.** Documentation delivery (`cd.docs.yml`) builds on a
-  publication (a push to `main` under `plugins/`, `catalog/` or `history/`;
-  skills-action commits with the token of the App, and that push starts
-  workflows) and by hand. First `vet` of skills-action checks what the hub
-  holds; a refusal stops the run and the site keeps its last good
-  deployment. The build reads only the files of the hub: no index of
-  another hub, no git tag, no API. On `main` it checks the Pages domain and
-  settings against `.github/settings.json`, deploys the site, smoke-tests it
-  and notifies. Nothing runs on a schedule but Repository doctor, the checks
-  and the cleanup of old runs; nothing refreshes the records between
-  publications.
-- **The initial filling, once.** `describe` of skills-action is not a
-  workflow of this hub. It runs once, locally, when the hub is prepared: it
-  writes a `derived` record and the history of every tool that has none,
-  with the links files of the other hubs for `neighbors`, and the result is
-  committed as an ordinary change of the hub. How to run it: the page
-  "Describe a hub, once" of the documentation of skills-action
-  (https://skills-action.octolab.org/describe/).
+The catalog checks its own inventory, with the commands of skills-action at
+the version the workflows pin, and its own deployment:
+
+- `vet`: every card and file of a version against the contract and against
+  the plugins: `provenance.json`, the digest of every skill folder, the
+  `<tool>--v*` tags, `plugin.json` and `marketplace.json`;
+- `discovery`: what the skills CLI finds against what the catalog
+  publishes; `claude plugin validate`, and installing every plugin with
+  Claude Code and Codex;
+- `hugs.json` against the domain of the Pages and the name of the
+  marketplace; the pins of the workflows;
+- `.github/scripts/pages.mjs`: the Pages settings, the folder of the build
+  against its manifest with every card at its version, and after the
+  deployment every file of the site against the manifest. Hugs draws cards
+  only: a plugin without its card (`vet` in the mode of the transition
+  warns of it) is in the marketplace but not on the site, and `built`
+  names it in a warning.
+
+Hugs, taken as the action `octolab/hugs` by the commit of its release, does
+the rest:
+
+- `check`: `hugs.json`, the layout, every card and file of a version against
+  contract 1, the pictures the cards name, a card at its tag against the
+  file of that version, and nothing of the contract before;
+- `build`: the index with its twins (`index.md`, `index.json`), the feed and
+  `llms.txt`, and the page of every card at `catalog/<tool>/` with its twins
+  and its versions. The commands on the pages are composed by the rule of
+  the type: `claude`, `codex` and the skills CLI from the marketplace of
+  `hugs.json`, the same at the showcase tag of a version, and the binary
+  when the card says the tool embeds its skills. The other channels of a
+  tool, with their commands, come from `neighbors` of its card and the
+  sites of the lock of the family; a neighbour whose showcase is not in the
+  lock is not shown. `--manifest` writes the SHA-256 of every file by its
+  address on the site.
+
+## Building the site
+
+Documentation delivery (`cd.docs.yml`) builds on a publication (a push to
+`main` under `plugins/`, `catalog/` or `history/`; skills-action commits
+with the token of the App, and that push starts workflows), on a change of
+`hugs.json` or of the workflow, and by hand. First `vet` of skills-action
+checks what the catalog holds, in a job of its own with a read-only token;
+then the tests of the Pages checks, `check` of Hugs and, on `main`, the
+Pages domain and settings against `.github/settings.json`; then `build` of
+Hugs into `_site` with its manifest, and the folder against the manifest. A
+refusal stops the run and the site keeps its last good deployment. On
+`main` it deploys the site, smoke-tests it against the manifest and
+notifies. The build reads only the files of the catalog and the lock Hugs
+carries: no index of another showcase, no git tag, no API; it downloads only
+the `cue` Hugs pins. Nothing runs on
+a schedule but Repository doctor, the checks and the cleanup of old runs;
+nothing refreshes the records between publications.
+
+Locally, with a checkout of octolab/hugs at the commit `cd.docs.yml` pins
+and Node 22 or later:
+
+```sh
+HUGS=<path to octolab/hugs>   # a checkout at the commit cd.docs.yml pins
+node "$HUGS/hub/hugs.mjs" check --root . --repository octolab/skills
+node "$HUGS/hub/hugs.mjs" build --root . --repository octolab/skills --out _site --manifest _site.manifest.json
+node .github/scripts/pages.mjs built _site _site.manifest.json
+node "$HUGS/hub/serve.mjs" --dir _site   # on a free loopback port, as GitHub Pages serves it
+```
+
+`_site/` and `_site.manifest.json` are ignored by git.
+
+**The initial filling, once.** `describe` of skills-action is not a
+workflow of this catalog. It runs once, locally, when the catalog is
+prepared: it writes a `derived` card and the history of every tool that has
+none, with the links of the other channels for `neighbors`, and the result
+is committed as an ordinary change of the catalog. How to run it: the page
+"Describe a showcase, once" of the documentation of skills-action
+(https://skills-action.octolab.org/describe/).
 
 ## Adding a tool
 
-Until the transition ends (step 2 of [the transition](#the-transition-to-skills-action-v030)), no new tool is connected: a
-publisher still on v0.2.x rewrites `marketplace.json` from `tools` of
-`catalog.json` and admits only the tools listed there, so a new tool would
-drop out of the marketplace with its next publication, or the old publication
-would be refused. After that, nothing in this repository changes for a
-new tool: its first publication brings its plugin and its record, and the
+Nothing in this repository changes for a new tool: its first publication
+with the skills-action of contract 1 brings its plugin and its card, and the
 site shows it.
 
 1. The owner admits the tool's names in `PUB_SKILLS` (the command comes with
@@ -210,79 +272,82 @@ owner asks an agent to run `revoke` of the action's skill with the tool and
 the reason, under the owner's `gh` (it needs the right to write the
 variables of the organization). It first takes the tool's names, main and
 extra, out of `PUB_SKILLS`, so no new publication passes; then one commit
-here removes `plugins/<tool>/`, `catalog/<tool>/`, `history/<tool>/`, the
-tool's entry of `.claude-plugin/marketplace.json` and its key in `tools` of
-`catalog.json` while that exists, checks the working copy with `vet` and
-names what was revoked and why. Run again, it finishes an interrupted run.
-Its `<tool>--v*` tags stay, so an agent pinned to a tag still installs it;
-an installed plugin stays until its user removes it. What the other catalogs
-say about the tool stays until their next publication.
+here removes `plugins/<tool>/`, `catalog/<tool>/`, `history/<tool>/` and the
+tool's entry of `.claude-plugin/marketplace.json`, checks the working copy
+with `vet` and names what was revoked and why. Run again, it finishes an
+interrupted run. Its `<tool>--v*` tags stay, so an agent pinned to a tag
+still installs it; an installed plugin stays until its user removes it.
+What the other catalogs say about the tool stays until their next
+publication.
 
-## The transition to skills-action v0.3.0
+## The transition to contract 1
 
-The commit of the transition puts the result of the initial filling in place
-(three `derived` records with their `neighbors` and the history of every
-version the hub listed), the site build of `docs/hub/` and `vet` instead of
-`check`. It removes the checks of generation 1: hub-kit and its records kept
-by hand, `provenance()` with `HUB_PROVENANCE`, `HUB_PROVENANCE_SINCE` and
-`HUB_MAINTAINERS`, the admission `PUB_<TOOL>`, and the Nextra site with
-`docs/tiers.mjs`. What follows, in order:
+The records of the catalog were moved to contract 1 once, in place: the
+cards and the files of versions lost their addresses and commands, the
+neighbours became links to their showcases, `hub.json` and `catalog.json`
+gave way to `hugs.json`, and the site build of the catalog gave way to
+Hugs. Three cards are still `derived`: indexit, maintainer and reminders.
+What follows, in order:
 
-1. indexit, maintainer and reminders publish with v0.3.0, with their
-   presentation (the block `hub:presentation`); their records become
-   `published`. Until then their `plugin.json` and entries of
-   `marketplace.json` stay as the last old publication left them: the
-   initial filling does not touch them, only a publication with v0.3.0
-   brings them to the rule;
-2. when [the three conditions](#what-is-generated-and-what-is-not) hold,
-   remove `tools` from `catalog.json`, switch `ci.yml` to `mode: strict`, and
-   from then on new tools may be connected;
+1. indexit, maintainer and reminders publish with the skills-action of
+   contract 1, with their presentation (the block `hub:presentation`);
+   their cards become `published`. Until then their `plugin.json` and
+   entries of `marketplace.json` stay as the last old publication left
+   them, and `vet` in the mode of the transition names them in its
+   warnings;
+2. when no warning is left and `vet --mode strict` passes, switch `ci.yml`
+   and `cd.docs.yml` to `mode: strict`;
 3. the owner removes the variables of generation 1: `HUB_PROVENANCE*` and
-   `HUB_MAINTAINERS` of this repository (nothing here reads them since the
-   commit of the transition), `PUB_<NAME>` of the organization once every
-   hub has moved on.
+   `HUB_MAINTAINERS` of this repository (nothing here reads them),
+   `PUB_<NAME>` of the organization once every showcase has moved on.
+
+A tool whose workflow still pins a skills-action of the contract before
+writes the form before: `vet` and the check of Hugs refuse it, and the site
+stays at its last deployment until the tool publishes again with the action
+of contract 1.
 
 ## Checks
 
 Continuous integration (`ci.yml`) runs on every push and pull request:
 
-- `vet` of skills-action in the mode of the transition: the records,
-  `provenance.json`, the digest of every skill folder, the `<tool>--v*` tags,
-  the history, `plugin.json` and `marketplace.json`; Documentation delivery
-  runs the same `vet` before it builds;
-- `discovery` of skills-action on the list the skills CLI builds for this
-  checkout (`resolveSource` of the pinned skills CLI): every published skill
-  found where the hub publishes it, and nothing else;
-- `claude plugin validate` of the marketplace and of every plugin;
-- installing every plugin from the working tree with Claude Code and Codex;
 - that every `uses:` of the workflows and of `.github/actions` is pinned as
   `@<sha> # vX.Y.Z`, and that the workflows pin exactly one version of
-  skills-action. Dependabot moves the pins, with their version comments;
-- that `repository` of `hub.json` is this repository, and the host of
-  `site` is `pages.cname` of `.github/settings.json`, the domain the
-  Pages serve: the hub declares its site in one file, and its settings
-  apply it to GitHub.
+  skills-action and one of octolab/hugs. Dependabot moves the pins, with
+  their version comments;
+- that the host of `site` of `hugs.json` is `pages.cname` of
+  `.github/settings.json`, the domain the Pages serve, and that its
+  `marketplace` is the `name` of `.claude-plugin/marketplace.json`;
+- `vet` of skills-action in the mode of the transition; Documentation
+  delivery runs the same `vet` before it builds;
+- `discovery` of skills-action on the list the skills CLI builds for this
+  checkout (`resolveSource` of the pinned skills CLI): every published skill
+  found where the catalog publishes it, and nothing else;
+- `claude plugin validate` of the marketplace and of every plugin;
+- installing every plugin from the working tree with Claude Code and Codex.
 
 Locally, the same check of the records: `npx --yes
 github:octomation/skills-action#<the sha ci.yml pins> vet . --mode
-transition` (needs `cue` v0.18 in `PATH`). The tests of the site build and the Pages checks: `node --test
---test-concurrency=1 .github/scripts/*.test.mjs docs/hub/*.test.mjs`.
+transition` (needs `cue` v0.18 in `PATH`); the check of the contract:
+`node "$HUGS/hub/hugs.mjs" check --root . --repository octolab/skills`
+([Building the site](#building-the-site)). The tests of the Pages checks:
+`node --test --test-concurrency=1 .github/scripts/*.test.mjs`.
 
 Continuous integration (install) (`ci.install.yml`) installs a published
 tag from GitHub through every channel and compares every skill that
 `inspect` reads from the tag with the tool's release: each new tag, weekly
-and on a change of the workflow.
+and on a change of the workflow. It also builds the site with Hugs and runs
+the `claude` and `codex` commands its index offers for every card, twice.
 
 Repository doctor (`doctor.yml`) runs daily: it compares the Pages settings
 with `.github/settings.json`, and Settings → Actions with its
 `actions.sha_pinning_required`, printing the `gh api` command that aligns
 them; the built-in `github.token` cannot read that setting, so the daily run
 notes it and `node .github/scripts/pages.mjs doctor` checks it locally with
-gh signed in as an admin. It smoke-tests the live site for a card and a page
-of every tool at its version. GitHub silences it after 60 days without
-activity in the repository; a manual `gh workflow run doctor.yml` shows the
-silence. A red doctor the morning after a release means the site did not
-deploy it: read the failed Documentation delivery run.
+gh signed in as an admin. It smoke-tests the live site for the index and
+the page of every card at its version. GitHub silences it after 60 days
+without activity in the repository; a manual `gh workflow run doctor.yml`
+shows the silence. A red doctor the morning after a release means the site
+did not deploy it: read the failed Documentation delivery run.
 
 Workflow runs cleanup (`cleanup.runs.yml`) deletes the completed runs of
 every workflow monthly, or of one workflow by hand. Documentation delivery
@@ -293,6 +358,17 @@ Not covered automatically: upgrading an installed plugin from one release to
 the next. Codex accepts only git hosts for upgradable catalogs, so this needs
 two real releases. It was checked by hand with maintainer releases up to
 v0.6.2; check it again when a channel changes how it upgrades plugins.
+
+## Change the domain
+
+The domain is `pages.cname` of `.github/settings.json`, and `site` of
+`hugs.json` is the origin Hugs builds every page for. Change together:
+Settings → Pages → Custom domain, `pages.cname` and `site`; Continuous
+integration refuses a `site` that differs from `pages.cname`, and "Check
+the Pages domain" of Documentation delivery a Pages domain that differs
+from either. Then rebuild with `gh workflow run cd.docs.yml -f
+reason="domain"`. The other showcases learn the new address from the lock
+of the family in Hugs, with its next release: no card changes.
 
 ## Repository settings
 
@@ -313,5 +389,5 @@ app. Configure by hand:
   "Restrict updates" and "Restrict deletions", no bypass, so creation stays
   open to the publications;
 - the organization variable `PUB_SKILLS` of octolab, open to this repository:
-  the admission (see [Publishing](#publishing)); no workflow of this hub
+  the admission (see [Publishing](#publishing)); no workflow of this catalog
   reads it.

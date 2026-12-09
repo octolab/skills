@@ -68,18 +68,20 @@ installed copy — both load, and an outdated one can mislead the agent.
 ## 📦 What the catalog holds
 
 Every tool, its skills, its version and how to install it are on
-**<https://skills.octolab.org/>**, grouped by theme, with a page per tool. The
-page is built from what the tools publish here; nothing in this README lists
-them by hand. The page of a tool lists every version the catalog published,
-with the command that keeps an agent on it.
+**<https://skills.octolab.org/>**, with a page per tool, each also as
+Markdown and JSON for agents. [Hugs](https://github.com/octolab/hugs) builds
+the site from what the tools publish here: the card of each tool in
+`catalog/<tool>/`, a file per version in `history/<tool>/` and `hugs.json`,
+which names the site and the marketplace; nothing in this README lists them
+by hand. The page of a tool lists the versions the catalog published and the
+commands that keep an agent on its current one.
 
 ## 🚪 How a tool gets in
 
 A tool publishes its skills with its release, through
-[octomation/skills-action](https://github.com/octomation/skills-action). Until
-indexit, maintainer and reminders have moved to skills-action v0.3.0, no new tool
-is connected ([AGENTS.md](AGENTS.md#adding-a-tool)). To connect a tool, give your agent the action's skill,
-[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.4/skills/skills-action):
+[octomation/skills-action](https://github.com/octomation/skills-action). To
+connect a tool, give your agent the action's skill,
+[`skills/skills-action`](https://github.com/octomation/skills-action/tree/main/skills/skills-action):
 it sets up the tool's repository and names the two things only the owner of
 the organization grants, a token and the admission of the tool's name.
 
@@ -87,5 +89,27 @@ The catalog does not follow the tools' repositories: a new description, site
 or topic of a tool shows here with its next publication, its next release or
 a publication again of the same tag. [AGENTS.md](AGENTS.md) explains how the
 catalog works.
+
+## 🛠️ How the site is built
+
+| Path | What it is | Checked by |
+|:-----|:-----------|:-----------|
+| `hugs.json` | the showcase: contract 1 of Hugs, type `skills`, its site and its marketplace | Hugs; CI against the Pages domain and `marketplace.json` |
+| `catalog/<tool>/` | the card of a tool and its picture | skills-action `vet` against the plugins; Hugs against the contract |
+| `history/<tool>/<tag>.json` | a file per version the catalog listed | the same |
+| `plugins/`, `.claude-plugin/` | the marketplace agents install from | skills-action `vet` and `discovery`, `claude plugin validate`, installs with Claude Code and Codex |
+
+skills-action writes the cards, the files of versions and the marketplace
+with a publication, maintainers write `hugs.json`; Hugs checks the showcase
+and draws the pages, with the commands composed from the cards and
+`hugs.json`. To build the site locally with a checkout of
+[octolab/hugs](https://github.com/octolab/hugs) and Node 22 or later:
+
+```bash
+HUGS=<path to octolab/hugs>   # a checkout at the commit cd.docs.yml pins
+node "$HUGS/hub/hugs.mjs" build --root . --repository octolab/skills --out _site --manifest _site.manifest.json
+node .github/scripts/pages.mjs built _site _site.manifest.json
+node "$HUGS/hub/serve.mjs" --dir _site
+```
 
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>
