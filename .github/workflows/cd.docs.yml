@@ -119,7 +119,7 @@ jobs:
       # hugs.json, the layout, every card and file of a version against
       # contract 1 of Hugs, and the files the records name
       - name: Check the showcase
-        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        uses: octolab/hugs@f0940a33c19fc6de93fe43b35306fcff6b87c356 # v0.1.0
         with:
           command: check
           root: .
@@ -146,7 +146,7 @@ jobs:
       # the pinned cue is downloaded. The SHA-256 of every file it writes
       # goes to the manifest
       - name: Build the site
-        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        uses: octolab/hugs@f0940a33c19fc6de93fe43b35306fcff6b87c356 # v0.1.0
         with:
           command: build
           root: .
