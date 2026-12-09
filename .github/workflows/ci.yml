@@ -52,6 +52,22 @@ jobs:
             echo '::error::.github/workflows must pin exactly one version of octomation/skills-action'
             exit 1
           fi
+      # hub.json declares the catalog: this repository, and the site every
+      # card links to, whose domain .github/settings.json applies to Pages
+      - name: Check that hub.json declares this repository and the domain of the Pages
+        run: |
+          repository="$(jq -er '.repository' hub.json)"
+          if [ "${repository,,}" != "${GITHUB_REPOSITORY,,}" ]; then
+            echo "::error file=hub.json::repository ${repository} is not ${GITHUB_REPOSITORY}"
+            exit 1
+          fi
+          site="$(jq -er '.site' hub.json)"
+          cname="$(jq -er '.pages.cname' .github/settings.json)"
+          host="${site#https://}"
+          if [ "${site}" != "https://${host}" ] || [ "${host}" != "${cname}" ]; then
+            echo "::error file=hub.json::site ${site} is not https://${cname}, the pages.cname of .github/settings.json"
+            exit 1
+          fi
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24 }

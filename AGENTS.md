@@ -66,6 +66,7 @@ it.
 ## Layout
 
 ```text
+hub.json                            the declaration of the hub: repository, site, marketplace (#Hub of skills-action)
 catalog.json                        the marketplace header; tools: the gate of skills-action up to v0.2.x
 catalog/<tool>/index.json           the card of a tool, schema 1, with its digest and link: published by its release or derived by describe
 catalog/<tool>/thumb.png            the picture of a published record
@@ -256,8 +257,11 @@ Continuous integration (`ci.yml`) runs on every push and pull request:
 - installing every plugin from the working tree with Claude Code and Codex;
 - that every `uses:` of the workflows and of `.github/actions` is pinned as
   `@<sha> # vX.Y.Z`, and that the workflows pin exactly one version of
-  skills-action.
-  Dependabot moves the pins, with their version comments.
+  skills-action. Dependabot moves the pins, with their version comments;
+- that `repository` of `hub.json` is this repository, and the host of
+  `site` is `pages.cname` of `.github/settings.json`, the domain the
+  Pages serve: the hub declares its site in one file, and its settings
+  apply it to GitHub.
 
 Locally, the same check of the records: `npx --yes
 github:octomation/skills-action#<the sha ci.yml pins> vet . --mode
