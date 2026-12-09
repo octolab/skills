@@ -2,3 +2,7 @@ node_modules/
 
 # agents
 /.agents/
+
+# the site Hugs builds
+/_site/
+/_site.manifest.json

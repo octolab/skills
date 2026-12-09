@@ -1,32 +1,66 @@
 #!/usr/bin/env node
 // The catalog site on GitHub Pages: what cd.docs.yml and doctor.yml check.
-// The site is the folder docs/hub/build.mjs writes: a home page with a card
-// or a row per tool, a page per tool with its versions, site.css and its own
-// 404. The smoke test expects every tool the build
-// shows, at its version, read with docs/hub/read.mjs as the build reads it.
-// Zero dependencies: Node, git and, for settings and doctor, gh.
+// Hugs (octolab/hugs) builds the site from hugs.json, the cards
+// catalog/<tool>/index.json and the files of versions history/<tool>/<tag>.json:
+// an index with its twins (index.json lists every card), a page per card at
+// catalog/<tool>/ and its own 404. `build --manifest` writes the SHA-256 of
+// every file it wrote, by its address on the site: the checks of a build and
+// of a deployment read it. Zero dependencies: Node, git and, for settings and
+// doctor, gh.
 //
-//   pages.mjs pages <base-url>                  the Pages URL matches settings.json pages
+//   pages.mjs pages <base-url>                  the Pages URL matches settings.json pages and the site of hugs.json
 //   pages.mjs settings                          the Pages source, domain and HTTPS on GitHub match settings.json
-//   pages.mjs smoke <site-url> [--retries <n>]  the deployed site serves its pages and every tool at its version
+//   pages.mjs built <dir> <manifest>            the folder Hugs built is the one of its manifest and shows every card at its version
+//   pages.mjs smoke <site-url> [--retries <n>] [--manifest <file>]
+//                                               the deployed site serves every card at its version, and every file of the manifest
 //   pages.mjs doctor                            the Pages configuration and the actions policy on GitHub match settings.json
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { SITE, readCatalog } from '../../docs/hub/read.mjs'
 
 export const SETTINGS = '.github/settings.json'
+export const HUGS = 'hugs.json'
 
 export function settings(file = SETTINGS) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 }
 
-// Every tool the page must show: the tools of the catalog as
-// docs/hub/read.mjs reads them for the build, the version of each from its
-// artifact (provenance.json).
+// The showcase as hugs.json declares it to Hugs: the site the build bakes
+// into every page, and the marketplace its commands name.
+export function showcase(root = '.') {
+  const file = join(root, HUGS)
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+}
+
+// Every tool the site must show: the cards of catalog/, each at the version
+// of its tag (vet holds the card to its plugin), or with no version when the
+// card has no tag.
 export function expectedTools(root = '.') {
-  return readCatalog({ root }).tools.map(({ name, version }) => ({ tool: name, version }))
+  const dir = join(root, 'catalog')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, 'index.json')))
+    .map((e) => e.name)
+    .sort()
+    .map((tool) => {
+      const { tag } = JSON.parse(readFileSync(join(dir, tool, 'index.json'), 'utf8'))
+      return { tool, version: tag ? tag.replace(/^v/, '') : null }
+    })
+}
+
+// The published plugins without a card: in the marketplace, but not on the
+// site, which Hugs draws from the cards alone. vet in the mode of the
+// transition accepts them with a warning; so does the check of a build.
+export function uncarded(root = '.') {
+  const dir = join(root, 'plugins')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, 'provenance.json')) && !existsSync(join(root, 'catalog', e.name, 'index.json')))
+    .map((e) => e.name)
+    .sort()
 }
 
 // owner/name from GITHUB_REPOSITORY or the origin remote.
@@ -64,16 +98,127 @@ export function pagesCheck(baseUrl, pages, slug) {
     'update pages.cname there or Settings → Pages → Custom domain so they agree']
 }
 
+// Hugs bakes the site of hugs.json into every page: it must be the one the
+// Pages serve.
+export function siteCheck(site, expected) {
+  if (!expected) return ['cannot resolve the repository; set GITHUB_REPOSITORY or the origin remote']
+  if (site && slash(site) === expected) return []
+  return [`${HUGS} gives the site ${site ?? 'none'}, ${SETTINGS} expects ${expected}; change site of ${HUGS} with pages.cname`]
+}
+
+export const sha256 = (data) => createHash('sha256').update(data).digest('hex')
+
+// The index of the site (index.json, the twin of the page) against the
+// cards: every tool listed at the version of its card, with its page and a
+// command that installs it from the marketplace of hugs.json. A site built
+// before the last publication fails here.
+export function catalogErrors(index, tools, site, marketplace) {
+  const errors = []
+  const listed = new Map((index?.items ?? []).map((entry) => [entry.name, entry]))
+  for (const { tool, version } of tools) {
+    const entry = listed.get(tool)
+    if (!entry) {
+      errors.push(`${site}: no card of ${tool}${version ? ` v${version}` : ''}; rebuild the site, or fix what the failed Documentation delivery run names`)
+      continue
+    }
+    if (!entry.page) errors.push(`${site}: ${tool} has no page`)
+    if (version && entry.version !== `v${version}`) errors.push(`${site}: ${tool} is shown at ${entry.version ?? 'no version'}, its card is v${version}; the site is older than the catalog, rebuild it`)
+    if (marketplace && !(entry.install ?? []).some((way) => (way.command ?? '').split(/\s+/).includes(`${tool}@${marketplace}`))) {
+      errors.push(`${site}: ${tool} has no command that installs ${tool}@${marketplace}`)
+    }
+  }
+  return errors
+}
+
+function filesOf(dir) {
+  const out = []
+  for (const entry of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (entry.isFile()) out.push(relative(dir, join(entry.parentPath ?? entry.path, entry.name)).split(sep).join('/'))
+  }
+  return out.sort()
+}
+
+// The site Hugs built into `dir`, before it is deployed: the manifest names
+// every file of the folder and nothing else, by its address under the
+// expected origin and with its SHA-256, and the index shows every card at
+// its version, each with its page written.
+export function builtErrors(dir, manifest, tools, expected, marketplace) {
+  const errors = []
+  const origin = slash(expected)
+  const want = new Map(Object.entries(manifest))
+  for (const address of want.keys()) {
+    if (!address.startsWith(origin)) errors.push(`manifest: ${address} is outside ${origin}`)
+  }
+  const have = filesOf(dir)
+  for (const file of have) {
+    const address = origin + file
+    if (!want.has(address)) errors.push(`${file}: written, but not in the manifest`)
+    else if (want.get(address) !== sha256(readFileSync(join(dir, file)))) errors.push(`${file}: its SHA-256 is not the one of the manifest`)
+  }
+  const written = new Set(have.map((file) => origin + file))
+  for (const address of want.keys()) if (address.startsWith(origin) && !written.has(address)) errors.push(`${address}: in the manifest, but not written`)
+  const indexFile = join(dir, 'index.json')
+  if (!existsSync(indexFile)) return [...errors, `${dir}: no index.json`]
+  const index = JSON.parse(readFileSync(indexFile, 'utf8'))
+  errors.push(...catalogErrors(index, tools, origin, marketplace))
+  for (const { tool, version } of tools) {
+    const entry = index.items?.find((e) => e.name === tool)
+    if (!entry?.page) continue
+    const page = join(dir, entry.page, 'index.html')
+    if (!written.has(`${origin}${entry.page}index.html`) || !existsSync(page)) errors.push(`${origin}${entry.page}: the page of ${tool} is not written`)
+    else if (version && !readFileSync(page, 'utf8').includes(`v${version}`)) errors.push(`${origin}${entry.page}: no v${version} on the page of ${tool}`)
+  }
+  return errors
+}
+
+// The manifest of a build: a file of at least one address, so that a lost
+// job output fails with a reason instead of passing.
+export function readManifest(file) {
+  const text = existsSync(file) ? readFileSync(file, 'utf8').trim() : ''
+  if (!text) throw new Error(`${file}: the manifest of the build is empty or missing; did the build job pass it on?`)
+  const manifest = JSON.parse(text)
+  if (!manifest || typeof manifest !== 'object' || !Object.keys(manifest).length) throw new Error(`${file}: the manifest names no file`)
+  return manifest
+}
+
+// The files of the manifest a deployment serves as they are: a dotfile and
+// CNAME are left out, as upload-pages-artifact does not pack dotfiles and
+// Pages takes its domain from the settings, not from CNAME.
+const served = (address, origin) => {
+  const path = address.slice(origin.length)
+  return !path.split('/').some((part) => part.startsWith('.')) && path !== 'CNAME'
+}
+
 async function probe(url, init = {}) {
   try {
     const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000), ...init })
-    return { status: res.status, type: res.headers.get('content-type') || '', location: res.headers.get('location'), text: init.method === 'HEAD' ? '' : await res.text() }
+    const body = init.method === 'HEAD' ? Buffer.alloc(0) : Buffer.from(await res.arrayBuffer())
+    return { status: res.status, type: res.headers.get('content-type') || '', location: res.headers.get('location'), text: body.toString('utf8'), body }
   } catch (e) {
     return { status: 0, type: '', location: null, text: '', error: e.cause?.code || e.message }
   }
 }
 
-export async function smokeOnce(site, { fallback = null, https = true, tools = [], get = probe } = {}) {
+const bodyOf = (r) => r.body ?? Buffer.from(r.text ?? '')
+
+// The deployment is this build: every file it wrote, byte for byte.
+async function manifestErrors(site, manifest, get) {
+  const errors = []
+  const queue = Object.entries(manifest).filter(([address]) => address.startsWith(site) && served(address, site))
+  if (!queue.length) return [`${site}: the manifest has no file at this address; the build was for another site`]
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [address, hash] = next
+      const r = await get(address)
+      if (r.status !== 200) errors.push(`${address}: ${r.error || `HTTP ${r.status}`}, want the file of the build`)
+      else if (sha256(bodyOf(r)) !== hash) errors.push(`${address}: not the file of this build; the previous deployment is still served`)
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker))
+  return errors.sort()
+}
+
+export async function smokeOnce(site, { fallback = null, https = true, tools = [], marketplace = null, manifest = null, get = probe } = {}) {
   const errors = []
   const expect = (cond, msg) => { if (!cond) errors.push(msg) }
   const show = (r) => r.error || `HTTP ${r.status}`
@@ -90,18 +235,30 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
     expect(r.status === 200 && r.type.includes('text/css'), `${url}: ${show(r)}, want the stylesheet; the site was built for another base path, rebuild it`)
   } else errors.push(`${site}: no stylesheet linked`)
 
-  // The card or row of a tool carries its version (docs/hub/render.mjs): a
-  // publication that the page does not show yet means a stale deployment
-  // or a build that failed.
-  for (const { tool, version } of tools) {
-    expect(home.text.includes(`data-tool="${tool}" data-version="${version}"`),
-      `${site}: no card of ${tool} v${version}; rebuild the site, or fix what the failed Documentation delivery run names`)
-    const page = await get(new URL(`tools/${tool}/`, site).href)
-    expect(page.status === 200 && page.text.includes(`v${version}`), `${site}tools/${tool}/: ${page.status === 200 ? `no v${version} on it` : show(page)}, want the page of the tool at its version`)
+  // The index lists every card at its version; a publication that the site
+  // does not show yet means a stale deployment or a build that failed.
+  const twin = await get(new URL('index.json', site).href)
+  let index = null
+  try { index = JSON.parse(twin.text) } catch { /* reported below */ }
+  expect(twin.status === 200 && index, `${site}index.json: ${show(twin)}, want the index of the site as JSON`)
+  if (index) {
+    errors.push(...catalogErrors(index, tools, site, marketplace))
+    for (const { tool, version } of tools) {
+      const entry = index.items?.find((e) => e.name === tool)
+      if (!entry?.page) continue
+      const url = new URL(entry.page, site).href
+      const page = await get(url)
+      expect(page.status === 200 && (!version || page.text.includes(`v${version}`)), `${url}: ${page.status === 200 ? `no v${version} on it` : show(page)}, want the page of ${tool} at its version`)
+    }
   }
 
+  if (manifest) errors.push(...await manifestErrors(site, manifest, get))
+
+  // An unknown address answers with the 404.html of the build.
   const missing = await get(new URL('smoke-missing-page/', site).href)
-  expect(missing.status === 404 && missing.text.includes('Not found · OctoLab skills'), `${site}smoke-missing-page/: ${show(missing)}, want the site's own 404`)
+  const own = manifest?.[`${site}404.html`]
+  expect(missing.status === 404 && (own ? sha256(bodyOf(missing)) === own : missing.text.includes('<title>Not found ·')),
+    `${site}smoke-missing-page/: ${show(missing)}, want the site's own 404`)
 
   // With HTTPS enforced, plain HTTP only redirects; so does the default
   // domain with a custom one.
@@ -110,11 +267,11 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
     expect([301, 302, 307, 308].includes(http.status) && http.location?.startsWith(site),
       `${site.replace(/^https:/, 'http:')}: ${show(http)} to ${http.location}, want a redirect to HTTPS; turn on Enforce HTTPS`)
   }
-  // site.css stands for any path: the redirect must keep it.
+  // index.json stands for any path: the redirect must keep it.
   if (fallback && fallback !== site) {
-    const r = await get(new URL('site.css', fallback).href)
-    expect([301, 302, 308].includes(r.status) && r.location === new URL('site.css', site).href,
-      `${fallback}site.css: ${show(r)} to ${r.location}, want a redirect to ${site}site.css`)
+    const r = await get(new URL('index.json', fallback).href)
+    expect([301, 302, 308].includes(r.status) && r.location === new URL('index.json', site).href,
+      `${fallback}index.json: ${show(r)} to ${r.location}, want a redirect to ${site}index.json`)
   }
   return errors
 }
@@ -173,6 +330,9 @@ export function settingsCheck(actual, want, slug) {
   return errors
 }
 
+// What smoke expects of the catalog in this checkout.
+const catalog = () => ({ tools: expectedTools(), marketplace: showcase().marketplace ?? null })
+
 // Settings → Actions and Settings → Pages against settings.json; neither
 // change triggers a build.
 async function doctor() {
@@ -205,20 +365,19 @@ async function doctor() {
   mismatches.forEach(fail)
   if (!mismatches.length) ok(`Pages publishes ${pages.html_url} from GitHub Actions at ${pages.cname || 'the default domain'}${pages.https_enforced ? ', HTTPS enforced' : ''}, as ${SETTINGS} declares`)
   // a publication minutes before the run may still be deploying: retry 8×15s
-  const errors = await smoke(pages.html_url, 8, { fallback: expectedSite(null, slug), https: want.https_enforced !== false, tools: expectedTools() })
+  const errors = await smoke(pages.html_url, 8, { fallback: expectedSite(null, slug), https: want.https_enforced !== false, ...catalog() })
   if (errors.length) errors.forEach((e) => fail(`site: ${e}`))
   else ok(`site ${pages.html_url} serves its pages and every published tool`)
   return report
 }
 
 async function main([mode, ...rest]) {
-  const retries = rest.includes('--retries') ? Number(rest[rest.indexOf('--retries') + 1]) : 20
+  const option = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined)
+  const args = rest.filter((arg, i) => !arg.startsWith('--') && !rest[i - 1]?.startsWith('--'))
   switch (mode) {
     case 'pages': {
-      const errors = pagesCheck(rest[0], settings().pages, repoSlug())
-      // the build writes SITE into the og:image of the pages
       const expected = expectedSite(settings().pages, repoSlug())
-      if (expected && SITE !== expected) errors.push(`docs/hub/read.mjs SITE is ${SITE}, ${SETTINGS} expects ${expected}; change SITE with pages.cname`)
+      const errors = [...pagesCheck(rest[0], settings().pages, repoSlug()), ...(expected ? siteCheck(showcase().site, expected) : [])]
       errors.forEach((e) => console.error(`pages: ${e}`))
       return errors.length ? 1 : 0
     }
@@ -233,10 +392,30 @@ async function main([mode, ...rest]) {
       if (!errors.length) console.log(`settings: Pages of ${slug} match ${SETTINGS}`)
       return errors.length ? 1 : 0
     }
+    case 'built': {
+      const [dir, file] = args
+      if (!dir || !file) {
+        console.error('usage: pages.mjs built <dir> <manifest>')
+        return 2
+      }
+      // the origin the build must have, on every event, pull requests too
+      const expected = expectedSite(settings().pages, repoSlug())
+      const { tools, marketplace } = catalog()
+      const errors = siteCheck(showcase().site, expected)
+      if (!errors.length) errors.push(...builtErrors(dir, readManifest(file), tools, expected, marketplace))
+      for (const tool of uncarded()) console.log(`::warning::plugins/${tool} has no card catalog/${tool}/index.json: it is in the marketplace, but not on the site`)
+      errors.forEach((e) => console.error(`built: ${e}`))
+      if (!errors.length) console.log(`built: ${dir} is the build of its manifest and shows the ${tools.length} cards of the catalog`)
+      return errors.length ? 1 : 0
+    }
     case 'smoke': {
-      const errors = await smoke(rest[0], retries, { fallback: expectedSite(null, repoSlug()), https: settings().pages?.https_enforced !== false, tools: expectedTools() })
+      const retries = rest.includes('--retries') ? Number(option('--retries')) : 20
+      const file = option('--manifest')
+      if (rest.includes('--manifest') && !file) throw new Error('--manifest names a file')
+      const manifest = file ? readManifest(file) : null
+      const errors = await smoke(args[0], retries, { fallback: expectedSite(null, repoSlug()), https: settings().pages?.https_enforced !== false, manifest, ...catalog() })
       errors.forEach((e) => console.error(`smoke: ${e}`))
-      if (!errors.length) console.log(`smoke: ${slash(rest[0])} serves its pages and every published tool`)
+      if (!errors.length) console.log(`smoke: ${slash(args[0])} serves its pages and every published tool${manifest ? ', and every file of the build' : ''}`)
       return errors.length ? 1 : 0
     }
     case 'doctor': {
@@ -245,7 +424,7 @@ async function main([mode, ...rest]) {
       return report.some(([s]) => s === 'fail') ? 1 : 0
     }
     default:
-      console.error('usage: pages.mjs pages <base-url> | settings | smoke <site-url> [--retries <n>] | doctor')
+      console.error('usage: pages.mjs pages <base-url> | settings | built <dir> <manifest> | smoke <site-url> [--retries <n>] [--manifest <file>] | doctor')
       return 2
   }
 }

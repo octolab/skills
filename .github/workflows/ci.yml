@@ -52,20 +52,32 @@ jobs:
             echo '::error::.github/workflows must pin exactly one version of octomation/skills-action'
             exit 1
           fi
-      # hub.json declares the catalog: this repository, and the site every
-      # card links to, whose domain .github/settings.json applies to Pages
-      - name: Check that hub.json declares this repository and the domain of the Pages
+      # cd.docs.yml builds the site and ci.install.yml runs the commands of
+      # its index: one version of Hugs for both
+      - name: Check that the workflows pin one version of Hugs
         run: |
-          repository="$(jq -er '.repository' hub.json)"
-          if [ "${repository,,}" != "${GITHUB_REPOSITORY,,}" ]; then
-            echo "::error file=hub.json::repository ${repository} is not ${GITHUB_REPOSITORY}"
+          pins="$(grep -rhoE 'uses:[[:space:]]*octolab/hugs@[^[:space:]]+' .github/workflows | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
+          echo "${pins}"
+          if [ "$(grep -c . <<<"${pins}")" -ne 1 ]; then
+            echo '::error::.github/workflows must pin exactly one version of octolab/hugs'
             exit 1
           fi
-          site="$(jq -er '.site' hub.json)"
+      # hugs.json declares the showcase to Hugs: the site every page is built
+      # for, whose domain .github/settings.json applies to Pages, and the
+      # marketplace its commands name, the one of .claude-plugin/marketplace.json
+      - name: Check that hugs.json declares the domain of the Pages and the marketplace
+        run: |
+          site="$(jq -er '.site' hugs.json)"
           cname="$(jq -er '.pages.cname' .github/settings.json)"
           host="${site#https://}"
           if [ "${site}" != "https://${host}" ] || [ "${host}" != "${cname}" ]; then
-            echo "::error file=hub.json::site ${site} is not https://${cname}, the pages.cname of .github/settings.json"
+            echo "::error file=hugs.json::site ${site} is not https://${cname}, the pages.cname of .github/settings.json"
+            exit 1
+          fi
+          marketplace="$(jq -er '.marketplace' hugs.json)"
+          name="$(jq -er '.name' .claude-plugin/marketplace.json)"
+          if [ "${marketplace}" != "${name}" ]; then
+            echo "::error file=hugs.json::marketplace ${marketplace} is not ${name}, the name of .claude-plugin/marketplace.json"
             exit 1
           fi
       - name: Set up Node.js
@@ -74,19 +86,19 @@ jobs:
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
 
-      # the cards (schema 1, with their link) and the history (with its
-      # install), provenance.json, the digests of the skill folders and the
-      # <tool>--v* tags (fetch-depth: 0), plugin.json and marketplace.json,
-      # by schema/record.cue of skills-action; transition only tolerates a
-      # tool without a card and what old pins write into marketplace.json
-      - name: Check the records of the hub
-        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
+      # the cards and the files of versions against contract 1 of Hugs and
+      # their agreement with the plugins: provenance.json, the digests of the
+      # skill folders and the <tool>--v* tags (fetch-depth: 0), plugin.json
+      # and marketplace.json; transition only tolerates a tool without a card
+      # and what old pins write into marketplace.json
+      - name: Check the records of the showcase
+        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
         with:
           command: vet
           mode: transition
-      # from skills-action, workflows/discovery.steps.yml: what the skills CLI
-      # finds against what the hub publishes, where check of v0.2 took
-      # the input discovery
+      # as the page discovery of the documentation of skills-action gives
+      # them: what the skills CLI finds against what the showcase publishes,
+      # where check of v0.2 took the input discovery
       - name: Set up Node.js for the skills CLI
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
@@ -107,7 +119,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
+        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json

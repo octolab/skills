@@ -1,18 +1,21 @@
 name: Documentation delivery
 
-# Builds the catalog site with docs/hub/build.mjs from the files the hub holds
-# (plugins/, the records catalog/<tool>/index.json with their neighbors, the
-# history files history/<tool>/<tag>.json) and deploys it to GitHub Pages at
-# the domain of .github/settings.json. A pull request builds it only.
+# Builds the catalog site with Hugs (octolab/hugs) from hugs.json, the cards
+# catalog/<tool>/index.json and the files of versions history/<tool>/<tag>.json,
+# and deploys it to GitHub Pages at the domain of .github/settings.json. A
+# pull request builds it only.
 #
-# First vet of skills-action checks what the hub holds; a refusal stops the
-# run, and the site keeps its last good deployment.
+# First vet of skills-action checks the records against the plugins, then
+# check of Hugs checks the showcase against its contract; a refusal stops the
+# run, and the site keeps its last good deployment. The build writes the
+# SHA-256 of every file into a manifest: the build and the deployment are
+# checked against it.
 #
-# It runs on a publication in the hub (a push to main that touches plugins/,
-# catalog/ or history/; skills-action commits with the token of the App, and
-# that push starts workflows) and by hand. It reads no index of another hub
-# and keeps no schedule: what the site shows about the other catalogs is what
-# each publisher passed in its record.
+# It runs on a publication in the showcase (a push to main that touches
+# plugins/, catalog/ or history/; skills-action commits with the token of the
+# App, and that push starts workflows) and by hand. It keeps no schedule: the
+# neighbours of a card are the links its publisher passed, and their sites
+# come from the lock of the family the pinned Hugs carries.
 
 on:
   pull_request:
@@ -23,8 +26,8 @@ on:
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
       - 'catalog/**'
-      - 'docs/**'
       - 'history/**'
+      - 'hugs.json'
       - 'plugins/**'
   push:
     branches: [ main ]
@@ -34,8 +37,8 @@ on:
       - '.github/settings.json'
       - '.github/workflows/cd.docs.yml'
       - 'catalog/**'
-      - 'docs/**'
       - 'history/**'
+      - 'hugs.json'
       - 'plugins/**'
   workflow_dispatch:
     inputs:
@@ -81,11 +84,11 @@ jobs:
       - name: Fix the commit of this run
         id: checkout
         run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
-      # the records, provenance.json, the digests of the skill folders, the
-      # <tool>--v* tags and the history, as ci.yml checks them; a refusal
-      # stops the build and the deployment
-      - name: Check the records of the hub
-        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
+      # the cards and the files of versions with the plugins, provenance.json,
+      # the digests of the skill folders and the <tool>--v* tags, as ci.yml
+      # checks them; a refusal stops the build and the deployment
+      - name: Check the records of the showcase
+        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
         with:
           command: vet
           mode: transition
@@ -100,6 +103,7 @@ jobs:
     outputs:
       sha: ${{ needs.check.outputs.sha }}
       attempt: ${{ github.run_attempt }}
+      manifest: ${{ steps.built.outputs.manifest }}
 
     steps:
       - name: Checkout the repository
@@ -110,12 +114,21 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
+      - name: Test the Pages checks
+        run: node --test --test-concurrency=1 .github/scripts/*.test.mjs
+      # hugs.json, the layout, every card and file of a version against
+      # contract 1 of Hugs, and the files the records name
+      - name: Check the showcase
+        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        with:
+          command: check
+          root: .
       - name: Set up GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      # the build bakes the domain in: refuse one .github/settings.json does
-      # not expect
+      # the build bakes the site of hugs.json in: refuse a domain that
+      # .github/settings.json and hugs.json do not expect
       - name: Check the Pages domain
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -128,15 +141,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/pages.mjs settings
 
-      - name: Test the build and the Pages checks
-        run: node --test --test-concurrency=1 .github/scripts/*.test.mjs docs/hub/*.test.mjs
-      # only the files of the hub: what a publisher got wrong is a warning,
-      # an annotation of the run, and the build goes on
+      # hugs.json, the cards and the files of versions, the sites of the
+      # neighbours from the lock of Hugs; no other showcase and no API, only
+      # the pinned cue is downloaded. The SHA-256 of every file it writes
+      # goes to the manifest
       - name: Build the site
-        run: node docs/hub/build.mjs --out dist
+        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        with:
+          command: build
+          root: .
+          out: _site
+          manifest: ${{ runner.temp }}/site.manifest.json
+      # the folder is the build of the manifest, and its index shows every
+      # card at its version, with its page; the deployment gets the manifest
+      - name: Check the build
+        id: built
+        env:
+          MANIFEST: ${{ runner.temp }}/site.manifest.json
+        run: |
+          node .github/scripts/pages.mjs built _site "${MANIFEST}"
+          echo "manifest=$(jq -c . "${MANIFEST}")" >>"${GITHUB_OUTPUT}"
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with: { path: dist }
+        with: { path: _site }
 
   deploy:
     name: Deploying
@@ -152,7 +179,7 @@ jobs:
       pages: write
 
     steps:
-      # the commit the build read tells which tools the page must show
+      # the commit the build read tells which cards the site must show
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -176,7 +203,7 @@ jobs:
             exit 1
           fi
           git fetch --quiet origin main
-          if git diff --quiet "${BUILT}" FETCH_HEAD -- plugins catalog history docs .github/scripts .github/settings.json .github/workflows/cd.docs.yml; then
+          if git diff --quiet "${BUILT}" FETCH_HEAD -- plugins catalog history hugs.json .github/scripts .github/settings.json .github/workflows/cd.docs.yml; then
             echo "deploy=true" >>"${GITHUB_OUTPUT}"
           else
             echo "deploy=false" >>"${GITHUB_OUTPUT}"
@@ -186,12 +213,17 @@ jobs:
         if: steps.current.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      # Pages may serve the previous deployment for a few minutes: retries 20×15s
+      # Pages may serve the previous deployment for a few minutes: retries
+      # 20×15s, until every card is at its version and every file of the
+      # manifest is the one of this build
       - name: Smoke-test the site
         if: steps.current.outputs.deploy == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: node .github/scripts/pages.mjs smoke "${PAGE_URL}"
+          MANIFEST: ${{ needs.build.outputs.manifest }}
+        run: |
+          printf '%s' "${MANIFEST}" >"${RUNNER_TEMP}/site.manifest.json"
+          node .github/scripts/pages.mjs smoke "${PAGE_URL}" --manifest "${RUNNER_TEMP}/site.manifest.json"
 
   notify:
     name: Notifying

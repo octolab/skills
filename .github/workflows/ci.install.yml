@@ -30,7 +30,7 @@ permissions:
 env:
   CLAUDE_CODE_VERSION: 2.1.289
   CODEX_VERSION: 0.160.0
-  SKILLS_VERSION: 1.9.0   # the skills CLI of ci.yml (discovery.steps.yml)
+  SKILLS_VERSION: 1.9.0   # the skills CLI of ci.yml (discovery)
 
 jobs:
   tags:
@@ -100,7 +100,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
+        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
         with:
           command: inspect
           tool: ${{ matrix.tool }}
@@ -172,11 +172,12 @@ jobs:
             exit 1
           fi
 
-  # The card's own commands, from link.install of every card, verbatim and
-  # twice: the second run proves the line idempotent on the pinned CLIs, as
-  # a person who installs a second tool runs it. They install the current
-  # version from the default branch, so they run on the checkout of the
-  # event, not on a tag, whose card may be of an older form.
+  # The commands the site offers for every card, as Hugs composes them into
+  # the index of the site, verbatim and twice: the second run proves the
+  # line idempotent on the pinned CLIs, as a person who installs a second
+  # tool runs it. They install the current version from the default branch,
+  # so they run on the checkout of the event, not on a tag, whose card may
+  # be of an older form.
   card:
     name: The commands of the cards
     runs-on: ubuntu-24.04
@@ -187,6 +188,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
+      # the pin of octolab/hugs is the one of cd.docs.yml
+      - name: Build the site
+        uses: octolab/hugs@0bdfa3a972252ca5997881c3bacbfdb829b49253 # v0.1.0
+        with:
+          command: build
+          root: .
+          out: _site
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
       - name: Run the commands claude and codex of every card twice
@@ -197,10 +205,15 @@ jobs:
           CODEX_HOME: ${{ runner.temp }}/codex
         run: |
           mkdir -p "${CODEX_HOME}"
-          for card in catalog/*/index.json; do
-            tool="$(jq -er '.project.name' "${card}")"
+          index=_site/index.json
+          tools="$(jq -r '.items[]?.name' "${index}")"
+          if [ -z "${tools}" ]; then
+            echo "::error::${index} lists no card"
+            exit 1
+          fi
+          for tool in ${tools}; do
             for id in claude codex; do
-              cmd="$(jq -er --arg id "${id}" '.link.install[] | select(.id == $id) | .command' "${card}")"
+              cmd="$(jq -er --arg tool "${tool}" --arg id "${id}" '.items[] | select(.name == $tool) | .install[] | select(.id == $id) | .command' "${index}")"
               for run in 1 2; do
                 echo "::group::${tool} ${id}, run ${run}: ${cmd}"
                 bash -c "${cmd}"
