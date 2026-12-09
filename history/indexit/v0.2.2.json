@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1230552290,
   "tag": "v0.2.2",
   "sha": "1185818749a5962af854b9698e0f1d4255d1c992",
@@ -9,24 +10,12 @@
   "links": {
     "release": "https://github.com/octopot/indexit/releases/tag/v0.2.2"
   },
+  "notes": null,
   "profile": "derived",
-  "publisher": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.3.0",
+  "ref": "indexit--v0.2.2",
   "skills": [
     "indexit"
   ],
-  "tool_version_range": ">=0.2.2 <0.3.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#indexit--v0.2.2 && claude plugin install indexit@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref indexit--v0.2.2 && codex plugin add indexit@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#indexit--v0.2.2 --skill indexit"
-    }
-  ]
+  "tool_version_range": ">=0.2.2 <0.3.0"
 }

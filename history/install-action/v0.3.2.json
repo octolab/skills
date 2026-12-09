@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1474013747,
   "tag": "v0.3.2",
   "sha": "60257c148fa86fb0be2ad2834b2d7a6ec925cef3",
@@ -14,23 +15,10 @@
     "slogan": "One shape in every hub action"
   },
   "profile": "published",
-  "publisher": "octomation/skills-action@v0.3.3",
+  "written_by": "octomation/skills-action@v0.3.3",
+  "ref": "install-action--v0.3.2",
   "skills": [
     "install-action"
   ],
-  "tool_version_range": ">=0.3.2 <0.4.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#install-action--v0.3.2 && claude plugin install install-action@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref install-action--v0.3.2 && codex plugin add install-action@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#install-action--v0.3.2 --skill install-action"
-    }
-  ]
+  "tool_version_range": ">=0.3.2 <0.4.0"
 }

@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1455367945,
   "tag": "v0.2.0",
   "sha": "92d3b1149862cb38f8c2bc21eec16b40cc05480e",
@@ -14,23 +15,10 @@
     "slogan": "The catalog admits. The release describes"
   },
   "profile": "published",
-  "publisher": "octomation/skills-action@v0.3.2",
+  "written_by": "octomation/skills-action@v0.3.2",
+  "ref": "vanity-action--v0.2.0",
   "skills": [
     "vanity-action"
   ],
-  "tool_version_range": ">=0.2.0 <0.3.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#vanity-action--v0.2.0 && claude plugin install vanity-action@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref vanity-action--v0.2.0 && codex plugin add vanity-action@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#vanity-action--v0.2.0 --skill vanity-action"
-    }
-  ]
+  "tool_version_range": ">=0.2.0 <0.3.0"
 }

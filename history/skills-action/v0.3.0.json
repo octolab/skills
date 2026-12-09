@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1424309016,
   "tag": "v0.3.0",
   "sha": "ce0be4b71e7e7310c13be86822010c35d8d0816f",
@@ -9,24 +10,12 @@
   "links": {
     "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.0"
   },
+  "notes": null,
   "profile": "published",
-  "publisher": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.3.0",
+  "ref": "skills-action--v0.3.0",
   "skills": [
     "skills-action"
   ],
-  "tool_version_range": ">=0.3.0 <0.4.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#skills-action--v0.3.0 && claude plugin install skills-action@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref skills-action--v0.3.0 && codex plugin add skills-action@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#skills-action--v0.3.0 --skill skills-action"
-    }
-  ]
+  "tool_version_range": ">=0.3.0 <0.4.0"
 }

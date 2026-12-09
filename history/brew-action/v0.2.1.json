@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1479084211,
   "tag": "v0.2.1",
   "sha": "3da959d57546cb9ba00bffbd9ef7e0abb8f3f9a5",
@@ -14,23 +15,10 @@
     "slogan": "An empty tag is the latest stable release"
   },
   "profile": "published",
-  "publisher": "octomation/skills-action@v0.3.2",
+  "written_by": "octomation/skills-action@v0.3.2",
+  "ref": "brew-action--v0.2.1",
   "skills": [
     "brew-action"
   ],
-  "tool_version_range": ">=0.2.1 <0.3.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#brew-action--v0.2.1 && claude plugin install brew-action@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref brew-action--v0.2.1 && codex plugin add brew-action@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#brew-action--v0.2.1 --skill brew-action"
-    }
-  ]
+  "tool_version_range": ">=0.2.1 <0.3.0"
 }

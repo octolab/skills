@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1424309016,
   "tag": "v0.3.2",
   "sha": "b42f9d8ddf2570fd624a9f534004c5679cf9e7f3",
@@ -14,23 +15,10 @@
     "slogan": "Safer revoke, honest links, a working cd.yml"
   },
   "profile": "published",
-  "publisher": "octomation/skills-action@v0.3.2",
+  "written_by": "octomation/skills-action@v0.3.2",
+  "ref": "skills-action--v0.3.2",
   "skills": [
     "skills-action"
   ],
-  "tool_version_range": ">=0.3.2 <0.4.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#skills-action--v0.3.2 && claude plugin install skills-action@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref skills-action--v0.3.2 && codex plugin add skills-action@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#skills-action--v0.3.2 --skill skills-action"
-    }
-  ]
+  "tool_version_range": ">=0.3.2 <0.4.0"
 }

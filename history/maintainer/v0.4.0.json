@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 325270885,
   "tag": "v0.4.0",
   "sha": "c196f65eb337e5af83543d4edf5e4598211a7780",
@@ -9,24 +10,12 @@
   "links": {
     "release": "https://github.com/octomation/maintainer/releases/tag/v0.4.0"
   },
+  "notes": null,
   "profile": "derived",
-  "publisher": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.3.0",
+  "ref": "maintainer--v0.4.0",
   "skills": [
     "maintainer"
   ],
-  "tool_version_range": ">=0.4.0 <0.5.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#maintainer--v0.4.0 && claude plugin install maintainer@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref maintainer--v0.4.0 && codex plugin add maintainer@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#maintainer--v0.4.0 --skill maintainer"
-    }
-  ]
+  "tool_version_range": ">=0.4.0 <0.5.0"
 }

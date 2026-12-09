@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "profile": "published",
   "repository_id": 1474013747,
   "repository": "octomation/install-action",
@@ -10,7 +11,7 @@
   "links": {
     "release": "https://github.com/octomation/install-action/releases/tag/v0.3.3"
   },
-  "publisher": "octomation/skills-action@v0.3.3",
+  "written_by": "octomation/skills-action@v0.3.3",
   "project": {
     "name": "install-action",
     "title": "Install action",
@@ -50,27 +51,14 @@
   },
   "guide": null,
   "digest": "sha256:b0ccdc1dc1126cb15c2e48d88f0b1a6a8b23eaf12f183088818e4f1850e44518",
-  "link": {
-    "url": "https://skills.octolab.org/tools/install-action/",
-    "install": [
-      {
-        "id": "claude",
-        "command": "claude plugin marketplace add octolab/skills && claude plugin install install-action@octolab"
-      },
-      {
-        "id": "codex",
-        "command": "codex plugin marketplace add octolab/skills && codex plugin add install-action@octolab"
-      },
-      {
-        "id": "skills",
-        "command": "npx skills add octolab/skills --skill install-action"
-      }
-    ]
-  },
-  "neighbors": {
-    "changelog": {
-      "url": "https://install-action.octolab.org/changelog/v0.3.3/",
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "install-action",
+      "tag": "v0.3.3",
+      "notes": "https://install-action.octolab.org/changelog/v0.3.3/",
       "slogan": "One number, and the card carries its link"
     }
-  }
+  ]
 }

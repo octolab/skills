@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "repository_id": 1477481831,
   "tag": "v0.1.0",
   "sha": "b1034fd9a389f9a48db64c31f5d280efd118d1a4",
@@ -9,25 +10,13 @@
   "links": {
     "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.0"
   },
+  "notes": null,
   "profile": "derived",
-  "publisher": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.3.0",
+  "ref": "reminders--v0.1.0",
   "skills": [
     "reminders",
     "sync"
   ],
-  "tool_version_range": ">=0.1.0 <0.2.0",
-  "install": [
-    {
-      "id": "claude",
-      "command": "claude plugin marketplace add octolab/skills#reminders--v0.1.0 && claude plugin install reminders@octolab"
-    },
-    {
-      "id": "codex",
-      "command": "codex plugin marketplace add octolab/skills --ref reminders--v0.1.0 && codex plugin add reminders@octolab"
-    },
-    {
-      "id": "skills",
-      "command": "npx skills add octolab/skills#reminders--v0.1.0 --skill reminders --skill sync"
-    }
-  ]
+  "tool_version_range": ">=0.1.0 <0.2.0"
 }

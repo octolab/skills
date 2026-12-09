@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "profile": "derived",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
@@ -10,7 +11,7 @@
   "links": {
     "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
   },
-  "publisher": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.3.0",
   "project": {
     "name": "maintainer",
     "title": "I'm a maintainer",
@@ -45,42 +46,12 @@
   "surface": null,
   "guide": null,
   "digest": "sha256:51ce06ce5be3b04642a67d6e3de63307b09e81a9cf8285c690c4b039df8d86fa",
-  "link": {
-    "url": "https://skills.octolab.org/tools/maintainer/",
-    "install": [
-      {
-        "id": "claude",
-        "command": "claude plugin marketplace add octolab/skills && claude plugin install maintainer@octolab"
-      },
-      {
-        "id": "codex",
-        "command": "codex plugin marketplace add octolab/skills && codex plugin add maintainer@octolab"
-      },
-      {
-        "id": "skills",
-        "command": "npx skills add octolab/skills --skill maintainer --skill review"
-      }
-    ]
-  },
-  "neighbors": {
-    "brew": {
-      "url": "https://brew.octolab.org/maintainer/",
-      "install": [
-        {
-          "id": "brew",
-          "command": "brew install octolab/tap/maintainer"
-        }
-      ],
-      "service": true
-    },
-    "install": {
-      "url": "https://install.octolab.org/catalog/maintainer/",
-      "install": [
-        {
-          "id": "curl",
-          "command": "curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin"
-        }
-      ],
+  "neighbors": [
+    {
+      "type": "install",
+      "showcase": "octolab/install",
+      "name": "maintainer",
+      "tag": null,
       "since": "v0.6.2",
       "platforms": [
         "darwin/amd64",
@@ -89,14 +60,23 @@
         "linux/arm64"
       ]
     },
-    "vanity": {
-      "url": "https://go.octolab.org/toolset/maintainer/",
-      "install": [
-        {
-          "id": "go-install",
-          "command": "go install go.octolab.org/toolset/maintainer@v0.6.2"
-        }
+    {
+      "type": "brew",
+      "showcase": "octolab/homebrew-tap",
+      "name": "maintainer",
+      "tag": null,
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "vanity",
+      "showcase": "octolab/vanity",
+      "name": "maintainer",
+      "tag": "v0.6.2",
+      "module": "go.octolab.org/toolset/maintainer",
+      "main_packages": [
+        "go.octolab.org/toolset/maintainer"
       ]
     }
-  }
+  ]
 }

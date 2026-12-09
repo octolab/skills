@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "type": "skills",
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
@@ -10,7 +11,7 @@
   "links": {
     "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.3"
   },
-  "publisher": "octomation/skills-action@v0.3.3",
+  "written_by": "octomation/skills-action@v0.3.3",
   "project": {
     "name": "brew-action",
     "title": "Brew action",
@@ -50,27 +51,14 @@
   },
   "guide": null,
   "digest": "sha256:99ee3181fbf9de9adb9007f464f80190f1b6c8a4220c914480f80b73f62769c0",
-  "link": {
-    "url": "https://skills.octolab.org/tools/brew-action/",
-    "install": [
-      {
-        "id": "claude",
-        "command": "claude plugin marketplace add octolab/skills && claude plugin install brew-action@octolab"
-      },
-      {
-        "id": "codex",
-        "command": "codex plugin marketplace add octolab/skills && codex plugin add brew-action@octolab"
-      },
-      {
-        "id": "skills",
-        "command": "npx skills add octolab/skills --skill brew-action"
-      }
-    ]
-  },
-  "neighbors": {
-    "changelog": {
-      "url": "https://brew-action.octolab.org/changelog/v0.2.3/",
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "brew-action",
+      "tag": "v0.2.3",
+      "notes": "https://brew-action.octolab.org/changelog/v0.2.3/",
       "slogan": "One number, and the card carries its commands"
     }
-  }
+  ]
 }
