@@ -85,7 +85,7 @@ jobs:
       # <tool>--v* tags and the history, as ci.yml checks them; a refusal
       # stops the build and the deployment
       - name: Check the records of the hub
-        uses: octomation/skills-action@f8faf397961cf17d88179b8bc2a3b867888a15f2 # v0.3.3
+        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
         with:
           command: vet
           mode: transition

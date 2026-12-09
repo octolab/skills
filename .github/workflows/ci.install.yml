@@ -100,7 +100,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@f8faf397961cf17d88179b8bc2a3b867888a15f2 # v0.3.3
+        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
         with:
           command: inspect
           tool: ${{ matrix.tool }}
@@ -171,3 +171,42 @@ jobs:
             echo "${TOOL}@octolab is still listed after removal" >&2
             exit 1
           fi
+
+  # The card's own commands, from link.install of every card, verbatim and
+  # twice: the second run proves the line idempotent on the pinned CLIs, as
+  # a person who installs a second tool runs it. They install the current
+  # version from the default branch, so they run on the checkout of the
+  # event, not on a tag, whose card may be of an older form.
+  card:
+    name: The commands of the cards
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24 }
+      - name: Install the agent CLIs
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+      - name: Run the commands claude and codex of every card twice
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+          CLAUDE_CODE_PLUGIN_PREFER_HTTPS: '1'
+          CODEX_HOME: ${{ runner.temp }}/codex
+        run: |
+          mkdir -p "${CODEX_HOME}"
+          for card in catalog/*/index.json; do
+            tool="$(jq -er '.project.name' "${card}")"
+            for id in claude codex; do
+              cmd="$(jq -er --arg id "${id}" '.link.install[] | select(.id == $id) | .command' "${card}")"
+              for run in 1 2; do
+                echo "::group::${tool} ${id}, run ${run}: ${cmd}"
+                bash -c "${cmd}"
+                echo '::endgroup::'
+              done
+            done
+            claude plugin list --json | jq -e --arg id "${tool}@octolab" 'any(.[]; .id == $id and .enabled)' >/dev/null
+            codex plugin list | grep -E "^${tool}@octolab +installed"
+          done

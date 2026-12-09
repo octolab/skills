@@ -1,7 +1,8 @@
 // Tests of the rules of the generator that the stubs of real projects can't
 // reach: the neighbors of a record, a record behind its
 // artifact, the history files, a value outside the vocabulary, a file of
-// another schema. Made-up data, no artifacts of real tools.
+// another schema, the commands taken from the card and the history only.
+// Made-up data, no artifacts of real tools.
 //
 //   node --test docs/hub/read.test.mjs
 
@@ -25,19 +26,36 @@ function hub() {
   return { root, w, tool }
 }
 
+// The commands as skills-action writes them; the page must show them as
+// they are. The odd words prove that nothing is derived.
+const LINK = {
+  url: 'https://skills.octolab.org/tools/x/',
+  install: [
+    { id: 'claude', command: 'claude plugin marketplace add octolab/skills && claude plugin install x@octolab' },
+    { id: 'codex', command: 'codex plugin marketplace add octolab/skills && codex plugin add x@octolab' },
+    { id: 'skills', command: 'npx skills add octolab/skills --skill x' },
+  ],
+}
+const pinned = (tag) => [
+  { id: 'claude', command: `claude plugin marketplace add octolab/skills#x--${tag} && claude plugin install x@octolab` },
+  { id: 'codex', command: `codex plugin marketplace add octolab/skills --ref x--${tag} && codex plugin add x@octolab` },
+  { id: 'skills', command: `npx skills add octolab/skills#x--${tag} --skill x` },
+]
+
 const record = (tag, extra = {}) => ({
-  schema: 2, profile: 'published', repository_id: 7, repository: 'octolab/x', tag, sha: 'b'.repeat(40),
+  schema: 1, profile: 'published', repository_id: 7, repository: 'octolab/x', tag, sha: 'b'.repeat(40),
   published_at: '2026-11-01T00:00:00Z', slogan: 'Fresh news', links: { release: `https://github.com/octolab/x/releases/tag/${tag}` },
   publisher: 'octomation/skills-action@v0.3.0',
   project: { name: 'x', title: 'X', about: 'X.', theme: 'dev-workflow', status: 'active' },
   thumb: null, skills: [{ name: 'x', summary: null, platforms: null }], tool_version_range: '>=0.1.0 <0.2.0', platforms: null, surface: null, guide: null,
+  digest: 'sha256:' + '0'.repeat(64), link: LINK,
   ...extra,
 })
 
 const history = (tag, extra = {}) => ({
   schema: 1, repository_id: 7, tag, sha: 'b'.repeat(40), published_at: '2026-11-01T00:00:00Z', listed_at: '2026-11-02T00:00:00Z',
   slogan: null, links: { release: `https://github.com/octolab/x/releases/tag/${tag}` }, profile: 'published',
-  publisher: 'octomation/skills-action@v0.3.0', skills: ['x'], tool_version_range: '>=0.1.0 <0.2.0', ...extra,
+  publisher: 'octomation/skills-action@v0.3.0', skills: ['x'], tool_version_range: '>=0.1.0 <0.2.0', install: pinned(tag), ...extra,
 })
 
 const NEIGHBORS = {
@@ -47,10 +65,16 @@ const NEIGHBORS = {
   changelog: { url: 'https://kamil.samigullin.info/changelog/x-v0.1.0/', slogan: 'From the chronology' },
 }
 
-test('only a schema 2 file is a record', () => {
+test('only a card of schema 1 with its link is a card', () => {
+  // a hand-written record of hub-kit, and the card of schema 2 that
+  // skills-action v0.3.0 to v0.3.3 wrote
   assert.equal(readRecord({ schema: 1, repository: 'octolab/x', status: 'active', hub: {} }), null)
+  const { digest, link, ...v2 } = record('v0.1.0')
+  assert.equal(readRecord({ ...v2, schema: 2 }), null)
   assert.equal(readRecord(null), null)
-  assert.equal(readRecord(record('v0.1.0')).form, 'schema 2')
+  assert.equal(readRecord(record('v0.1.0')).form, 'schema 1')
+  assert.equal(readRecord(record('v0.1.0'), 'y'), null)
+  assert.deepEqual(readRecord(record('v0.1.0')).install, LINK.install)
   assert.equal(shownState(readRecord(record('v0.1.0', { project: { archived: true } })).project), 'archived')
 })
 
@@ -101,7 +125,8 @@ test('neighbors: a bad fact goes alone, a link without a url goes whole, both wi
   assert.equal(got.changelog.slogan, undefined)
   assert.equal(warnings.length, 4, warnings.join('\n'))
   // an unknown id is skipped silently; an entry without a command takes the
-  // whole list with it, with a warning (skills-action CONTRACT.md §16)
+  // whole list with it, with a warning (the rule every hub applies to the
+  // links of its neighbours)
   const odd = readNeighbors({ brew: { url: 'https://brew.octolab.org/x/', install: [{ id: 'nix', command: 'nix profile install x' }, { id: 'brew', command: 'brew install x' }], service: 'yes', future: 1 } }, (m) => warnings.push(m))
   assert.deepEqual(odd.brew.install, [{ id: 'brew', command: 'brew install x' }])
   assert.equal(odd.brew.service, undefined)
@@ -142,7 +167,7 @@ test('the page shows the neighbours only from the record, and its versions from 
   assert.match(page, /install\.octolab\.org installs v0\.1\.0</)
   assert.match(page, /Release notes v0\.1\.0/)
   assert.match(page, /Release on GitHub/)
-  assert.match(page, /claude plugin marketplace add octolab\/skills#x--v0\.0\.9/)
+  assert.match(page, /claude plugin marketplace add octolab\/skills#x--v0\.0\.9 &amp;&amp; claude plugin install x@octolab/)
   assert.match(page, /<td>Older<\/td>/)
   assert.doesNotMatch(home + page, /index\.json"/)
 })
@@ -173,7 +198,7 @@ test('a record behind its artifact does not lend its release nor its neighbours 
   assert.equal(t.release, null)
   assert.deepEqual(t.neighbours.pages, [])
   assert.equal(t.neighbours.curl, null)
-  assert.ok(cat.warnings.some((m) => m.includes('outdated derived record')))
+  assert.ok(cat.warnings.some((m) => m.includes('outdated derived card')))
   // the old version keeps its own slogan in the history
   assert.equal(t.history[0].slogan, 'Old news')
 })
@@ -227,4 +252,77 @@ test('neighbors: a url and a line not of #URL and #Line go, with a warning', () 
   const svc = readNeighbors({ brew: { url: 'https://brew.octolab.org/x/', service_url: ' http://x.localhost:1/ ' } }, (m) => warnings.push(m))
   assert.equal(svc.brew.service_url, undefined)
   assert.equal(warnings.length, 5)
+})
+
+test('the commands are those of the card and of the history, as they are; none is derived', () => {
+  const { root, w, tool } = hub()
+  const odd = { url: LINK.url, install: [{ id: 'claude', command: 'claude plugin marketplace add octolab/skills && claude plugin install x@octolab # card' }, { id: 'binary', command: 'xbin skill install --agent claude-code # card' }] }
+  tool('x', '0.1.0', record('v0.1.0', { link: odd, surface: { embedded: false, binary: null, mcp: false } }))
+  w('history/x/v0.1.0.json', history('v0.1.0', { install: [{ id: 'claude', command: 'claude plugin marketplace add octolab/skills#x--v0.1.0 && claude plugin install x@octolab # history' }] }))
+  w('history/x/v0.0.9.json', history('v0.0.9', { install: undefined }))
+  const cat = readCatalog({ root, now: '2026-12-05T12:00:00Z' })
+  const t = cat.tools[0]
+  assert.deepEqual(t.install, odd.install)
+  const { home, pages } = render(cat)
+  // the card: its two commands, no codex and no skills line of its own
+  assert.match(pages.x, /claude plugin install x@octolab # card/)
+  assert.match(pages.x, /xbin skill install --agent claude-code # card/)
+  assert.doesNotMatch(pages.x + home, /codex plugin add|npx skills add/)
+  // the hero and the channels take the card's commands
+  assert.match(home, /<span class="p">\$<\/span> claude plugin marketplace add octolab\/skills &amp;&amp; claude plugin install x@octolab # card/)
+  assert.match(home, /<span class="p">\$<\/span> xbin skill install --agent claude-code # card/)
+  // the versions: the history's command, and none for a file without it
+  assert.match(pages.x, /<code class="pin">claude plugin marketplace add octolab\/skills#x--v0\.1\.0 &amp;&amp; claude plugin install x@octolab # history<\/code>/)
+  assert.doesNotMatch(pages.x, /#x--v0\.0\.9/)
+})
+
+test('a package without a card shows no command', () => {
+  const { root, w, tool } = hub()
+  tool('x', '0.1.0', null)
+  w('plugins/x/.claude-plugin/plugin.json', { name: 'x', description: 'X for agents.' })
+  tool('y', '0.2.0', (({ digest, link, ...v2 }) => ({ ...v2, schema: 2, project: { name: 'y', title: 'Y', about: 'Y.', theme: 'dev-workflow', status: 'active' } }))(record('v0.2.0')))
+  const cat = readCatalog({ root, now: '2026-12-05T12:00:00Z' })
+  assert.deepEqual(cat.tools.map((t) => t.install), [[], []])
+  assert.ok(cat.warnings.some((m) => m.startsWith('x: no card; shown from its plugin.json, without commands')))
+  assert.ok(cat.warnings.some((m) => m.startsWith('y: catalog/y/index.json is not a card of schema 1')))
+  const { home, pages } = render(cat)
+  for (const html of [home, pages.x, pages.y]) {
+    assert.doesNotMatch(html, /claude plugin|codex plugin|npx skills|skill install --agent/)
+  }
+  assert.doesNotMatch(pages.x, /Install the skills/)
+  assert.match(home, /none of these tools has a card with its commands yet/)
+})
+
+test('a card behind its artifact shows no command: its commands are of another version', () => {
+  const { root, tool } = hub()
+  tool('x', '0.1.1', record('v0.1.0'))
+  const cat = readCatalog({ root, now: '2026-12-05T12:00:00Z' })
+  assert.deepEqual(cat.tools[0].install, [])
+  assert.doesNotMatch(render(cat).pages.x, /claude plugin/)
+})
+
+test('a tool without a card shows no command of its versions either, as its warning says', () => {
+  const { root, w, tool } = hub()
+  tool('x', '0.1.0', null)
+  w('history/x/v0.1.0.json', history('v0.1.0'))
+  w('history/x/v0.0.9.json', history('v0.0.9'))
+  const cat = readCatalog({ root, now: '2026-12-05T12:00:00Z' })
+  const t = cat.tools[0]
+  assert.deepEqual(t.history.map((h) => h.tag), ['v0.1.0', 'v0.0.9'])
+  assert.deepEqual(t.history.map((h) => h.install), [[], []])
+  assert.ok(cat.warnings.some((m) => m.startsWith('x: no card; shown from its plugin.json, without commands')))
+  const { home, pages } = render(cat)
+  assert.match(pages.x, /<td><code>v0\.0\.9<\/code><\/td>/)
+  for (const html of [home, pages.x]) assert.doesNotMatch(html, /claude plugin marketplace add|codex plugin marketplace add|npx skills add/)
+})
+
+test('the versions say what a pin does, and the channels name the tool of their example', () => {
+  const { root, w, tool } = hub()
+  tool('x', '0.1.0', record('v0.1.0'))
+  w('history/x/v0.1.0.json', history('v0.1.0'))
+  const { home, pages } = render(readCatalog({ root, now: '2026-12-05T12:00:00Z' }))
+  assert.match(pages.x, /pins the whole catalog <code>octolab<\/code>.*source doesn't match.*claude plugin marketplace remove octolab/)
+  assert.match(pages.x, /PowerShell 7 or later, cmd, bash or zsh/)
+  assert.match(home, /<b>Claude Code<\/b><p>For example, x:<\/p><div class="cmd">claude plugin marketplace add octolab\/skills &amp;&amp; claude plugin install x@octolab<\/div>/)
+  assert.match(home, /PowerShell 7 or later, cmd, bash or zsh/)
 })

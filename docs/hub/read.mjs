@@ -3,15 +3,18 @@
 //
 // - the artifacts of every publication: plugins/<tool>/ (provenance.json,
 //   plugin.json, the skills and their SKILL.md frontmatter);
-// - the record of each tool, catalog/<tool>/index.json: schema 2 of the
-//   contract of skills-action (the core and the fields of the channel);
+// - the card of each tool, catalog/<tool>/index.json: schema 1 of the
+//   contract of skills-action (the core, the fields of the channel, the
+//   digest and link, whose install commands the page shows as they are);
 // - neighbors of the record: the only source of a link to another catalog
 //   and of the release note of the chronology;
 // - history/<tool>/<tag>.json: one file per version the hub listed, the
-//   only source of the versions block and of listed_at.
+//   only source of the versions block, of listed_at and of the commands
+//   that install that version.
 //
 // The build reads no index of a neighbour, no tag and no history of git, and
-// calls no API. It never derives nor corrects a value of the record:
+// calls no API. It never derives nor corrects a value of the record, a
+// command included: a tool without a card shows no command at all;
 // the fallbacks below show what the hub already holds. The rotation (hero,
 // fresh) is the catalog's own logic. Nothing here is read from a hand-kept
 // list.
@@ -65,14 +68,15 @@ export const DECLARED = {
   changelog: ['url', 'slogan'],
 }
 // The known ids of the install commands; an unknown id is skipped.
-const KNOWN_IDS = ['brew', 'curl', 'go-install', 'go-get', 'claude', 'codex', 'skills', 'binary']
+const KNOWN_IDS = ['brew', 'curl', 'wget', 'go-install', 'go-get', 'claude', 'codex', 'skills', 'binary']
+// a list of { id, command }, every entry of that form, else the list goes
+// whole; an unknown id is skipped
+const commands = (v) =>
+  Array.isArray(v) && v.every((c) => isObject(c) && typeof c.id === 'string' && line(c.command))
+    ? { value: v.filter((c) => KNOWN_IDS.includes(c.id)).map((c) => ({ id: c.id, command: c.command })) }
+    : { bad: true }
 const FACTS = {
-  // a list of { id, command }, every entry of that form (skills-action
-  // CONTRACT.md §16), else the fact goes whole; an unknown id is skipped
-  install: (v) =>
-    Array.isArray(v) && v.every((c) => isObject(c) && typeof c.id === 'string' && line(c.command))
-      ? { value: v.filter((c) => KNOWN_IDS.includes(c.id)).map((c) => ({ id: c.id, command: c.command })) }
-      : { bad: true },
+  install: commands,
   service: (v) => (typeof v === 'boolean' ? { value: v } : { bad: true }),
   service_url: (v) => (line(v) ? { value: v } : { bad: true }),
   since: (v) => (line(v) && !/\s/.test(v) ? { value: v } : { bad: true }),
@@ -150,6 +154,8 @@ export function readHistory(root, tool, repositoryId, warn = () => {}) {
       profile: line(h.profile),
       skills: Array.isArray(h.skills) ? h.skills.filter(line) : [],
       range: line(h.tool_version_range),
+      // the commands that install this version, as the file holds them
+      install: commands(h.install).value ?? [],
     })
   }
   return out.sort((a, b) => compareVersions(b.version, a.version))
@@ -157,11 +163,11 @@ export function readHistory(root, tool, repositoryId, warn = () => {}) {
 
 // --- the record ----------------------------------------------------------------------
 
-// The fields of the channel of a schema 2 record. Their names are set by the
+// The fields of the channel of a card. Their names are set by the
 // schema of skills-action; this is the one place that
 // knows them.
-// skills-action CONTRACT.md §2: skills[], tool_version_range, platforms,
-// surface {embedded, binary, mcp}, guide.
+// #Record of schema/record.cue of skills-action: skills[],
+// tool_version_range, platforms, surface {embedded, binary, mcp}, guide.
 function channelOf(rec) {
   const s = rec.surface ?? {}
   return {
@@ -175,12 +181,13 @@ function channelOf(rec) {
 
 const EMPTY_PROJECT = { title: null, about: null, description: null, emoji: null, url: null, kind: null, theme: null, family: null, status: null, archived: false, fork: false, upstream: null, license: null }
 
-// What the page reads from a record: a schema 2 record as it is. A file of
-// another schema is no record; without a record nothing describes the tool.
+// What the page reads from a card: a card of schema 1, with its link, as it
+// is. A file of another schema (the schema 2 of skills-action v0.3.0 to
+// v0.3.3 included) is no card; without a card nothing describes the tool.
 export function readRecord(rec, tool) {
-  if (rec?.schema === 2) {
+  if (rec?.schema === 1 && isObject(rec.link) && isObject(rec.project) && (tool === undefined || rec.project.name === tool)) {
     return {
-      form: 'schema 2',
+      form: 'schema 1',
       profile: rec.profile,
       repository_id: rec.repository_id,
       repository: rec.repository,
@@ -197,6 +204,9 @@ export function readRecord(rec, tool) {
       skillPlatforms: Object.fromEntries((rec.skills ?? []).map((k) => [k.name, k.platforms])),
       skillNames: (rec.skills ?? []).map((k) => k.name),
       range: rec.tool_version_range ?? null,
+      digest: line(rec.digest),
+      // the card's own link: the commands of its current version
+      install: commands(rec.link.install).value ?? [],
       neighbors: rec.neighbors,
     }
   }
@@ -279,15 +289,15 @@ function readTool(root, tool, ctx) {
     }
   }
   const rec = readRecord(raw, tool)
-  if (!rec && raw) ctx.warn(`${tool}: catalog/${tool}/index.json is not a schema 2 record; shown from its plugin.json until a publication writes one`)
-  else if (!rec) ctx.warn(`${tool}: no record; shown from its plugin.json until a publication writes one`)
+  if (!rec && raw) ctx.warn(`${tool}: catalog/${tool}/index.json is not a card of schema 1; shown from its plugin.json, without commands, until a publication writes one`)
+  else if (!rec) ctx.warn(`${tool}: no card; shown from its plugin.json, without commands, until a publication writes one`)
   // A record behind its artifact: an old pin published a newer version. The
   // version shown is the artifact's; the words of the record stay, but what
   // belongs to its release (slogan, release link, neighbors) is not shown
   // next to another version.
   const tag = prov.source.tag
   const lagging = rec !== null && rec.tag !== tag
-  if (lagging) ctx.warn(`${tool}: outdated ${rec.profile} record (${rec.tag}, the artifact is ${tag}); its next publication rewrites it`)
+  if (lagging) ctx.warn(`${tool}: outdated ${rec.profile} card (${rec.tag}, the artifact is ${tag}); its commands are not shown; its next publication rewrites it`)
   const own = rec !== null && !lagging
 
   const order = prov.skills ? Object.keys(prov.skills) : [tool]
@@ -306,7 +316,8 @@ function readTool(root, tool, ctx) {
   // The versions: the history files of the hub. The current
   // one is the file of the artifact's tag; a publication of an old pin
   // writes none, and the version is then shown without a day in the hub.
-  const history = readHistory(root, tool, rec?.repository_id ?? null, ctx.warn)
+  // Without a card the tool shows no command, of its versions neither.
+  const history = readHistory(root, tool, rec?.repository_id ?? null, ctx.warn).map((h) => (rec ? h : { ...h, install: [] }))
   const current = history.find((h) => h.tag === tag) ?? null
   if (!current) ctx.warn(`${tool}: no history file for ${tag} (history/${tool}/${tag}.json); the version is shown without its day in the hub`)
 
@@ -352,6 +363,8 @@ function readTool(root, tool, ctx) {
     tag,
     sha: prov.source.commit,
     digest: prov.digest?.value ?? null,
+    // the commands of the card's link, only at its own version
+    install: own ? rec.install : [],
     range: (own ? rec.range : null) ?? main?.range ?? null,
     skills,
     channel: rec?.channel ?? { binary: null, embedded: false, mcp: false, guide: null, platforms: [] },
@@ -414,14 +427,8 @@ export function readCatalog({ root, now = new Date().toISOString() }) {
   return { catalog: CATALOG, generated_at: utc(now), tools, hero, fresh, shelves, shelfOrder, unsorted, earlier, warnings }
 }
 
-// --- the commands of this catalog ------------------------------------------------------
+// --- the commands -------------------------------------------------------------------
 
-export function installCommands(t) {
-  const out = [
-    { id: 'claude', command: `claude plugin install ${t.name}@octolab` },
-    { id: 'codex', command: `codex plugin add ${t.name}@octolab` },
-    { id: 'skills', command: `npx skills add ${CATALOG} ${t.skills.map((s) => `--skill ${s.name}`).join(' ')}` },
-  ]
-  if (t.channel.embedded) out.push({ id: 'binary', command: `${t.channel.binary ?? t.name} skill install --agent claude-code` })
-  return out
-}
+// The commands of a tool, or of one of its versions, by id: what the card
+// or the history file holds, none derived.
+export const commandOf = (install, id) => install.find((c) => c.id === id)?.command ?? null

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 1474013747,
   "repository": "octomation/install-action",
@@ -49,6 +49,24 @@
     "mcp": false
   },
   "guide": null,
+  "digest": "sha256:b0ccdc1dc1126cb15c2e48d88f0b1a6a8b23eaf12f183088818e4f1850e44518",
+  "link": {
+    "url": "https://skills.octolab.org/tools/install-action/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install install-action@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add install-action@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill install-action"
+      }
+    ]
+  },
   "neighbors": {
     "changelog": {
       "url": "https://install-action.octolab.org/changelog/v0.3.3/",

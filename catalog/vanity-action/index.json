@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 1455367945,
   "repository": "octomation/vanity-action",
@@ -51,6 +51,24 @@
     "mcp": false
   },
   "guide": null,
+  "digest": "sha256:12a8785783bb13b0d27c0b16fbe9dbf20f00f5b92561685e327450fc22c1d16a",
+  "link": {
+    "url": "https://skills.octolab.org/tools/vanity-action/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install vanity-action@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add vanity-action@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill vanity-action"
+      }
+    ]
+  },
   "neighbors": {
     "changelog": {
       "url": "https://vanity-action.octolab.org/changelog/v0.2.2/",

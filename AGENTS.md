@@ -33,8 +33,9 @@ never derives or corrects it.
 publisher still pinned to v0.2.x needs its tool listed there. It leaves, with
 its last reader, when three things hold: no publisher pins v0.2.x; every tool
 whose entry of `marketplace.json` or `plugin.json` the last old publication
-left off the rule has published again with the new action (CONTRACT.md of
-skills-action, the transition, names them); `vet --mode strict` passes. The
+left off the rule has published again with the new action (`vet` in the
+mode of the transition names them in its warnings); `vet --mode strict`
+passes. The
 site does not read it; `vet` in the mode of the transition reads only
 `tools[*].description`, to warn while an entry of `marketplace.json` still
 carries the description of `catalog.json`; `vet --mode strict` does not read
@@ -66,9 +67,9 @@ it.
 
 ```text
 catalog.json                        the marketplace header; tools: the gate of skills-action up to v0.2.x
-catalog/<tool>/index.json           the record of a tool, schema 2: published by its release or derived by describe
+catalog/<tool>/index.json           the card of a tool, schema 1, with its digest and link: published by its release or derived by describe
 catalog/<tool>/thumb.png            the picture of a published record
-history/<tool>/<tag>.json           one small file per version the hub listed: day, slogan, release note, skills
+history/<tool>/<tag>.json           one small file per version the hub listed: day, slogan, release note, skills, the commands of that version
 .claude-plugin/marketplace.json     catalog "octolab" for Claude Code, Codex and the skills CLI
 plugins/<tool>/
   .claude-plugin/plugin.json        version = the tool release
@@ -102,9 +103,10 @@ discover them.
 ## Contracts
 
 The contract of the records, `provenance.json`, `plugin.json`, the entries of
-`marketplace.json`, the admission and the commands is the action's:
-CONTRACT.md of skills-action v0.3.2, the version the workflows pin. What a
-maintainer of this hub relies on:
+`marketplace.json`, the admission and the commands is the action's: its
+`schema/record.cue` and the documentation of skills-action
+(https://skills-action.octolab.org/) at the version the workflows pin. What
+a maintainer of this hub relies on:
 
 - **Skill.** `SKILL.md` uses only Agent Skills fields; `metadata` has
   `version` (the tool release without `v`), `tool`, `tool-version-range`
@@ -114,7 +116,14 @@ maintainer of this hub relies on:
   bytewise order of its UTF-8 POSIX relative path, sha256 takes the path, NUL,
   the decimal byte length, NUL and the bytes. `vet` hashes every folder
   against `provenance.json`.
-- **Record.** `catalog/<tool>/index.json`, `schema: 2`. Profile `published`:
+- **Record.** `catalog/<tool>/index.json`, the card, `schema: 1`, the number
+  of the card of every OctoLab hub; it carries `digest`, the digest of the
+  main skill in `provenance.json`, and `link`, `{ url, install }`: its page
+  on the site and the commands that install its current version, each
+  whole (`claude plugin marketplace add octolab/skills && claude plugin
+  install <tool>@octolab`, the same for Codex, the skills CLI with every
+  skill, and the binary when the tool embeds its skills). The site shows
+  these commands as they are and derives none. Profile `published`:
   written by `publish` of the tool's release, `tag` and `sha` equal to
   `provenance.json`. Profile `derived`: written whole by `describe` for a tool
   once, at the initial filling of the hub, for a tool whose release did not
@@ -123,8 +132,10 @@ maintainer of this hub relies on:
   one shows (`brew`, `install`, `vanity`, `changelog`), the link the
   publisher passed, cut to the fields this catalog takes (docs/README.md).
 - **History.** `history/<tool>/<tag>.json`, one per version the hub listed:
-  its day in the hub (`listed_at`), release, slogan, release note, skills
-  and the range of the binary. `publish` writes the file of its version in
+  its day in the hub (`listed_at`), release, slogan, release note, skills,
+  the range of the binary and `install`, the commands that install exactly
+  that version from its tag `<tool>--vX.Y.Z` (the binary has none: it
+  installs the skills of its own version). `publish` writes the file of its version in
   the commit of the record; a publication of an older tag writes or fixes
   only that file. The page of a tool lists its versions from these files.
 - **Tags.** `<tool>--v<version>` points at the commit that published that
@@ -135,7 +146,7 @@ maintainer of this hub relies on:
 
 A tool's release workflow calls skills-action after its GitHub release
 exists; the action's skill
-[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.3/skills/skills-action)
+[`skills/skills-action`](https://github.com/octomation/skills-action/tree/v0.3.4/skills/skills-action)
 connects a tool, and the action's README describes the inputs. Each
 publication is one commit `chore(<tool>): publish vX.Y.Z` with the trailer
 `Published-by: octomation/skills-action@vX.Y.Z`, writing `plugins/<tool>/`,
@@ -166,8 +177,9 @@ agent prints the command and runs it only with the owner's OK.
   workflow of this hub. It runs once, locally, when the hub is prepared: it
   writes a `derived` record and the history of every tool that has none,
   with the links files of the other hubs for `neighbors`, and the result is
-  committed as an ordinary change of the hub. How to run it: CONTRACT.md of
-  skills-action, `describe`.
+  committed as an ordinary change of the hub. How to run it: the page
+  "Describe a hub, once" of the documentation of skills-action
+  (https://skills-action.octolab.org/describe/).
 
 ## Adding a tool
 

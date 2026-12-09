@@ -58,12 +58,13 @@ jobs:
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
 
-      # the records, provenance.json, the digests of the skill folders and
-      # the <tool>--v* tags (fetch-depth: 0), plugin.json and
-      # marketplace.json: CONTRACT.md §7 of skills-action; transition reads
-      # the old forms too
+      # the cards (schema 1, with their link) and the history (with its
+      # install), provenance.json, the digests of the skill folders and the
+      # <tool>--v* tags (fetch-depth: 0), plugin.json and marketplace.json,
+      # by schema/record.cue of skills-action; transition only tolerates a
+      # tool without a card and what old pins write into marketplace.json
       - name: Check the records of the hub
-        uses: octomation/skills-action@f8faf397961cf17d88179b8bc2a3b867888a15f2 # v0.3.3
+        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
         with:
           command: vet
           mode: transition
@@ -90,7 +91,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@f8faf397961cf17d88179b8bc2a3b867888a15f2 # v0.3.3
+        uses: octomation/skills-action@e7db928359642b9943a8290df68d165a5bef391c # v0.3.4
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json

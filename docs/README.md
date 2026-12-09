@@ -51,20 +51,22 @@ What the page shows and where it comes from:
 | Version, source tag and commit, digest | `plugins/<tool>/provenance.json` |
 | Skills and their order | the folders of `plugins/<tool>/skills/`, in the order of `provenance.json` |
 | Summaries and platforms of the skills | the record (`skills[]`); without one, the frontmatter of each `SKILL.md` |
-| Install commands of the skills | the catalog and the tool; the skills CLI adds `--skill` per skill; the binary's command from `surface.binary` of the record (else the tool's name) when `embedded` |
+| Install commands of the skills, the hero's terminal, the channels | `link.install` of the card, as it is; a tool without a card, or with a card behind its artifact, shows none: the page derives no command |
 | Agent guide | `guide` of the record; without it, the `SKILL.md` at the source tag and path of `provenance.json` |
 | Released | `published_at` of the record; for a record behind its artifact, of the history file of the artifact's tag |
 | Supported binaries | `tool_version_range` of the record; without it, or for a record behind its artifact, `metadata.tool-version-range` of the main `SKILL.md` |
 | Listed, the hero, "Just published" | `listed_at` of the history file of the artifact's tag; without that file, no day (a warning) |
-| Versions of a tool, the recent ones on a card | `history/<tool>/*.json`, newest first: tag, day in the hub, slogan, release note or release, and `claude plugin marketplace add octolab/skills#<tool>--<tag>` |
+| Versions of a tool, the recent ones on a card | `history/<tool>/*.json`, newest first: tag, day in the hub, slogan, release note or release, and the `claude` command of its `install`, which adds the catalog at `<tool>--<tag>` |
 | What's new | `slogan` of the record, else `neighbors.changelog.slogan` |
 | Release notes | `neighbors.changelog.url` only |
 | Release on GitHub | `links.release` of the record |
 | `brew install`, a local service, the installer, earlier versions through it, its platforms, `go install`, the links "In other catalogs" | `neighbors` of the record: `brew` (`install`, `service`, `service_url`, `url`), `install` (`install`, `since`, `platforms`, `url`), `vanity` (`install`, `url`) |
 
 A record behind its artifact (an old pin published a newer version) shows
-the artifact's version without the record's slogan, release and
-`neighbors`: they belong to another version.
+the artifact's version without the record's slogan, release, commands and
+`neighbors`: they belong to another version. A file of
+`catalog/<tool>/index.json` that is not a card of schema 1 with its `link`,
+such as the schema 2 of skills-action v0.3.0 to v0.3.3, is no record.
 
 What this catalog takes from each neighbour, and how: the fields of the table
 above and nothing else. An unknown neighbour or field is dropped silently; a
@@ -81,5 +83,7 @@ with it daily. Change together: Settings → Pages → Custom domain,
 `pages.cname` and `SITE` in `hub/read.mjs` (the address of `og:image`); "Check
 the Pages domain" refuses a `SITE` that differs from `pages.cname`. Then
 rebuild with `gh workflow run cd.docs.yml -f reason="domain"`. The other
-catalogs learn the new address of a tool's card from skills-action
-(CONTRACT.md, the rule of addresses) with the tool's next publication.
+catalogs learn the new address of a tool's card from its `link`: the rule
+of addresses lives in skills-action (`schema/address.mjs`), so a new
+address takes a release of skills-action, then `octolab-skills rewrite` of
+this hub or the next publication of each tool.
