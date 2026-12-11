@@ -4,19 +4,19 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.2.3",
-  "sha": "9c5fafacda305be013d821426d9347547484df3f",
-  "published_at": "2026-12-09T15:17:33Z",
-  "slogan": "One number, and the card carries its commands",
+  "tag": "v0.2.4",
+  "sha": "875c5f8cd97f4e3fba192fbae00fa95d36ce2cc1",
+  "published_at": "2026-12-11T10:47:14Z",
+  "slogan": "Facts in the tap, the commands on its site",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.3"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.4"
   },
-  "written_by": "octomation/skills-action@v0.3.3",
+  "written_by": "octomation/skills-action@v0.3.4",
   "project": {
     "name": "brew-action",
     "title": "Brew action",
     "about": "Publishes the Homebrew Formula of a release.",
-    "description": "A GitHub Action that publishes the Homebrew Formula or Cask of a GoReleaser release to a tap, such as octolab/homebrew-tap behind brew.octolab.org, together with the package's record and the file of its version.",
+    "description": "A GitHub Action that publishes the Homebrew Formula or Cask of a GoReleaser release to a tap, such as octolab/homebrew-tap, together with the package's record and the file of its version: facts by contract 1 of Hugs, from which the site of the tap makes the page and every brew command.",
     "emoji": "🍻",
     "url": "https://brew-action.octolab.org/",
     "kind": "action",
@@ -28,18 +28,28 @@
     "upstream": null,
     "license": "MIT"
   },
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "brew-action",
+      "tag": "v0.2.4",
+      "notes": "https://brew-action.octolab.org/changelog/v0.2.4/",
+      "slogan": "Facts in the tap, the commands on its site"
+    }
+  ],
   "thumb": "thumb.png",
   "skills": [
     {
       "name": "brew-action",
-      "summary": "Connects a project to the OctoLab Homebrew tap: AGENTS.md blocks, cd.hub.yml, the release and CI jobs, a check of the card; revokes a package.",
+      "summary": "Connects a project to a Homebrew tap of Hugs: AGENTS.md blocks, cd.hub.yml, the release and CI jobs, a check of the card; revokes a package.",
       "platforms": [
         "macos",
         "linux"
       ]
     }
   ],
-  "tool_version_range": ">=0.2.3 <0.3.0",
+  "tool_version_range": ">=0.2.4 <0.3.0",
   "platforms": [
     "macos",
     "linux"
@@ -50,15 +60,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:99ee3181fbf9de9adb9007f464f80190f1b6c8a4220c914480f80b73f62769c0",
-  "neighbors": [
-    {
-      "type": "changelog",
-      "showcase": "octolab/changelog",
-      "name": "brew-action",
-      "tag": "v0.2.3",
-      "notes": "https://brew-action.octolab.org/changelog/v0.2.3/",
-      "slogan": "One number, and the card carries its commands"
-    }
-  ]
+  "digest": "sha256:1224def3e02d600d5fe6035044f7b375fa88440954b49be80c387dedc2e40caa"
 }

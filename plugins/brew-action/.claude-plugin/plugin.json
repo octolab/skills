@@ -1,7 +1,7 @@
 {
   "name": "brew-action",
-  "version": "0.2.3",
-  "description": "Connect a project to the OctoLab Homebrew tap (octolab/homebrew-tap) through octomation/brew-action, and take a package out of it. Puts the hub blocks into the project's AGENTS.md (the common block on how the hubs present a project and the block of the tap), puts the tap's areas into the shared hub workflow cd.hub.yml, the job hub into the release workflow and the check into CI, migrates the layout of the earlier skill, names what the owner of the tap has to do (PUB_BREW), and runs the check to show what the project lacks for a full card. Revokes a package from the tap on the owner's request. Use when a project should be installable with brew install from the tap, when its brew setup or its AGENTS.md section on releases needs to follow the tap, or when a package must leave the tap.",
+  "version": "0.2.4",
+  "description": "Connect a project to a Homebrew tap of Hugs through octomation/brew-action, and take a package out of it. Puts the hub blocks into the project's AGENTS.md (the common block on how the hubs present a project and the block of the tap), puts the tap's areas into the shared hub workflow cd.hub.yml, the job hub into the release workflow and the check into CI, migrates the layout of the earlier skill, names what the owner of the tap has to do (PUB_BREW), and runs the check to show what the project lacks for a full card. Revokes a package from the tap on the owner's request. Use when a project should be installable with brew install from the tap, when its brew setup or its AGENTS.md section on releases needs to follow the tap, or when a package must leave the tap.",
   "author": {
     "name": "octomation",
     "url": "https://github.com/octomation"

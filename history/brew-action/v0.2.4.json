@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.2.4",
+  "sha": "875c5f8cd97f4e3fba192fbae00fa95d36ce2cc1",
+  "published_at": "2026-12-11T10:47:14Z",
+  "listed_at": "2026-12-11T10:48:02Z",
+  "slogan": "Facts in the tap, the commands on its site",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.4"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.2.4/",
+    "slogan": "Facts in the tap, the commands on its site"
+  },
+  "written_by": "octomation/skills-action@v0.3.4",
+  "ref": "brew-action--v0.2.4",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.2.4 <0.3.0"
+}
