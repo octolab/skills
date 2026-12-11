@@ -88,7 +88,7 @@ jobs:
       # the digests of the skill folders and the <tool>--v* tags, as ci.yml
       # checks them; a refusal stops the build and the deployment
       - name: Check the records of the showcase
-        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
+        uses: octomation/skills-action@ffeff48e576ee16f8bd025bfabfec54b286fbb85 # v0.3.4
         with:
           command: vet
           mode: transition

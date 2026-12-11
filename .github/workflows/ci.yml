@@ -92,7 +92,7 @@ jobs:
       # and marketplace.json; transition only tolerates a tool without a card
       # and what old pins write into marketplace.json
       - name: Check the records of the showcase
-        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
+        uses: octomation/skills-action@ffeff48e576ee16f8bd025bfabfec54b286fbb85 # v0.3.4
         with:
           command: vet
           mode: transition
@@ -119,7 +119,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
+        uses: octomation/skills-action@ffeff48e576ee16f8bd025bfabfec54b286fbb85 # v0.3.4
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json

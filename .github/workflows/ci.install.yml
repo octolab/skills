@@ -100,7 +100,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@8deac244a683b6a8f9b060da171532570c7872bc # v0.3.4
+        uses: octomation/skills-action@ffeff48e576ee16f8bd025bfabfec54b286fbb85 # v0.3.4
         with:
           command: inspect
           tool: ${{ matrix.tool }}
