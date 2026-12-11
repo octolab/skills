@@ -4,19 +4,19 @@
   "profile": "published",
   "repository_id": 1455367945,
   "repository": "octomation/vanity-action",
-  "tag": "v0.2.2",
-  "sha": "eeb0c13c58e976a73afcc08eab9e9212f6a19663",
-  "published_at": "2026-12-09T16:01:42Z",
-  "slogan": "The card carries its link and its packages",
+  "tag": "v0.2.3",
+  "sha": "f270d1f014ac1c00367b720bd172a64666a95a92",
+  "published_at": "2026-12-11T10:43:12Z",
+  "slogan": "Facts by the contract of Hugs",
   "links": {
-    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.2.2"
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.2.3"
   },
-  "written_by": "octomation/skills-action@v0.3.3",
+  "written_by": "octomation/skills-action@v0.3.4",
   "project": {
     "name": "vanity-action",
     "title": "Vanity action",
     "about": "Publishes the Go module of a release.",
-    "description": "A GitHub Action that publishes a Go module's release to a catalog of import paths, such as octolab/vanity behind go.octolab.org. CI runs check to show what the module's card will say; a stable release tag runs publish, which writes the module's entry, card and version file into the catalog in one GitHub-signed commit.",
+    "description": "A GitHub Action that writes the facts of a Go module's release into a vanity showcase of Hugs, such as octolab/vanity behind go.octolab.org. CI runs check to show what the module's card will say; a stable release tag runs publish, which writes the module's entry, card and version file into the showcase the workflow names, in one GitHub-signed commit.",
     "emoji": "🤴",
     "url": "https://vanity-action.octolab.org/",
     "kind": "action",
@@ -28,11 +28,21 @@
     "upstream": null,
     "license": "MIT"
   },
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "vanity-action",
+      "tag": "v0.2.3",
+      "notes": "https://vanity-action.octolab.org/changelog/v0.2.3/",
+      "slogan": "Facts by the contract of Hugs"
+    }
+  ],
   "thumb": "thumb.png",
   "skills": [
     {
       "name": "vanity-action",
-      "summary": "Connects a Go module to go.octolab.org: AGENTS.md blocks, the hub workflows and a check of the card.",
+      "summary": "Connects a Go module to a vanity showcase of Hugs: AGENTS.md blocks, the hub workflows and a check of the card.",
       "platforms": [
         "macos",
         "linux",
@@ -40,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.2 <0.3.0",
+  "tool_version_range": ">=0.2.3 <0.3.0",
   "platforms": [
     "macos",
     "linux",
@@ -52,15 +62,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:12a8785783bb13b0d27c0b16fbe9dbf20f00f5b92561685e327450fc22c1d16a",
-  "neighbors": [
-    {
-      "type": "changelog",
-      "showcase": "octolab/changelog",
-      "name": "vanity-action",
-      "tag": "v0.2.2",
-      "notes": "https://vanity-action.octolab.org/changelog/v0.2.2/",
-      "slogan": "The card carries its link and its packages"
-    }
-  ]
+  "digest": "sha256:27fde014e75ae274389bff7d2d9e7540b02c49fa0af2056be0a2eee12cc94694"
 }

@@ -1,7 +1,7 @@
 {
   "name": "vanity-action",
-  "version": "0.2.2",
-  "description": "Connect a Go module's repository to the OctoLab module catalog behind go.octolab.org with octomation/vanity-action. Inserts the hubs' common block and the vanity channel block into AGENTS.md, puts the vanity regions into .github/workflows/cd.hub.yml, the job hub into the release workflow and the vanity check into CI, names what the catalog owner and the maintainer still have to do, and runs check to show what the card is missing. Use when a Go module should appear on go.octolab.org, when AGENTS.md lacks the hub:vanity block, or to see what the module's card would show before a release.",
+  "version": "0.2.3",
+  "description": "Connect a Go module's repository to a vanity showcase of Hugs, such as octolab/vanity behind go.octolab.org, with octomation/vanity-action. Inserts the hubs' common block and the vanity channel block into AGENTS.md, puts the vanity regions into .github/workflows/cd.hub.yml, the job hub into the release workflow and the vanity check into CI, names what the showcase owner and the maintainer still have to do, and runs check to show what the card is missing. Use when a Go module should appear on the site of a vanity showcase, when AGENTS.md lacks the hub:vanity block, or to see what the module's card would show before a release.",
   "author": {
     "name": "octomation",
     "url": "https://github.com/octomation"
