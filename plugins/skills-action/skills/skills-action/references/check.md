@@ -1,8 +1,9 @@
 # What check says
 
 `check` runs on the working copy before the tag. It prints the preview of the
-record the hub will hold, without the fields a release gives (`tag`, `sha`,
-`published_at`, `slogan`, `links.release`) and without `profile` and `publisher`.
+card the hub will hold, without the fields a release gives (`tag`, `sha`,
+`published_at`, `slogan`, `links.release`) and without `schema`, `type`,
+`profile`, `written_by` and `neighbors`.
 
 **Refusals** — fix before the tag:
 
@@ -21,6 +22,8 @@ record the hub will hold, without the fields a release gives (`tag`, `sha`,
 - `platforms`, `guide`, `surface.*`, `extra-skills`: an input of the workflow.
 - `PUB_SKILLS`: a name is not admitted, or admitted for another repository (only
   with `catalog-repository` and `token`).
+- `hugs.json`: the hub has none, or it is of another type or an older contract
+  (only with `catalog-repository` and `token`); its owner adds it.
 
 **Warnings** — the hub shows less until they are fixed: no axis topic
 (`no-declaration`), no README heading or paragraph, a paragraph over 400

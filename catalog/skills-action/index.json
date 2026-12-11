@@ -4,19 +4,19 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.3.3",
-  "sha": "f8faf397961cf17d88179b8bc2a3b867888a15f2",
-  "published_at": "2026-12-08T09:22:59Z",
-  "slogan": "One contract for every hub",
+  "tag": "v0.3.4",
+  "sha": "ffeff48e576ee16f8bd025bfabfec54b286fbb85",
+  "published_at": "2026-12-11T10:19:11Z",
+  "slogan": "Facts by the contract of Hugs",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.3"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.4"
   },
-  "written_by": "octomation/skills-action@v0.3.3",
+  "written_by": "octomation/skills-action@v0.3.4",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
     "about": "Publishes the agent skills of a release.",
-    "description": "A GitHub Action that keeps a tool's agent skills and its card in a skills hub, such as octolab/skills. Before the tag, check shows the record the hub will hold; from the release, publish copies the skills into the hub with a record built from the repository, in one signed commit with its own tag. Documentation: https://skills-action.octolab.org/.",
+    "description": null,
     "emoji": "📚",
     "url": "https://skills-action.octolab.org/",
     "kind": "action",
@@ -28,6 +28,16 @@
     "upstream": null,
     "license": "MIT"
   },
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "skills-action",
+      "tag": "v0.3.4",
+      "notes": "https://skills-action.octolab.org/changelog/v0.3.4/",
+      "slogan": "Facts by the contract of Hugs"
+    }
+  ],
   "thumb": "thumb.png",
   "skills": [
     {
@@ -40,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.3 <0.4.0",
+  "tool_version_range": ">=0.3.4 <0.4.0",
   "platforms": [
     "macos",
     "linux",
@@ -52,15 +62,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:fe5d245cf1fd36f8033b7e2429a860f7f6302c340e63bd6ac4a39a7c4c80d6fc",
-  "neighbors": [
-    {
-      "type": "changelog",
-      "showcase": "octolab/changelog",
-      "name": "skills-action",
-      "tag": "v0.3.3",
-      "notes": "https://skills-action.octolab.org/changelog/v0.3.3/",
-      "slogan": "One contract for every hub"
-    }
-  ]
+  "digest": "sha256:6e6b25a5f8b71f13d8200be99c16c0b5deabb548a133d56a6e87cc437b45a5d1"
 }
