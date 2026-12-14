@@ -83,7 +83,14 @@ A tool publishes its skills with its release, through
 connect a tool, give your agent the action's skill,
 [`skills/skills-action`](https://github.com/octomation/skills-action/tree/main/skills/skills-action):
 it sets up the tool's repository and names the two things only the owner of
-the organization grants, a token and the admission of the tool's name.
+the organization grants, a token and the admission of the tool's repository.
+
+The plugin name is the catalog's: `ownership.yml` holds one line per name,
+`<name>: {"<repository id>": "owner/repo"}`. The tool's first publication
+claims a free name; a maintainer of the catalog can reserve one by adding
+its line, and only removing the line frees it. A card or a file of a
+version without its line fails the check of the catalog. The admission
+never reads the file.
 
 The catalog does not follow the tools' repositories: a new description, site
 or topic of a tool shows here with its next publication, its next release or
@@ -95,6 +102,7 @@ catalog works.
 | Path | What it is | Checked by |
 |:-----|:-----------|:-----------|
 | `hugs.json` | the showcase: contract 1 of Hugs, type `skills`, its site and its marketplace | Hugs; CI against the Pages domain and `marketplace.json` |
+| `ownership.yml` | the plugin names and the repository that holds each, by id | skills-action `vet` against the records |
 | `catalog/<tool>/` | the card of a tool and its picture | skills-action `vet` against the plugins; Hugs against the contract |
 | `history/<tool>/<tag>.json` | a file per version the catalog listed | the same |
 | `plugins/`, `.claude-plugin/` | the marketplace agents install from | skills-action `vet` and `discovery`, `claude plugin validate`, installs with Claude Code and Codex |

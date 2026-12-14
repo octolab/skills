@@ -19,6 +19,7 @@ in the lock of the family it carries. Read this before changing anything.
 | Path | Written by | Edit by hand |
 | --- | --- | --- |
 | `hugs.json` | maintainers | yes: the showcase, see [Layout](#layout) |
+| `ownership.yml` | `publish`, at the first publication of a name; maintainers | yes: reserve, move or free a name, see [Names](#names) |
 | `plugins/<tool>/` | `publish` of the tool's release | never, except [removing a tool](#removing-a-tool); a published skill is frozen |
 | `catalog/<tool>/index.json`, `catalog/<tool>/thumb.png` | `publish`, or once `describe` of the initial filling | never, except [removing a tool](#removing-a-tool) |
 | `history/<tool>/<tag>.json` | `publish`, or once the initial filling | never, except [removing a tool](#removing-a-tool) |
@@ -93,9 +94,14 @@ command line).
 
 A tool has one main skill, named after the tool, and may publish extra skills
 next to it. Agents show plugin skills as `<plugin>:<skill>`, e.g.
-`maintainer:review`; the skills CLI installs them by bare name, so a skill name
-is unique across the catalog. The admission keeps it so: one name, one
-repository.
+`maintainer:review`. A plugin name belongs to one repository, the one its
+line of `ownership.yml` gives (see [Names](#names)): `publish` refuses a
+plugin name held by another repository. That is a rule of this catalog, not
+of the admission. A skill name is unique
+inside its plugin and may repeat in another plugin. Known limitation: the
+skills CLI installs skills by bare name, so of two skills with one name it
+installs only the first; `discovery` names such a pair in a notice. Claude
+Code and Codex tell them apart by the plugin.
 
 Claude Code and Codex read the same `.claude-plugin/` manifests. The skills CLI
 follows the catalog's local `./plugins/<tool>` entries; keep every entry
@@ -165,11 +171,38 @@ tool's entry of `marketplace.json`, and the tag `<tool>--vX.Y.Z` on it.
 Before it writes, `publish` reads `hugs.json` and refuses a showcase of
 another type or of an older contract.
 
+## Names
+
+`ownership.yml` at the root holds the plugin names of the catalog, the idea
+of GitHub's `CODEOWNERS` in a form of its own: one line per name,
+`<name>: {"<repository id>": "owner/repo"}`, sorted bytewise by name,
+nothing else (no comments, blank lines or indentation), LF and a final
+newline. The id decides; `owner/repo` is for people, and `publish` writes it
+again when the repository is renamed. One repository may hold several
+names.
+
+- The first publication of a name claims it: `publish` adds its line in the
+  same commit as the record. It refuses a name whose line gives another
+  repository, and a name without a line whose records name another one.
+- A maintainer reserves a name by adding its line by hand, for a repository
+  that has not published yet. This replaces reserving a name in
+  `PUB_SKILLS`, which holds no names.
+- Only removing the line frees a name, a maintainer's commit of its own;
+  removing a tool does not (see [Removing a tool](#removing-a-tool)).
+- A record without its line fails the check: `vet` refuses a plugin name
+  with records (its card, its files of versions, its plugin) and no line,
+  and a card or a file of a version whose `repository_id` is not the id of
+  its line. A line without records is a reservation.
+- `PUB_SKILLS` never reads the file, and no workflow of the catalog writes
+  it.
+
 Who may publish: the organization variable `PUB_SKILLS` of octolab, open to
-this repository, a JSON object `{"<skill name>": <repository_id>}`, one key
-per main and extra skill. `publish` refuses a repository whose id it does not
-find under every name it publishes, and names the command that admits it.
-The owner of the organization sets the variable and adds each new name; an
+this repository, the register of publishers `{"<repository id>": "owner/repo"}`.
+Being a key is the admission, once per repository, whatever plugin and
+skills it publishes; `owner/repo` is only for reading, and a renamed
+repository stays admitted by its id. `publish` refuses a repository whose id
+is not a key and names the command that admits it. The variable holds no
+names and decides nothing else. The owner of the organization sets it; an
 agent prints the command and runs it only with the owner's OK.
 
 ## What the catalog checks, and what Hugs does
@@ -179,7 +212,8 @@ the version the workflows pin, and its own deployment:
 
 - `vet`: every card and file of a version against the contract and against
   the plugins: `provenance.json`, the digest of every skill folder, the
-  `<tool>--v*` tags, `plugin.json` and `marketplace.json`;
+  `<tool>--v*` tags, `plugin.json` and `marketplace.json`; and
+  `ownership.yml` against the records (see [Names](#names));
 - `discovery`: what the skills CLI finds against what the catalog
   publishes; `claude plugin validate`, and installing every plugin with
   Claude Code and Codex;
@@ -254,28 +288,32 @@ Nothing in this repository changes for a new tool: its first publication
 with the skills-action of contract 1 brings its plugin and its card, and the
 site shows it.
 
-1. The owner admits the tool's names in `PUB_SKILLS` (the command comes with
-   the refusal of `publish`, or from the action's skill).
+1. The owner admits the tool's repository in `PUB_SKILLS` (the command comes
+   with the refusal of `publish`, or from the action's skill). The plugin
+   name needs nothing: its first publication claims it in `ownership.yml`;
+   to reserve it before, a maintainer adds its line.
 2. In the tool's repository, the action's skill sets up the release workflow
    and the block `hub:presentation`.
 3. Release the tool; check that Continuous integration, Continuous
    integration (install) and Documentation delivery pass and that the tool
    is on <https://skills.octolab.org/>.
 
-A tool whose repository adds an extra skill: the owner adds its name to
-`PUB_SKILLS` before the release that ships it.
+A tool whose repository adds an extra skill needs nothing from the owner:
+the repository is admitted already.
 
 ## Removing a tool
 
 Only the owner removes a tool; no publication brings it, and no workflow does it. The
 owner asks an agent to run `revoke` of the action's skill with the tool and
-the reason, under the owner's `gh` (it needs the right to write the
-variables of the organization). It first takes the tool's names, main and
-extra, out of `PUB_SKILLS`, so no new publication passes; then one commit
-here removes `plugins/<tool>/`, `catalog/<tool>/`, `history/<tool>/` and the
+the reason, under the owner's `gh`. One commit here removes `plugins/<tool>/`, `catalog/<tool>/`, `history/<tool>/` and the
 tool's entry of `.claude-plugin/marketplace.json`, checks the working copy
 with `vet` and names what was revoked and why. Run again, it finishes an
-interrupted run. Its `<tool>--v*` tags stay, so an agent pinned to a tag
+interrupted run. The repository stays admitted in `PUB_SKILLS`: removing
+its key is the owner's separate decision and stops every plugin of that
+repository, and `revoke` prints the command without running it. The line
+of the tool in `ownership.yml` stays, and the name stays held by its
+repository: only removing the line frees it, a commit of its own. Its
+`<tool>--v*` tags stay, so an agent pinned to a tag
 still installs it; an installed plugin stays until its user removes it.
 What the other catalogs say about the tool stays until their next
 publication.
@@ -298,8 +336,7 @@ What follows, in order:
 2. when no warning is left and `vet --mode strict` passes, switch `ci.yml`
    and `cd.docs.yml` to `mode: strict`;
 3. the owner removes the variables of generation 1: `HUB_PROVENANCE*` and
-   `HUB_MAINTAINERS` of this repository (nothing here reads them),
-   `PUB_<NAME>` of the organization once every showcase has moved on.
+   `HUB_MAINTAINERS` of this repository (nothing here reads them).
 
 A tool whose workflow still pins a skills-action of the contract before
 writes the form before: `vet` and the check of Hugs refuse it, and the site

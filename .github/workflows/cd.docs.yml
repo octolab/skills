@@ -12,10 +12,10 @@ name: Documentation delivery
 # checked against it.
 #
 # It runs on a publication in the showcase (a push to main that touches
-# plugins/, catalog/ or history/; skills-action commits with the token of the
-# App, and that push starts workflows) and by hand. It keeps no schedule: the
-# neighbours of a card are the links its publisher passed, and their sites
-# come from the lock of the family the pinned Hugs carries.
+# plugins/, catalog/, history/ or ownership.yml; skills-action commits with
+# the token of the App, and that push starts workflows) and by hand. It keeps
+# no schedule: the neighbours of a card are the links its publisher passed,
+# and their sites come from the lock of the family the pinned Hugs carries.
 
 on:
   pull_request:
@@ -28,6 +28,7 @@ on:
       - 'catalog/**'
       - 'history/**'
       - 'hugs.json'
+      - 'ownership.yml'
       - 'plugins/**'
   push:
     branches: [ main ]
@@ -39,6 +40,7 @@ on:
       - 'catalog/**'
       - 'history/**'
       - 'hugs.json'
+      - 'ownership.yml'
       - 'plugins/**'
   workflow_dispatch:
     inputs:
