@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1455367945,
+  "tag": "v0.3.0",
+  "sha": "45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d",
+  "published_at": "2026-12-14T14:51:10Z",
+  "listed_at": "2026-12-14T14:52:05Z",
+  "slogan": "The gate admits repositories, not names",
+  "links": {
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.3.0"
+  },
+  "notes": {
+    "url": "https://vanity-action.octolab.org/changelog/v0.3.0/",
+    "slogan": "The gate admits repositories, not names"
+  },
+  "written_by": "octomation/skills-action@v0.4.0",
+  "ref": "vanity-action--v0.3.0",
+  "skills": [
+    "vanity-action"
+  ],
+  "tool_version_range": ">=0.3.0 <0.4.0"
+}
