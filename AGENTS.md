@@ -416,6 +416,14 @@ app. Configure by hand:
 - Settings → Actions → require actions to be pinned to a full-length commit
   SHA, as `actions.sha_pinning_required` in `.github/settings.json`
   declares; turn it on once the pinned workflows are on `main`;
+- Settings → Actions → Workflow permissions: read-only, and workflows
+  cannot approve pull requests;
+- the branch ruleset "main" for `main`: active, rules "Restrict deletions",
+  "Require linear history" and "Require signed commits", no bypass;
+- the branch ruleset "main rewrites" for `main`: active, rule "Block force
+  pushes", bypass the repository admin role, always, so the maintainer can
+  reword a pushed commit and nothing else rewrites `main`; it is a ruleset of
+  its own because a bypass covers every rule of its ruleset;
 - Settings → Pages: Source **GitHub Actions**, custom domain
   `skills.octolab.org` with Enforce HTTPS, as `pages` in
   `.github/settings.json` declares; the `github-pages` environment deploys
