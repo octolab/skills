@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.3.0",
+  "sha": "0a5df22ca9608a76a20a15f7a73294629a96e519",
+  "published_at": "2026-12-14T15:42:11Z",
+  "listed_at": "2026-12-14T15:43:11Z",
+  "slogan": "The gate admits repositories by id",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.0"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.3.0/",
+    "slogan": "The gate admits repositories by id"
+  },
+  "written_by": "octomation/skills-action@v0.4.0",
+  "ref": "brew-action--v0.3.0",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.3.0 <0.4.0"
+}

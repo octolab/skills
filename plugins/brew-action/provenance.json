@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "tool": "brew-action",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "source": {
     "repository": "octomation/brew-action",
-    "tag": "v0.2.4",
-    "commit": "875c5f8cd97f4e3fba192fbae00fa95d36ce2cc1",
+    "tag": "v0.3.0",
+    "commit": "0a5df22ca9608a76a20a15f7a73294629a96e519",
     "path": "skills/brew-action"
   },
   "digest": {
     "algorithm": "octolab-skill-sha256-v1",
-    "value": "sha256:1224def3e02d600d5fe6035044f7b375fa88440954b49be80c387dedc2e40caa"
+    "value": "sha256:f28c05b060ab002fca420864c1bddb617c3f97c56302dbb85bb4a1ce80eccb24"
   },
-  "publisher": "octomation/skills-action@v0.3.4"
+  "publisher": "octomation/skills-action@v0.4.0"
 }
