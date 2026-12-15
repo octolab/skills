@@ -432,11 +432,9 @@ No app applies settings from a file. Configure by hand:
 - Settings → Actions → Workflow permissions: read-only, and workflows
   cannot approve pull requests;
 - the branch ruleset "main" for `main`: active, rules "Restrict deletions",
-  "Require linear history" and "Require signed commits", no bypass;
-- the branch ruleset "main rewrites" for `main`: active, rule "Block force
-  pushes", bypass the repository admin role, always, so the maintainer can
-  reword a pushed commit and nothing else rewrites `main`; it is a ruleset of
-  its own because a bypass covers every rule of its ruleset;
+  "Block force pushes", "Require linear history" and "Require signed commits",
+  bypass the repository admin role, always, so the maintainer can reword a
+  pushed commit or fix anything by hand;
 - Settings → Pages: Source **GitHub Actions**, custom domain
   `skills.octolab.org` with Enforce HTTPS, as `pages` in
   `.github/settings.json` declares; the `github-pages` environment deploys
@@ -444,8 +442,9 @@ No app applies settings from a file. Configure by hand:
   on, Documentation delivery on main stops at "Check the Pages domain" or
   "Check the Pages settings";
 - the tag ruleset "release tags" for `refs/tags/*--v*`: active, rules
-  "Restrict updates" and "Restrict deletions", no bypass, so creation stays
-  open to the publications;
+  "Restrict updates" and "Restrict deletions", bypass the repository admin
+  role, always, so creation stays open to the publications and only the
+  maintainer can move or delete a tag;
 - the organization variable `PUB_SKILLS` of octolab, open to this repository:
   the admission (see [Publishing](#publishing)); no workflow of this catalog
   reads it.
