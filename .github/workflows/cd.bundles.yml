@@ -1,0 +1,189 @@
+name: Bundles delivery
+
+# Builds the bundles of hugs.json with Hugs (octolab/hugs, command: bundle)
+# again after a publication: plugins/<bundle>/, copies of the skills the
+# tools published, and their entries of .claude-plugin/marketplace.json. A
+# change of a source, of the declaration, of the header of the marketplace
+# or of this workflow builds them on the head of main; when nothing differs
+# from what Hugs builds, the run ends there.
+#
+# The job build runs Hugs, vet of skills-action, claude and codex with a
+# read-only token and leaves a plan of the commit as an artifact; the job
+# commit, the only one with the right to write, runs no code but
+# .github/scripts/commit.mjs of the commit the plan was built on. It holds the
+# paths of the plan to the folders of the bundles and the marketplace and
+# commits with createCommitOnBranch (GitHub signs the commit, as the ruleset
+# main requires) only while main is still that commit. When main has moved
+# on, it dispatches this workflow again with the next attempt, up to 5. A
+# commit of the token of the workflow starts no push workflow, so the job
+# commit dispatches Continuous integration and Continuous integration
+# (install) with the commit it made.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.claude-plugin/marketplace.json'
+      - '.github/scripts/commit.mjs'
+      - '.github/workflows/cd.bundles.yml'
+      - 'hugs.json'
+      - 'plugins/**'
+  workflow_dispatch:
+    inputs:
+      attempt:
+        description: The attempt of the build; the job commit dispatches the next one when main has moved on.
+        type: number
+        default: 1
+        required: true
+
+# the builds take turns, none cancels another: each builds the head of main
+# when it starts, and a later one finds nothing left to do
+concurrency:
+  group: bundles
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+env:
+  CLAUDE_CODE_VERSION: 2.1.289
+  CODEX_VERSION: 0.160.0
+
+jobs:
+  build:
+    name: Building the bundles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+      # the attempt that uploaded the plan: a re-run never takes the plan of
+      # another attempt by mistake
+      attempt: ${{ github.run_attempt }}
+      planned: ${{ steps.plan.outputs.plan != '' }}
+
+    steps:
+      # the head of main, not the commit of the event: a later publication
+      # may have moved it, and the commit goes onto the head
+      # fetch-depth: 0 for the <tool>--v* tags vet checks
+      - name: Checkout the head of main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fix the commit of the build
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+
+      - name: Build the bundles
+        id: write
+        uses: octolab/hugs@580963b9f496b80d75e431438dacc1587fa20671 # v0.2.2
+        with:
+          command: bundle
+          mode: write
+      - name: Tell whether anything changed
+        id: changed
+        env:
+          CHANGED: ${{ steps.write.outputs.changed }}
+          REMOVED: ${{ steps.write.outputs.removed }}
+          MARKETPLACE: ${{ steps.write.outputs.marketplace }}
+        run: |
+          if [ -z "${CHANGED}" ] && [ -z "${REMOVED}" ] && [ "${MARKETPLACE}" != true ]; then
+            echo '::notice::the bundles are built: nothing to commit'
+            echo 'any=false' >>"${GITHUB_OUTPUT}"
+          else
+            echo "built: ${CHANGED:-none}; removed: ${REMOVED:-none}; marketplace: ${MARKETPLACE}"
+            echo 'any=true' >>"${GITHUB_OUTPUT}"
+          fi
+
+      # what the commit will hold, as ci.yml checks it
+      - name: Check the records of the showcase
+        if: steps.changed.outputs.any == 'true'
+        uses: octomation/skills-action@29634f64e3f9f2a28d711b007535447c71a56b2d # v0.4.2
+        with:
+          command: vet
+          mode: transition
+      - name: Install the agent CLIs
+        if: steps.changed.outputs.any == 'true'
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+      - name: Validate the marketplace and the bundles with Claude Code
+        if: steps.changed.outputs.any == 'true'
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+          CHANGED: ${{ steps.write.outputs.changed }}
+        run: |
+          claude plugin validate "${GITHUB_WORKSPACE}"
+          for bundle in ${CHANGED}; do
+            claude plugin validate "${GITHUB_WORKSPACE}/plugins/${bundle}"
+          done
+      # a bundle has no version: Codex installs it as local
+      - name: Install and remove the bundles with Codex
+        if: steps.changed.outputs.any == 'true'
+        env:
+          CODEX_HOME: ${{ runner.temp }}/codex
+          CHANGED: ${{ steps.write.outputs.changed }}
+        run: |
+          mkdir -p "${CODEX_HOME}"
+          codex plugin marketplace add "${GITHUB_WORKSPACE}"
+          for bundle in ${CHANGED}; do
+            codex plugin add "${bundle}@octolab"
+            diff -r "plugins/${bundle}/skills" "${CODEX_HOME}/plugins/cache/octolab/${bundle}/local/skills"
+            codex plugin remove "${bundle}@octolab"
+          done
+          codex plugin marketplace remove octolab
+
+      # the difference from the commit of the checkout, for the job commit:
+      # the base, the builder, the bundles, the additions and the deletions
+      - name: Plan the commit
+        id: plan
+        if: steps.changed.outputs.any == 'true'
+        uses: octolab/hugs@580963b9f496b80d75e431438dacc1587fa20671 # v0.2.2
+        with:
+          command: bundle
+          mode: plan
+          plan: ${{ runner.temp }}/bundles-plan.json
+      - name: Upload the plan
+        if: steps.changed.outputs.any == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundles-plan-${{ github.run_attempt }}
+          path: ${{ steps.plan.outputs.plan }}
+          if-no-files-found: error
+          retention-days: 7
+
+  commit:
+    name: Committing the bundles
+    needs: [ build ]
+    if: needs.build.outputs.planned == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+
+    steps:
+      # the commit the plan was built on: its hugs.json and plugins/ give
+      # what the plan may touch, and its commit.mjs is the code that runs
+      - name: Checkout the base of the plan
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.base }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Download the plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundles-plan-${{ needs.build.outputs.attempt }}
+          path: ${{ runner.temp }}/plan
+      - name: Commit the plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt || 1 }}
+        run: node .github/scripts/commit.mjs "${RUNNER_TEMP}/plan/bundles-plan.json"

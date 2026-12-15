@@ -14,6 +14,11 @@ on:
         type: string
         default: manual healthcheck
         required: true
+      ref:
+        description: The commit to check, e.g. the one cd.bundles.yml committed; the head of the branch by default.
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -28,9 +33,14 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      # a commit of cd.bundles.yml starts no push workflow: it dispatches this
+      # one with the commit it made, so the check is of that commit, not of a
+      # newer head
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.ref }}
       # ci.yml and cd.docs.yml check with the action and ci.install.yml
       # inspects with it: one version for all, whichever file a bump reaches.
       # every uses: of the workflows and the local actions by SHA with its
@@ -86,13 +96,29 @@ jobs:
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
 
+      # the bundles of hugs.json, plugins/<bundle>/ and their entries of the
+      # marketplace, against what Hugs builds from the sources. A publication
+      # of a tool always comes before cd.bundles.yml builds the bundles again,
+      # so on a push a bundle behind is a notice; a pull request, a dispatch
+      # (the commit of cd.bundles.yml among them) and the schedule refuse it
+      - name: Check the bundles
+        id: bundles
+        continue-on-error: ${{ github.event_name == 'push' }}
+        uses: octolab/hugs@580963b9f496b80d75e431438dacc1587fa20671 # v0.2.2
+        with:
+          command: bundle
+          mode: check
+      - name: Note the bundles behind
+        if: steps.bundles.outcome == 'failure'
+        run: echo '::notice file=hugs.json::the bundles are not what Hugs builds from their sources (see Check the bundles); after a publication cd.bundles.yml builds them again'
+
       # the cards and the files of versions against contract 1 of Hugs and
       # their agreement with the plugins: provenance.json, the digests of the
       # skill folders and the <tool>--v* tags (fetch-depth: 0), plugin.json
       # and marketplace.json; transition only tolerates a tool without a card
       # and what old pins write into marketplace.json
       - name: Check the records of the showcase
-        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        uses: octomation/skills-action@29634f64e3f9f2a28d711b007535447c71a56b2d # v0.4.2
         with:
           command: vet
           mode: transition
@@ -119,7 +145,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        uses: octomation/skills-action@29634f64e3f9f2a28d711b007535447c71a56b2d # v0.4.2
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json
@@ -156,7 +182,8 @@ jobs:
           codex plugin marketplace add "${GITHUB_WORKSPACE}"
           for plugin in $(node -p "require('./.claude-plugin/marketplace.json').plugins.map(p => p.name).join(' ')"); do
             codex plugin add "${plugin}@octolab"
-            version="$(node -p "require('./plugins/${plugin}/.claude-plugin/plugin.json').version")"
+            # a bundle has no version: Codex installs it as local
+            version="$(node -p "require('./plugins/${plugin}/.claude-plugin/plugin.json').version ?? 'local'")"
             diff -r "plugins/${plugin}/skills" "${CODEX_HOME}/plugins/cache/octolab/${plugin}/${version}/skills"
             codex plugin remove "${plugin}@octolab"
           done

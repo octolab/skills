@@ -23,9 +23,10 @@ Register the catalog once, then install the skills you need.
 | Codex | `codex plugin marketplace add octolab/skills` | `codex plugin add <tool>@octolab` | `codex plugin marketplace upgrade octolab` |
 | Any agent, via [skills.sh](https://skills.sh/) | — | `npx skills add octolab/skills --skill <skill>` | `npx skills update` |
 
-Install every skill at once with `npx skills add octolab/skills --skill '*'`.
-Add `-a claude-code -a codex` to choose agents and `-g` to install for your user
-instead of the current project.
+Install every skill at once with `npx skills add octolab/skills --skill '*'`;
+this also brings the skills of the [bundles](#bundles) under their names in
+the bundles. Add `-a claude-code -a codex` to choose agents and `-g` to
+install for your user instead of the current project.
 
 A plugin is named after its tool and holds the tool's main skill, also named
 after the tool. A tool may publish extra skills next to it, such as a review
@@ -65,6 +66,27 @@ A tool that embeds its skill installs the copy that matches the binary, offline:
 Use one channel per agent. Two copies of a skill — say, a plugin and an
 installed copy — both load, and an outdated one can mislead the agent.
 
+### Bundles
+
+A bundle is a plugin that gathers the skills of several tools under one
+name. The catalog builds it from what the tools published here, and builds
+it again after each of their publications; the tools know nothing of it.
+Install it as any plugin, or every skill of it with the skills CLI:
+
+```bash
+claude plugin install <bundle>@octolab
+codex plugin add <bundle>@octolab
+npx skills add octolab/skills/plugins/<bundle> --skill '*'
+```
+
+A bundle has no version and no tag: Claude Code takes the commit of the
+catalog for its version and Codex installs it as `local`. Both clients are
+expected to update it with the catalog, as their documentation describes;
+an upgrade of a real bundle has not been seen yet. The skills CLI takes the skills one by one: a skill added
+to a bundle later comes only with another `add`. The `README.md` of the
+bundle's folder tells what it holds and how its skills are named. The
+bundles are those `hugs.json` declares.
+
 ## 📦 What the catalog holds
 
 Every tool, its skills, its version and how to install it are on
@@ -101,14 +123,18 @@ catalog works.
 
 | Path | What it is | Checked by |
 |:-----|:-----------|:-----------|
-| `hugs.json` | the showcase: contract 1 of Hugs, type `skills`, its site and its marketplace | Hugs; CI against the Pages domain and `marketplace.json` |
+| `hugs.json` | the showcase: contract 1 of Hugs, type `skills`, its site, its marketplace and its bundles | Hugs; CI against the Pages domain and `marketplace.json` |
 | `ownership.yml` | the plugin names and the repository that holds each, by id | skills-action `vet` against the records |
 | `catalog/<tool>/` | the card of a tool and its picture | skills-action `vet` against the plugins; Hugs against the contract |
 | `history/<tool>/<tag>.json` | a file per version the catalog listed | the same |
 | `plugins/`, `.claude-plugin/` | the marketplace agents install from | skills-action `vet` and `discovery`, `claude plugin validate`, installs with Claude Code and Codex |
+| `plugins/<bundle>/` | a bundle `hugs.json` declares, built by Hugs (`hugs bundle`) | the same, and `hugs bundle --mode check` |
 
 skills-action writes the cards, the files of versions and the marketplace
-with a publication, maintainers write `hugs.json`; Hugs checks the showcase
+with a publication, maintainers write `hugs.json`; Hugs builds the bundles,
+committed by `cd.bundles.yml` after a publication, or by a maintainer
+together with a change of `bundles` (see [AGENTS.md](AGENTS.md#bundles)).
+Hugs checks the showcase
 and draws the pages, with the commands composed from the cards and
 `hugs.json`. To build the site locally with a checkout of
 [octolab/hugs](https://github.com/octolab/hugs) and Node 22 or later:

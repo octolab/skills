@@ -6,6 +6,11 @@ name: Continuous integration (install)
 # are checked only on demand, through the tag input. A change of this
 # workflow runs it for the latest tags too, so a new pin of the action runs
 # before the next publication does.
+#
+# The bundles of hugs.json have no tag: the job bundles installs them from
+# one commit of main, the ref input or the head of main, weekly, on a change
+# of this workflow and when cd.bundles.yml commits a build (only: bundles,
+# with the commit it made).
 
 on:
   pull_request:
@@ -23,6 +28,16 @@ on:
         description: The catalog tag to check, e.g. indexit--v0.2.0; the latest of every tool by default.
         type: string
         required: false
+      only:
+        description: bundles, to run only the job of the bundles; every job by default.
+        type: string
+        required: false
+        default: ''
+      ref:
+        description: The commit of main whose bundles to install; the head of main by default.
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -35,6 +50,7 @@ env:
 jobs:
   tags:
     name: Resolving the tags
+    if: inputs.only != 'bundles'
     runs-on: ubuntu-24.04
     outputs:
       tags: ${{ steps.tags.outputs.tags }}
@@ -53,7 +69,8 @@ jobs:
           else
             tags=''
             for dir in plugins/*/; do
-              [ -d "${dir}" ] || continue
+              # a tool has its provenance.json; a bundle has none, and no tag
+              [ -f "${dir}provenance.json" ] || continue
               tool="$(basename "${dir}")"
               tag="$(git tag --list "${tool}--v*" --sort=-v:refname | head -n 1)"
               [ -n "${tag}" ] && tags="${tags} ${tag}"
@@ -100,7 +117,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        uses: octomation/skills-action@29634f64e3f9f2a28d711b007535447c71a56b2d # v0.4.2
         with:
           command: inspect
           tool: ${{ matrix.tool }}
@@ -128,7 +145,10 @@ jobs:
           names="$(jq -er 'keys_unsorted[]' <<<"${SKILLS_PATHS}")"
           args=()
           for name in ${names}; do args+=(--skill "${name}"); done
-          ( cd "${dir}" && npx -y "skills@${SKILLS_VERSION}" add "${GITHUB_REPOSITORY}#${TAG}" \
+          # by the path of the plugin, not the bare repository: of two skills
+          # of one name the skills CLI takes the first, which may be a copy
+          # in a bundle
+          ( cd "${dir}" && npx -y "skills@${SKILLS_VERSION}" add "${GITHUB_REPOSITORY}/plugins/${TOOL}#${TAG}" \
               "${args[@]}" -a claude-code -a codex --copy -y )
           diff -r "plugins/${TOOL}/skills" "${dir}/.claude/skills"
           diff -r "plugins/${TOOL}/skills" "${dir}/.agents/skills"
@@ -180,6 +200,7 @@ jobs:
   # be of an older form.
   card:
     name: The commands of the cards
+    if: inputs.only != 'bundles'
     runs-on: ubuntu-24.04
 
     steps:
@@ -190,7 +211,7 @@ jobs:
         with: { node-version: 24 }
       # the pin of octolab/hugs is the one of cd.docs.yml
       - name: Build the site
-        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        uses: octolab/hugs@580963b9f496b80d75e431438dacc1587fa20671 # v0.2.2
         with:
           command: build
           root: .
@@ -223,3 +244,101 @@ jobs:
             claude plugin list --json | jq -e --arg id "${tool}@octolab" 'any(.[]; .id == $id and .enabled)' >/dev/null
             codex plugin list | grep -E "^${tool}@octolab +installed"
           done
+
+  # The bundles of hugs.json from GitHub through every channel, against
+  # plugins/<bundle>/ of one commit: the ref input (cd.bundles.yml passes
+  # the commit it made), else the head of main. Codex and the skills CLI
+  # take that commit. Claude Code clones the branch and takes no commit:
+  # when main has moved past it, its check ends with a notice, since the
+  # newer commit gets a check of its own. A tag holds no bundle to check.
+  bundles:
+    name: Install the bundles
+    if: github.ref_type != 'tag' && !inputs.tag
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          persist-credentials: false
+      - name: Resolve the commit and the bundles
+        id: bundles
+        run: |
+          echo "ref=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+          bundles="$(jq -r '.bundles // {} | keys | join(" ")' hugs.json)"
+          if [ -z "${bundles}" ]; then echo '::notice file=hugs.json::declares no bundles'; fi
+          echo "bundles=${bundles}" >>"${GITHUB_OUTPUT}"
+      - name: Set up Node.js
+        if: steps.bundles.outputs.bundles != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Install the agent CLIs
+        if: steps.bundles.outputs.bundles != ''
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+
+      # a bundle has no version: Codex installs it as local
+      - name: Install, check and remove with Codex
+        if: steps.bundles.outputs.bundles != ''
+        env:
+          CODEX_HOME: ${{ runner.temp }}/codex
+          REF: ${{ steps.bundles.outputs.ref }}
+          BUNDLES: ${{ steps.bundles.outputs.bundles }}
+        run: |
+          mkdir -p "${CODEX_HOME}"
+          codex plugin marketplace add "${GITHUB_REPOSITORY}" --ref "${REF}"
+          for bundle in ${BUNDLES}; do
+            codex plugin add "${bundle}@octolab"
+            list="$(codex plugin list)"
+            grep -E "^${bundle}@octolab +installed, enabled +local " <<<"${list}"
+            diff -r "plugins/${bundle}/skills" "${CODEX_HOME}/plugins/cache/octolab/${bundle}/local/skills"
+            codex plugin remove "${bundle}@octolab"
+          done
+          codex plugin marketplace remove octolab
+
+      # every skill of a bundle by the path of its plugin, the index included
+      - name: Install with the skills CLI
+        if: steps.bundles.outputs.bundles != ''
+        env:
+          DISABLE_TELEMETRY: '1'
+          REF: ${{ steps.bundles.outputs.ref }}
+          BUNDLES: ${{ steps.bundles.outputs.bundles }}
+        run: |
+          for bundle in ${BUNDLES}; do
+            dir="$(mktemp -d)"
+            ( cd "${dir}" && npx -y "skills@${SKILLS_VERSION}" add "${GITHUB_REPOSITORY}/plugins/${bundle}#${REF}" \
+                --skill '*' -a claude-code -a codex --copy -y )
+            diff -r "plugins/${bundle}/skills" "${dir}/.claude/skills"
+            diff -r "plugins/${bundle}/skills" "${dir}/.agents/skills"
+          done
+
+      - name: Install, check and remove with Claude Code
+        if: steps.bundles.outputs.bundles != ''
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+          CLAUDE_CODE_PLUGIN_PREFER_HTTPS: '1'
+          REF: ${{ steps.bundles.outputs.ref }}
+          BUNDLES: ${{ steps.bundles.outputs.bundles }}
+        run: |
+          claude plugin marketplace add "${GITHUB_REPOSITORY}"
+          head="$(git -C "${CLAUDE_CONFIG_DIR}/plugins/marketplaces/octolab" rev-parse HEAD)"
+          if [ "${head}" != "${REF}" ]; then
+            echo "::notice::main is at ${head}, past ${REF}: Claude Code installs only the head, which has a check of its own"
+            exit 0
+          fi
+          for bundle in ${BUNDLES}; do
+            claude plugin install "${bundle}@octolab"
+            # shellcheck disable=SC2016 # ${...} below is a JavaScript template
+            path="$(claude plugin list --json | BUNDLE="${bundle}" node -e '
+              const id = `${process.env.BUNDLE}@octolab`
+              const got = JSON.parse(require("fs").readFileSync(0, "utf8")).find((p) => p.id === id)
+              if (!got?.enabled) {
+                console.error(`${id}: want it enabled, got ${JSON.stringify(got)}`)
+                process.exit(1)
+              }
+              console.log(got.installPath)')"
+            diff -r "plugins/${bundle}/skills" "${path}/skills"
+            claude plugin uninstall "${bundle}@octolab"
+          done
+          claude plugin marketplace remove octolab

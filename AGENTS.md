@@ -18,12 +18,13 @@ in the lock of the family it carries. Read this before changing anything.
 
 | Path | Written by | Edit by hand |
 | --- | --- | --- |
-| `hugs.json` | maintainers | yes: the showcase, see [Layout](#layout) |
+| `hugs.json` | maintainers | yes: the showcase, see [Layout](#layout); `bundles` only with its build, see [Bundles](#bundles) |
 | `ownership.yml` | `publish`, at the first publication of a name; maintainers | yes: reserve, move or free a name, see [Names](#names) |
 | `plugins/<tool>/` | `publish` of the tool's release | never, except [removing a tool](#removing-a-tool); a published skill is frozen |
 | `catalog/<tool>/index.json`, `catalog/<tool>/thumb.png` | `publish`, or once `describe` of the initial filling | never, except [removing a tool](#removing-a-tool) |
 | `history/<tool>/<tag>.json` | `publish`, or once the initial filling | never, except [removing a tool](#removing-a-tool) |
 | `plugins/<tool>/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | `publish` (`describe` does not write them) | never, except [removing a tool](#removing-a-tool) |
+| `plugins/<bundle>/` and its entry of `.claude-plugin/marketplace.json` | `hugs bundle`: `cd.bundles.yml`, or a maintainer with a change of `bundles` | never, see [Bundles](#bundles) |
 | `README.md`, `AGENTS.md`, `.github/` | maintainers | yes |
 
 What a person reads about a tool, its title, description, theme, site and
@@ -69,20 +70,29 @@ plugins/<tool>/
   provenance.json                   source repository, tag, commit, digest of every skill
   skills/<tool>/                    exact copy of the tool's main skill at the release tag
   skills/<name>/                    exact copy of each extra skill the release published
+plugins/<bundle>/                   a bundle hugs.json declares, built by Hugs: no provenance.json, card, history or tag
+  .claude-plugin/plugin.json        no version
+  bundle.json                       the builder, and for every skill its source and the digests of the source and the copy
+  README.md                         how to install it, what it holds and why it has an index and no version
+  skills/<name>/                    copy of a published skill, renamed only in the name of its SKILL.md
+  skills/<bundle>/SKILL.md          the index: what the bundle holds
 .github/workflows/
-  ci.yml                            Continuous integration: the pins, hugs.json, vet, discovery, claude plugin validate, install with Claude Code and Codex
-  ci.install.yml                    Continuous integration (install): install a published tag through every channel
+  ci.yml                            Continuous integration: the pins, hugs.json, the bundles, vet, discovery, claude plugin validate, install with Claude Code and Codex
+  ci.install.yml                    Continuous integration (install): install a published tag, and the bundles of main, through every channel
+  cd.bundles.yml                    Bundles delivery: build the bundles again after a publication and commit them
   cd.docs.yml                       Documentation delivery: vet, check and build of Hugs, the Pages checks, deploy, smoke test, notify
   doctor.yml                        Repository doctor, daily: Pages against settings.json, smoke test
   cleanup.runs.yml                  Workflow runs cleanup, monthly
 .github/actions/notify/             the Slack notification of a run
 .github/scripts/
   pages.mjs                         the Pages checks, the check of a build against its manifest and the smoke test of the deployed site
+  commit.mjs                        the commit of the bundles cd.bundles.yml built, held to the folders of the bundles
 ```
 
 `hugs.json` is the showcase as Hugs and skills-action read it:
 `{"schema": 1, "type": "skills", "site": "https://skills.octolab.org",
-"marketplace": "octolab"}`. `schema` is the contract the showcase accepts:
+"marketplace": "octolab", "bundles": {…}}`, `bundles` optional (see
+[Bundles](#bundles)). `schema` is the contract the showcase accepts:
 `publish` of an action of a later contract refuses to write here until
 `hugs.json` accepts that contract, with the workflows pinning a Hugs that
 knows it. `site` is the origin of every page and
@@ -219,6 +229,7 @@ the version the workflows pin, and its own deployment:
   Claude Code and Codex;
 - `hugs.json` against the domain of the Pages and the name of the
   marketplace; the pins of the workflows;
+- the bundles against what `hugs bundle` builds (see [Bundles](#bundles));
 - `.github/scripts/pages.mjs`: the Pages settings, the folder of the build
   against its manifest with every card at its version, and after the
   deployment every file of the site against the manifest. Hugs draws cards
@@ -228,6 +239,9 @@ the version the workflows pin, and its own deployment:
 
 Hugs, taken as the action `octolab/hugs` by the commit of its release, does
 the rest:
+
+- `bundle`: builds the bundles of `hugs.json` (see [Bundles](#bundles)), or
+  with `--mode check` fails when they are not what it builds;
 
 - `check`: `hugs.json`, the layout, every card and file of a version against
   contract 1, the pictures the cards name, a card at its tag against the
@@ -332,6 +346,99 @@ still installs it; an installed plugin stays until its user removes it.
 What the other catalogs say about the tool stays until their next
 publication.
 
+A tool whose skill a bundle holds leaves the bundle first: remove the skill
+from `bundles` and commit the rebuilt bundle, then revoke the tool (see
+[Bundles](#bundles)).
+
+## Bundles
+
+A bundle is a plugin of this catalog that no tool publishes: `hugs.json`
+declares it, and Hugs builds it from the skills the tools published, so that
+one install brings the skills of several tools. The tools know nothing of
+it.
+
+```json
+"bundles": {"<bundle>": {"description": "<one line>", "skills": {"<name>": "<plugin>:<skill>"}}}
+```
+
+- `<name>` is the name of the skill in the bundle, `<bundle>:<name>` in the
+  agents, and may be the name of its source. A bundle and each of its skills
+  are named as a skill, and no skill takes the name of its bundle: that is
+  its index, `skills/<bundle>/SKILL.md`, which only tells what the bundle
+  holds. A renamed copy differs from its source only in the value of `name`
+  in its `SKILL.md`.
+- `plugins/<bundle>/` has no `provenance.json`, card, file of a version or
+  tag, and its `plugin.json` and entry of `marketplace.json` no `version`:
+  Claude Code takes the commit of the catalog for its version, Codex
+  installs it as `local`. `bundle.json` names its builder,
+  `octolab/hugs@vX.Y.Z`, and for every skill its source and the digests of
+  the source and the copy. The entries of the bundles stand after those of
+  the tools: of two skills of one name the skills CLI installs the first.
+  The site does not show the bundles.
+- The name of a bundle holds its line in `ownership.yml` for this
+  repository, as a tool's name does, so that no tool takes it (see
+  [Names](#names)).
+- Who writes what: maintainers write `bundles`; only `hugs bundle` writes
+  `plugins/<bundle>/` and its entry of the marketplace. After a publication
+  `cd.bundles.yml` builds the bundles again and commits what changed (see
+  [Building the bundles](#building-the-bundles)); a publication of the same
+  tag again changes nothing. `vet` checks a declared folder as a bundle: its
+  files, its copies against `bundle.json`, and, with a warning, a source
+  published since the build.
+- Any edit of `bundles` is committed together with what a local
+  `hugs bundle --mode write` writes, run from a checkout of the Hugs tag the
+  workflows pin, not of its `main`:
+
+  ```sh
+  HUGS=<path to octolab/hugs>   # a checkout at the tag the workflows pin
+  node "$HUGS/hub/hugs.mjs" bundle --root . --repository octolab/skills --mode write
+  node "$HUGS/hub/hugs.mjs" bundle --root . --repository octolab/skills --mode check
+  ```
+
+  A declaration without its build fails before `cd.bundles.yml` could build
+  it: `vet` refuses a declared bundle without its folder, and a folder of a
+  bundle no longer declared is a plugin without `provenance.json`.
+- A skill leaves a bundle before its tool is revoked: first remove it from
+  `bundles` and commit the rebuilt bundle, then `revoke`. Revoke only with
+  the skill of skills-action v0.4.2 or later: an older `vet` refuses a
+  catalog with a bundle. If `revoke` came first, `vet` warns, `hugs bundle`
+  refuses and the bundle keeps its last copy, and `cd.bundles.yml` stays red
+  until `bundles` drops the skill. A skill its tool no longer publishes
+  stays in the bundle as the copy built before, with a warning, until
+  `bundles` drops it.
+- Rollback of a bundle: one commit that removes it from `bundles` with what
+  `hugs bundle --mode write` then writes, its folder and its entry removed;
+  removing the declaration alone fails, as above. Rollback of the
+  mechanism: first every bundle so, then `cd.bundles.yml`, the steps of the
+  bundles in `ci.yml` and `ci.install.yml` and the lines of the bundles in
+  `ownership.yml`; the pins may stay. The tools and their plugins take part
+  in neither.
+
+### Building the bundles
+
+Bundles delivery (`cd.bundles.yml`) runs on a push to `main` that touches
+`plugins/`, `hugs.json`, `.claude-plugin/marketplace.json` (its header gives
+the author of a bundle), `.github/scripts/commit.mjs` or itself, and by
+hand; its runs take turns. The job build, with a read-only token, checks out
+the head of `main`, runs `command: bundle` of Hugs and ends when nothing
+changed; otherwise it runs `vet`, `claude plugin validate` and installs the
+changed bundles with Codex, then leaves the plan of the commit (its base,
+the builder, the bundles, the files added and deleted) as an artifact. The
+job commit, with `contents: write` and `actions: write`, runs no code but
+`.github/scripts/commit.mjs` of the base. It refuses a path outside
+`plugins/<bundle>/` of a bundle `hugs.json` declares at the base or of a
+folder the base holds as a bundle (`bundle.json` and no `provenance.json`),
+and `.claude-plugin/marketplace.json`; it commits
+`chore(<bundle>): build with octolab/hugs@vX.Y.Z` with `createCommitOnBranch`,
+which GitHub signs, only while `main` is still the base. When `main` moved
+on, it dispatches the workflow again with the next `attempt`, and refuses
+after the fifth. A commit made with the token of the workflow starts no push
+workflow: the job dispatches Continuous integration with `ref` and
+Continuous integration (install) with `only: bundles` and `ref`, the commit
+it made. If the commit landed and a dispatch failed, dispatch them by hand
+with the commit the run names: `gh workflow run ci.yml -f ref=<sha>` and
+`gh workflow run ci.install.yml -f only=bundles -f ref=<sha>`.
+
 ## The transition to contract 1
 
 The records of the catalog were moved to contract 1 once, in place: the
@@ -373,8 +480,16 @@ Continuous integration (`ci.yml`) runs on every push and pull request:
 - `discovery` of skills-action on the list the skills CLI builds for this
   checkout (`resolveSource` of the pinned skills CLI): every published skill
   found where the catalog publishes it, and nothing else;
+- the bundles: `command: bundle` of Hugs in the mode check, which refuses a
+  bundle that is not what Hugs builds from its sources. A publication always
+  comes before `cd.bundles.yml` builds the bundles again, so on a push it
+  only leaves a notice; a pull request, a dispatch and the schedule fail;
 - `claude plugin validate` of the marketplace and of every plugin;
-- installing every plugin from the working tree with Claude Code and Codex.
+- installing every plugin from the working tree with Claude Code and Codex,
+  a bundle at the version `local`.
+
+Dispatched with `ref`, as `cd.bundles.yml` dispatches it, it checks that
+commit instead of the head.
 
 Locally, the same check of the records: `npx --yes
 github:octomation/skills-action#<the sha ci.yml pins> vet . --mode
@@ -388,6 +503,15 @@ tag from GitHub through every channel and compares every skill that
 `inspect` reads from the tag with the tool's release: each new tag, weekly
 and on a change of the workflow. It also builds the site with Hugs and runs
 the `claude` and `codex` commands its index offers for every card, twice.
+The skills CLI installs a tool by the path of its plugin,
+`octolab/skills/plugins/<tool>#<tag>`: by the bare repository it would take
+a copy in a bundle for a skill of the same name. The job of the bundles
+installs every bundle of `hugs.json` from one commit of `main`, the input
+`ref` or the head, with Codex (`--ref`), the skills CLI
+(`octolab/skills/plugins/<bundle>#<ref> --skill '*'`) and Claude Code, and
+compares every skill with the folder of the bundle. Claude Code installs
+only the head of the branch: when `main` has moved past `ref`, its check
+ends with a notice. `only: bundles` runs this job alone; a tag skips it.
 
 Repository doctor (`doctor.yml`) runs daily: it compares the Pages settings
 with `.github/settings.json`, and Settings → Actions with its
