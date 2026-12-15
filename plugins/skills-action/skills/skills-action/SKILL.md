@@ -12,9 +12,9 @@ license: MIT
 compatibility: Needs Node.js 22 or later and git; gh for the steps left to people.
 metadata:
   author: octomation
-  version: "0.4.0"
+  version: "0.4.1"
   tool: skills-action
-  tool-version-range: ">=0.4.0 <0.5.0"
+  tool-version-range: ">=0.4.1 <0.5.0"
   platforms: "macos linux windows"
   summary: "Connects a repository to the OctoLab skills hub: AGENTS.md blocks, the hub workflows, and a check of what the project lacks."
 ---
@@ -53,9 +53,15 @@ its own areas between the `# hub:` markers, so the skills can run in any order.
    - the release workflow (run by tags): the job `hub` after the job that makes the
      release (GoReleaser or `gh release create`); a minimal `cd.yml` when there is
      no release workflow: the job `release` makes the GitHub release of the tag
-     from its annotation, then the job `hub` runs;
+     from its annotation, then the job `hub` runs. When the release workflow has
+     the input `tag` of `workflow_dispatch`, the job `hub` publishes on that
+     dispatch too, with `inputs.tag || github.ref_name`;
    - CI (run by pull requests): the job `hub-check` at the end of `jobs:` and the
-     step `Check skills` in its area; `ci.hub.yml` when there is no such workflow.
+     step `Check skills` in its area, with the hub's `catalog-repository`;
+     `ci.hub.yml` when there is no such workflow. When CI declares the input
+     `ref` or `tag` (`workflow_call` or `workflow_dispatch`), the checkout of
+     `hub-check` reads it, so a release workflow that calls CI with the tag
+     checks the tag.
 
    The script writes no file and names the line when AGENTS.md has a carriage
    return, a code fence left open, or a `hub:` marker without its pair or twice,
@@ -73,7 +79,10 @@ its own areas between the `# hub:` markers, so the skills can run in any order.
      was not known (no network): run the script again with network to pin the
      commit;
    - the release job not found, or more than one: nothing is written there; add
-     the job `hub` of `assets/hub.job.yml` after it with the user;
+     the job `hub` of `assets/hub.job.yml` after it with the user
+     (`assets/hub-dispatch.job.yml` when a dispatch takes the input `tag`);
+   - a job `hub` or a checkout of `hub-check` that the user wrote is left as it
+     is; when it should read the tag input, the note says what to give it;
    - a workflow that calls `octomation/skills-action` outside `cd.hub.yml` and
      `hub-check` is the old layout: it would publish twice. Remove that job (or
      the file) only with the user's word.
@@ -89,8 +98,8 @@ its own areas between the `# hub:` markers, so the skills can run in any order.
 4. Run `check` on the working copy and show the user what the project lacks:
 
    ```sh
-   d="${TMPDIR:-/tmp}/skills-action-0.4.0"
-   [ -d "$d" ] || git clone --depth 1 --branch v0.4.0 https://github.com/octomation/skills-action "$d"
+   d="${TMPDIR:-/tmp}/skills-action-0.4.1"
+   [ -d "$d" ] || git clone --depth 1 --branch v0.4.1 https://github.com/octomation/skills-action "$d"
    node "$d/bin/octolab-skills.mjs" check --tool <name> [--extra-skills "a b"] [--platforms "macos linux"]
    ```
 
@@ -120,8 +129,10 @@ The hubs do not follow the repository between releases. To bring a card up to da
 without a release, run the workflow `Hubs` (`cd.hub.yml`) by hand: an empty tag
 means the latest stable release, whose card is written again from the repository
 (the published skills stay as they are; `decision: publish`, or `unchanged` when
-nothing changed); an older tag adds that version to the hub's history
-(`decision: history`). A pre-release tag, or a tag whose GitHub release is a draft
+nothing changed); an older tag the hub published writes that version's file of
+the hub's history and leaves the card (`decision: history`), and an older version
+the hub never published is refused. Either may also write this repository's line
+for the plugin name in the hub's `ownership.yml`. A pre-release tag, or a tag whose GitHub release is a draft
 or a pre-release: `publish` ends with `decision: skip`, a green step and nothing
 written, and `link` gives no link (`decision: none`).
 

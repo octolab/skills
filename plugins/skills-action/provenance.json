@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "tool": "skills-action",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "source": {
     "repository": "octomation/skills-action",
-    "tag": "v0.4.0",
-    "commit": "59518b4be55050f7b8e7e92fcb1a104b022c54d8",
+    "tag": "v0.4.1",
+    "commit": "bbe682300faf47a2935ca8533b16f7a150233f26",
     "path": "skills/skills-action"
   },
   "digest": {
     "algorithm": "octolab-skill-sha256-v1",
-    "value": "sha256:20a7b9bbc0d6dbaf494f0abc947df5abd0833fb2c454f6961de2b96d1e144980"
+    "value": "sha256:ef3f9ca0087a8349599718a3e3af1d567ed3f437a6688c6c502e5472ca8afdc0"
   },
-  "publisher": "octomation/skills-action@v0.4.0"
+  "publisher": "octomation/skills-action@v0.4.1"
 }
