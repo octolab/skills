@@ -85,7 +85,11 @@ expected to update it with the catalog, as their documentation describes;
 an upgrade of a real bundle has not been seen yet. The skills CLI takes the skills one by one: a skill added
 to a bundle later comes only with another `add`. The `README.md` of the
 bundle's folder tells what it holds and how its skills are named. The
-bundles are those `hugs.json` declares.
+bundles are those `hugs.json` declares:
+
+| Bundle | What it holds |
+|:-------|:--------------|
+| [`hugs`](plugins/hugs/README.md) | the skills of the Hugs family: connect a project to the showcases and channels of the family (`hugs:install`, `hugs:brew`, `hugs:vanity`, `hugs:skills`, `hugs:changelog`) and run the family itself (`hugs:it`) |
 
 ## 📦 What the catalog holds
 

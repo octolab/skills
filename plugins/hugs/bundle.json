@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "bundle": "hugs",
+  "builder": "octolab/hugs@v0.2.2",
+  "skills": {
+    "it": {
+      "from": "hugs-it:hugs-it",
+      "source": "sha256:5959caba4930fccffdc4c029cbc4a2237c373c0d1b3b2da54d4635cb1fad4dd7",
+      "copy": "sha256:120c72364f0c9d141be916832b9ab8cd873abb1027a90d42a0ec68b872de30f4"
+    },
+    "install": {
+      "from": "install-action:install-action",
+      "source": "sha256:beac41d84e742bee03ffcb8fdcbd3086a14af777d731995c8886f1290ab7347d",
+      "copy": "sha256:6768a5d5acad3c493e1dd610879846db78a56175cd938d25b67e87b4c51feb87"
+    },
+    "brew": {
+      "from": "brew-action:brew-action",
+      "source": "sha256:f28c05b060ab002fca420864c1bddb617c3f97c56302dbb85bb4a1ce80eccb24",
+      "copy": "sha256:16f97b0ac4b1c5397e480db052edd1f45995059984385a2b35a62d9a70c9aa1e"
+    },
+    "vanity": {
+      "from": "vanity-action:vanity-action",
+      "source": "sha256:a87e4ea50c1dd07688e561af8f877f9982757bff1ee16f709fb2ce3bf0b1dc67",
+      "copy": "sha256:db54f95aac607211ee2f63a0cd66dfc0ab1d29472fb877c23fd80ed7961fa084"
+    },
+    "skills": {
+      "from": "skills-action:skills-action",
+      "source": "sha256:d4dc7707e5d63a92ce3a285bfb68fd221b8bdcf444ff0302d571c271e761b10b",
+      "copy": "sha256:8428af2db8048c58e94492a9e7cf8251babdf4baa4187f26b6ed2e473f5dc78d"
+    },
+    "changelog": {
+      "from": "changelog-action:changelog-action",
+      "source": "sha256:ea3268322d720d75ea80d5346227456f85ab53cc4c23a8e4c0dc3754ac12100f",
+      "copy": "sha256:f81d10ed5b44af462bea9298c1157f059c56316da55a9bbe7e823a4922a490b1"
+    }
+  }
+}
