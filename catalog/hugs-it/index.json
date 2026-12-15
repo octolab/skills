@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "repository": "octolab/hugs",
+  "tag": "v0.2.1",
+  "sha": "a8972ac07416e10354f48da55a2f9a7ff7e80657",
+  "published_at": "2026-12-15T14:46:37Z",
+  "slogan": "An agent skill for the whole domain",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.1"
+  },
+  "written_by": "octomation/skills-action@v0.4.0",
+  "project": {
+    "name": "hugs-it",
+    "title": "Hugs",
+    "about": "Hugs helps open source creators deliver value in the AI age.",
+    "description": "A release is not yet a delivery. Hugs packs every release of an open-source tool for the channels its users already install from, and gives each product a front door: one page where people and their agents find how to install the tool, upgrade it and reach its makers. Everything is static files on the maker's own domain, with no application server to maintain.",
+    "emoji": "🤗",
+    "url": "https://hugs.octolab.net/",
+    "kind": null,
+    "theme": null,
+    "family": null,
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "hugs",
+      "tag": "v0.2.1",
+      "notes": "https://hugs.octolab.net/changelog/v0.2.1/",
+      "slogan": "An agent skill for the whole domain"
+    }
+  ],
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "hugs-it",
+      "summary": "Deploy and keep a family of Hugs showcases, read their refusals, and send each project to the skill of its channel.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.2.1 <0.3.0",
+  "platforms": null,
+  "surface": {
+    "embedded": false,
+    "binary": null,
+    "mcp": false
+  },
+  "guide": null,
+  "digest": "sha256:b251439bd5f678aceed812c3f07149094ce70934f40abb6ba84dc1a384abb9d4"
+}
