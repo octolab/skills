@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 133079269,
   "repository": "octolab/hugs",
-  "tag": "v0.2.1",
-  "sha": "a8972ac07416e10354f48da55a2f9a7ff7e80657",
-  "published_at": "2026-12-15T14:46:37Z",
-  "slogan": "An agent skill for the whole domain",
+  "tag": "v0.2.2",
+  "sha": "580963b9f496b80d75e431438dacc1587fa20671",
+  "published_at": "2026-12-15T17:33:06Z",
+  "slogan": "A showcase of skills builds bundles",
   "links": {
-    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.1"
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.2"
   },
-  "written_by": "octomation/skills-action@v0.4.0",
+  "written_by": "octomation/skills-action@v0.4.1",
   "project": {
     "name": "hugs-it",
     "title": "Hugs",
@@ -33,9 +33,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "hugs",
-      "tag": "v0.2.1",
-      "notes": "https://hugs.octolab.net/changelog/v0.2.1/",
-      "slogan": "An agent skill for the whole domain"
+      "tag": "v0.2.2",
+      "notes": "https://hugs.octolab.net/changelog/v0.2.2/",
+      "slogan": "A showcase of skills builds bundles"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +49,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.1 <0.3.0",
+  "tool_version_range": ">=0.2.2 <0.3.0",
   "platforms": null,
   "surface": {
     "embedded": false,
@@ -57,5 +57,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:b251439bd5f678aceed812c3f07149094ce70934f40abb6ba84dc1a384abb9d4"
+  "digest": "sha256:5959caba4930fccffdc4c029cbc4a2237c373c0d1b3b2da54d4635cb1fad4dd7"
 }
