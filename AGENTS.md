@@ -409,8 +409,7 @@ of the family in Hugs, with its next release: no card changes.
 
 ## Repository settings
 
-`.github/settings.yml` describes the repository and is applied by the settings
-app. Configure by hand:
+No app applies settings from a file. Configure by hand:
 
 - no required reviews on `main`, so a publication can commit;
 - Settings → Actions → require actions to be pinned to a full-length commit
