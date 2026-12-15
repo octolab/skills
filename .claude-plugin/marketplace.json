@@ -40,6 +40,11 @@
       "name": "install-action",
       "description": "Connect a GoReleaser project to an install hub, a showcase of the Hugs contract of the type install, with octomation/install-action: keep the hub blocks of AGENTS.md (the common block hub:presentation word for word and the block hub:install), put the install areas into .github/workflows/cd.hub.yml, call it from the release workflow, add the check to CI, run the check and show what the project's card still lacks; revoke a name from the hub for its owner. Use when the user wants a project's install script in the hub, asks to prepare a release for the hubs, a publish of install-action was refused, or an owner wants a project out of the hub.",
       "source": "./plugins/install-action"
+    },
+    {
+      "name": "changelog-action",
+      "description": "Connects a project to a changelog showcase of Hugs, such as octolab/changelog, and optionally to the changelog of the maker's own site, with octomation/changelog-action: keeps the hub blocks of AGENTS.md (the common block hub:presentation word for word and the block hub:changelog), writes the changelog link into .github/workflows/cd.hub.yml with the action's own connect, adds the job that announces the release and the job hub to the release workflow and the check of the note to CI, and runs preview to show what the announcement still lacks. Use when a project's releases should be announced in a changelog, when AGENTS.md lacks the hub:changelog block, before a tag to see the announcement it would get, or when an announcement of changelog-action was refused.",
+      "source": "./plugins/changelog-action"
     }
   ]
 }

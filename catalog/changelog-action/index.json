@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1480960522,
+  "repository": "octomation/changelog-action",
+  "tag": "v0.3.1",
+  "sha": "f8c77b1c0667bc560e191a22fac74c1694a422ad",
+  "published_at": "2026-12-15T14:42:36Z",
+  "slogan": "A skill connects the changelog",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.3.1"
+  },
+  "written_by": "octomation/skills-action@v0.4.0",
+  "project": {
+    "name": "changelog-action",
+    "title": "Changelog action",
+    "about": "Publishes the announcement of a release.",
+    "description": null,
+    "emoji": "📣",
+    "url": "https://changelog-action.octolab.org/",
+    "kind": "action",
+    "theme": "platform",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "changelog-action",
+      "tag": "v0.3.1",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.3.1/",
+      "slogan": "A skill connects the changelog"
+    }
+  ],
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "changelog-action",
+      "summary": "Announces a project's releases in a changelog of Hugs: AGENTS.md blocks, the hub workflows and a preview of the announcement.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.3.1 <0.4.0",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "surface": {
+    "embedded": false,
+    "binary": null,
+    "mcp": false
+  },
+  "guide": null,
+  "digest": "sha256:ea3268322d720d75ea80d5346227456f85ab53cc4c23a8e4c0dc3754ac12100f"
+}

@@ -1,4 +1,5 @@
 brew-action: {"1479084211": "octomation/brew-action"}
+changelog-action: {"1480960522": "octomation/changelog-action"}
 indexit: {"1230552290": "octopot/indexit"}
 install-action: {"1474013747": "octomation/install-action"}
 maintainer: {"325270885": "octomation/maintainer"}

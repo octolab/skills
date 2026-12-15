@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1480960522,
+  "tag": "v0.3.1",
+  "sha": "f8c77b1c0667bc560e191a22fac74c1694a422ad",
+  "published_at": "2026-12-15T14:42:36Z",
+  "listed_at": "2026-12-15T14:43:37Z",
+  "slogan": "A skill connects the changelog",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.3.1"
+  },
+  "notes": {
+    "url": "https://changelog-action.octolab.org/changelog/v0.3.1/",
+    "slogan": "A skill connects the changelog"
+  },
+  "written_by": "octomation/skills-action@v0.4.0",
+  "ref": "changelog-action--v0.3.1",
+  "skills": [
+    "changelog-action"
+  ],
+  "tool_version_range": ">=0.3.1 <0.4.0"
+}
