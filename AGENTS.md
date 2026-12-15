@@ -253,13 +253,27 @@ checks what the catalog holds, in a job of its own with a read-only token;
 then the tests of the Pages checks, `check` of Hugs and, on `main`, the
 Pages domain and settings against `.github/settings.json`; then `build` of
 Hugs into `_site` with its manifest, and the folder against the manifest. A
-refusal stops the run and the site keeps its last good deployment. On
-`main` it deploys the site, smoke-tests it against the manifest and
-notifies. The build reads only the files of the catalog and the lock Hugs
-carries: no index of another showcase, no git tag, no API; it downloads only
-the `cue` Hugs pins. Nothing runs on
-a schedule but Repository doctor, the checks and the cleanup of old runs;
-nothing refreshes the records between publications.
+refusal stops the run and the site keeps its last good deployment. On `main`
+it deploys the site, smoke-tests it against the manifest and notifies; the
+smoke test runs in a job of its own. Every run builds the commit of its
+event, the one deploy-pages records. As the last step before the deploy, in
+the deploy job, the guard of Hugs (`command: guard`) runs, so a re-run of an
+old run's deploy job runs it again: it refuses a commit other than the one
+of the event, one not on `main`, one behind the live site (the last
+successful `github-pages` deployment) or diverged from it unless it is the
+head of `main` (a rewound or rewritten `main` deploys with a warning), and
+any build once a successful deployment was created after its run started. It
+holds while the runs of `main` take turns in one concurrency group that
+cancels nothing and keeps up to 100 runs waiting (`queue: max`). A run made
+before the guard can still be re-run with its own workflow file for 30 days.
+This repository keeps no copy of it. It also holds the build to every newer
+deployment that may have gone live, and refuses an artifact of an earlier
+attempt (re-run all jobs); the full rules and the way out are in
+octolab/hugs, `hub/README.md`. The build reads only the files of the catalog
+and the lock Hugs carries: no index of another showcase, no git tag, no API;
+it downloads only the `cue` Hugs pins. Nothing runs on a schedule but
+Repository doctor, the checks and the cleanup of old runs; nothing refreshes
+the records between publications.
 
 Locally, with a checkout of octolab/hugs at the commit `cd.docs.yml` pins
 and Node 22 or later:

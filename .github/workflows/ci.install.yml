@@ -190,7 +190,7 @@ jobs:
         with: { node-version: 24 }
       # the pin of octolab/hugs is the one of cd.docs.yml
       - name: Build the site
-        uses: octolab/hugs@f0940a33c19fc6de93fe43b35306fcff6b87c356 # v0.1.0
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
         with:
           command: build
           root: .
