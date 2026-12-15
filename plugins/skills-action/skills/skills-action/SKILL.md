@@ -12,9 +12,9 @@ license: MIT
 compatibility: Needs Node.js 22 or later and git; gh for the steps left to people.
 metadata:
   author: octomation
-  version: "0.4.1"
+  version: "0.4.2"
   tool: skills-action
-  tool-version-range: ">=0.4.1 <0.5.0"
+  tool-version-range: ">=0.4.2 <0.5.0"
   platforms: "macos linux windows"
   summary: "Connects a repository to the OctoLab skills hub: AGENTS.md blocks, the hub workflows, and a check of what the project lacks."
 ---
@@ -98,8 +98,8 @@ its own areas between the `# hub:` markers, so the skills can run in any order.
 4. Run `check` on the working copy and show the user what the project lacks:
 
    ```sh
-   d="${TMPDIR:-/tmp}/skills-action-0.4.1"
-   [ -d "$d" ] || git clone --depth 1 --branch v0.4.1 https://github.com/octomation/skills-action "$d"
+   d="${TMPDIR:-/tmp}/skills-action-0.4.2"
+   [ -d "$d" ] || git clone --depth 1 --branch v0.4.2 https://github.com/octomation/skills-action "$d"
    node "$d/bin/octolab-skills.mjs" check --tool <name> [--extra-skills "a b"] [--platforms "macos linux"]
    ```
 
@@ -171,7 +171,10 @@ decision and that it stops every product of that repository, not only the revoke
 tool; that while the repository stays admitted, the tool returns with its next
 publish unless its workflow is disconnected; and that the name is not freed: its line
 in the hub's `ownership.yml` stays until a maintainer removes it in a commit of its
-own. Do not run that command unless they ask.
+own. Do not run that command unless they ask. A bundle of the hub (`bundles` of its
+`hugs.json`) that copies a skill of the tool keeps its copy, and the hub's check warns:
+tell the user to drop the skill from the bundle and build it again, best before the
+revoke. A bundle itself is no tool: take it off by its declaration in `hugs.json`.
 
 ```sh
 node <this skill>/scripts/revoke.mjs <name>... --reason <text> --hub-repository <owner/name> [--hub <dir>] [--dry-run] [--no-push]

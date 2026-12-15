@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.4.2",
+  "sha": "29634f64e3f9f2a28d711b007535447c71a56b2d",
+  "published_at": "2026-12-15T17:38:30Z",
+  "listed_at": "2026-12-15T17:39:32Z",
+  "slogan": "The showcase checks the bundles it builds",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.2"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.4.2/",
+    "slogan": "The showcase checks the bundles it builds"
+  },
+  "written_by": "octomation/skills-action@v0.4.2",
+  "ref": "skills-action--v0.4.2",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.4.2 <0.5.0"
+}
