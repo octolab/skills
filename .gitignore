@@ -1,7 +1,10 @@
 node_modules/
 
 # agents
-/.agents/
+.agents
+.claude
+.codex
+.mcp.json
 
 # the site Hugs builds
 /_site/
