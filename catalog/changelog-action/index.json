@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1480960522,
   "repository": "octomation/changelog-action",
-  "tag": "v0.3.1",
-  "sha": "f8c77b1c0667bc560e191a22fac74c1694a422ad",
-  "published_at": "2026-12-15T14:42:36Z",
-  "slogan": "A skill connects the changelog",
+  "tag": "v0.4.0",
+  "sha": "55f830de0fbc8d7efcec2e61962e3cfcac719266",
+  "published_at": "2026-12-17T17:19:31Z",
+  "slogan": "One row per changelog",
   "links": {
-    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.3.1"
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.0"
   },
-  "written_by": "octomation/skills-action@v0.4.0",
+  "written_by": "octomation/skills-action@v0.4.1",
   "project": {
     "name": "changelog-action",
     "title": "Changelog action",
@@ -33,9 +33,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "changelog-action",
-      "tag": "v0.3.1",
-      "notes": "https://changelog-action.octolab.org/changelog/v0.3.1/",
-      "slogan": "A skill connects the changelog"
+      "tag": "v0.4.0",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.4.0/",
+      "slogan": "One row per changelog"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +49,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.1 <0.4.0",
+  "tool_version_range": ">=0.4.0 <0.5.0",
   "platforms": [
     "macos",
     "linux"
@@ -60,5 +60,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:ea3268322d720d75ea80d5346227456f85ab53cc4c23a8e4c0dc3754ac12100f"
+  "digest": "sha256:9e90fd00b8b838f39f4e9e22ae0d4d4c5a879ca5c0ce2a2ae1781d924d9c8bf3"
 }
