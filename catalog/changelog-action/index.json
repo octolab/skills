@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1480960522,
   "repository": "octomation/changelog-action",
-  "tag": "v0.4.0",
-  "sha": "55f830de0fbc8d7efcec2e61962e3cfcac719266",
-  "published_at": "2026-12-17T17:19:31Z",
-  "slogan": "One row per changelog",
+  "tag": "v0.4.1",
+  "sha": "b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2",
+  "published_at": "2026-12-17T18:45:47Z",
+  "slogan": "The markers of the skill are v1 again",
   "links": {
-    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.0"
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.1"
   },
   "written_by": "octomation/skills-action@v0.4.1",
   "project": {
@@ -33,9 +33,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "changelog-action",
-      "tag": "v0.4.0",
-      "notes": "https://changelog-action.octolab.org/changelog/v0.4.0/",
-      "slogan": "One row per changelog"
+      "tag": "v0.4.1",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.4.1/",
+      "slogan": "The markers of the skill are v1 again"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +49,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.0 <0.5.0",
+  "tool_version_range": ">=0.4.1 <0.5.0",
   "platforms": [
     "macos",
     "linux"
@@ -60,5 +60,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:9e90fd00b8b838f39f4e9e22ae0d4d4c5a879ca5c0ce2a2ae1781d924d9c8bf3"
+  "digest": "sha256:70a970ad00ea5bd1feacd99678c350296fa75c57815f39da3fa4bb0856ce1b32"
 }
