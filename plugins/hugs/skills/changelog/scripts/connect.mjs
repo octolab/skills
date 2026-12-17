@@ -3,17 +3,17 @@
 // themselves in a changelog repository, a showcase of Hugs of the type
 // changelog, with octomation/changelog-action.
 //
-//   node connect.mjs --catalog-repository OWNER/NAME [--maker-repository OWNER/NAME | --no-maker-repository]
-//     [--notes-url URL] [--project NAME] [--note PATH] [--repo DIR] [--action DIR]
-//     [--dry-run] [--no-workflow]
+//   node connect.mjs --catalog-repository OWNER/NAME [--notes-url URL]
+//     [--project NAME] [--note PATH] [--repo DIR] [--action DIR] [--dry-run]
+//     [--no-workflow]
 //
-// --catalog-repository names the changelog the release is announced in and
-// linked from the other hubs: the skill knows none of its own. Its name goes
-// into the region hub:link:changelog, the job changelog and the block
-// hub:changelog. --maker-repository names a second changelog, such as the
-// one of the maker's own site: the job changelog announces the release there
-// too; the link stays the first one's. A run without it keeps the other
-// changelogs of the job as it is; --no-maker-repository drops them.
+// --catalog-repository names the changelog the other hubs link to: the
+// skill knows none of its own. Its name goes into the region
+// hub:link:changelog, the check of CI, the command of preview and the block
+// hub:changelog. The job changelog announces in every row of its matrix,
+// the list of changelogs the workflow holds: a person adds and deletes the
+// rows; connect keeps them and adds the row of --catalog-repository when it
+// is missing.
 //
 // 1. .github/workflows/cd.hub.yml: the region hub:link:changelog, written by
 //    changelog-action connect, the action's own command (from the skeleton of
@@ -106,9 +106,13 @@ export function linkRegion(text) {
   const inputs = body.filter((l) => /^\s+(project|notes-url|note):\s/.test(l)).map((l) => l.replace(/^\s+/, ' '.repeat(10)))
   const value = (key) => {
     const v = body.map((l) => new RegExp(`^\\s+${key}:\\s*(.+?)\\s*$`).exec(l)?.[1]).find(Boolean)
-    return v ? v.replace(/^'(.*)'$/, (_, s) => s.replaceAll("''", "'")) : ''
+    if (!v) return ''
+    // a quoted value, or a plain one with a comment after it
+    if (/^'/.test(v)) return v.replace(/^'((?:[^']|'')*)'(?:\s+#.*)?$/, (_, s) => s.replaceAll("''", "'"))
+    if (/^"/.test(v)) return v.replace(/^"([^"\\]*)"(?:\s+#.*)?$/, '$1')
+    return v.replace(/\s+#.*$/, '')
   }
-  return { uses, inputs, project: value('project'), notesUrl: value('notes-url'), note: value('note') }
+  return { uses, inputs, project: value('project'), notesUrl: value('notes-url'), note: value('note'), catalog: value('catalog-repository') }
 }
 
 // pinned puts the reference of the region into a text of the skill: every
@@ -186,35 +190,32 @@ export function previewArgs({ catalog, project, notesUrl, note }) {
   return args
 }
 
-export function connect({ path = '.', catalog, maker, noMaker = false, notesUrl, project, note, action, dryRun = false, workflow = true } = {}) {
-  for (const [flag, v] of [['--catalog-repository', catalog], ['--maker-repository', maker]]) {
-    if (v !== undefined && !REPOSITORY.test(v)) throw new Usage(`${flag} ${v} is not owner/name`)
-  }
-  if (!catalog) throw new Usage('--catalog-repository is required: owner/name of the changelog the release is announced in')
+export function connect({ path = '.', catalog, notesUrl, project, note, action, dryRun = false, workflow = true } = {}) {
+  if (catalog !== undefined && !REPOSITORY.test(catalog)) throw new Usage(`--catalog-repository ${catalog} is not owner/name`)
+  if (!catalog) throw new Usage('--catalog-repository is required: owner/name of the changelog the other hubs link to')
   const same = (a, b) => a.toLowerCase() === b.toLowerCase()
-  if (maker && same(maker, catalog)) throw new Usage('--maker-repository names the same changelog as --catalog-repository')
-  if (maker && noMaker) throw new Usage('--maker-repository and --no-maker-repository exclude each other')
   if (project && !NAME.test(project)) throw new Usage(`--project ${project} is not kebab-case`)
   const root = resolve(path)
   const v = version()
   const run = runner({ root, action, version: v })
   const lines = []
   if (run.version !== v) lines.push(`${ACTION} at ${action ?? root} is v${run.version}, this skill is of v${v}: the steps pin v${run.version}`)
-  // the changelogs of the job: the one given, and the others of the job as
-  // it is, as the link region keeps the other inputs; --maker-repository
-  // names the second one, --no-maker-repository drops the others
+  // the changelogs of the job: the rows of its list as it is, in their
+  // order, and the one given at the end when it is missing, as the link
+  // region keeps the other inputs; the one given is the changelog the other
+  // hubs link to, wherever it stands
   const held = announcement(root)
-  const extras = maker ? [maker] : noMaker ? [] : held?.kind === 'region' ? held.catalogs.slice(1).filter((c) => !same(c, catalog)) : []
-  const catalogs = uniqueRepositories([catalog, ...extras])
-  if (held?.kind === 'region' && !maker && !noMaker && extras.length) lines.push(`${held.file}: the job ${CHANNEL} announces in ${extras.join(' and ')} too, and keeps it; --no-maker-repository drops it`)
-  if (held?.kind === 'region' && (maker || noMaker)) {
-    const gone = held.catalogs.slice(1).filter((c) => !catalogs.some((d) => same(c, d)))
-    if (gone.length) lines.push(`${held.file}: the job ${CHANNEL} no longer announces in ${gone.join(' and ')}`)
-  }
+  const rows = held?.kind === 'region' ? held.catalogs : []
+  const catalogs = uniqueRepositories([...rows, catalog])
+  const others = catalogs.filter((c) => !same(c, catalog))
+  // without the workflows nothing is added: what they hold is told once
+  // the link region is read
+  if (workflow && held?.kind === 'region' && !rows.some((c) => same(c, catalog))) lines.push(`${held.file}: the job ${CHANNEL} gets the row of ${catalog}, the changelog the other hubs link to${others.length ? `; the rows of ${others.join(' and ')} stay: delete a row to stop announcing there` : ''}`)
+  else if (workflow && held?.kind === 'region' && others.length) lines.push(`${held.file}: the job ${CHANNEL} announces in ${others.join(' and ')} too, by the rows of its list: delete a row to stop announcing there`)
   // a job of the project's own is left as it is: the block names it and the
   // changelogs it announces in
-  if (held?.kind === 'own' && (maker || held.catalogs.some((c) => !catalogs.some((d) => same(c, d))) || !held.catalogs.some((c) => same(c, catalog)))) {
-    lines.push(`${held.file}: the job ${held.job} is the project's own and announces in ${held.catalogs.join(' and ') || 'a changelog it does not name'}: the skill does not change it${maker ? ', so --maker-repository is not applied there' : ''}; the block names that job and those changelogs`)
+  if (held?.kind === 'own' && (held.catalogs.some((c) => !same(c, catalog)) || !held.catalogs.some((c) => same(c, catalog)))) {
+    lines.push(`${held.file}: the job ${held.job} is the project's own and announces in ${held.catalogs.join(' and ') || 'a changelog it does not name'}: the skill does not change it; the block names that job and those changelogs`)
   }
 
   // 1. cd.hub.yml by the action's connect; its region gives the pin and the
@@ -241,28 +242,42 @@ export function connect({ path = '.', catalog, maker, noMaker = false, notesUrl,
     if (link && !link.uses) link = null
   }
   const uses = link?.uses ?? `${ACTION}@v${run.version} ${PIN_MARK}`
+  // the changelog the other hubs link to: the one given, or without the
+  // workflows the one the link region names, which the block describes
+  const linkTo = !workflow && /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(link?.catalog ?? '') ? link.catalog : catalog
+  if (!same(linkTo, catalog)) lines.push(`${HUB}: the other hubs link to ${linkTo}, not ${catalog}: connect without --no-workflow to link them to ${catalog}; until then the block names ${linkTo}, as ${HUB} does`)
+  if (!workflow && held?.kind === 'region' && !held.catalogs.some((c) => same(c, linkTo))) lines.push(`${held.file}: the job ${CHANNEL} does not announce in ${linkTo}, the changelog the other hubs link to: connect without --no-workflow to add its row`)
   const inputs = link ? { lines: link.inputs, project: project || link.project, notesUrl: notesUrl || link.notesUrl, note: note || link.note } : { lines: [], project, notesUrl, note }
 
   // 2. the release workflow and CI, planned before anything is written
   const noteText = (inputs.note || DEFAULT_NOTE).replaceAll("'", "''")
   const templates = Object.fromEntries(Object.entries(readTemplates(join(HERE, '../templates'))).map(([f, t]) => [f, pinned(t, uses, v).replaceAll('<note>', () => noteText)]))
   // the text of cd.hub.yml is planned and checked with the rest
-  const p = workflow ? plan(root, { templates, catalogs, inputs: inputs.lines, hub, lint: linter() }) : null
+  const p = workflow ? plan(root, { templates, catalogs, catalog, inputs: inputs.lines, hub, lint: linter() }) : null
   if (p?.refusals.length) throw new Error(`refused, nothing is written:\n${p.refusals.map((m) => `- ${m}`).join('\n')}`)
   const hubChanged = Boolean(p?.writes.has(HUB))
   if (!p?.dropped.has(HUB)) lines.push(...linked)
   // the job the block names: the one that announces after the plan; with
   // the announcement left to a person the block hub:changelog is not
   // written, as it would name a job that does not announce
-  const announced = p ? p.announce : held?.kind === 'own' ? held : { job: CHANNEL, catalogs }
+  // without the workflows the block names the job as it is; a job of v1,
+  // pairs of steps, keeps the block it has until the job is a matrix
+  const v1 = !p && held?.kind === 'region' && held.version < 2
+  if (v1) lines.push(`${held.file}: the job ${CHANNEL} is of v${held.version}, a pair of steps per changelog: connect without --no-workflow to make it the matrix; the block hub:${CHANNEL} stays as it is until then`)
+  const announced = p ? p.announce : held?.manual || v1 ? null : held?.kind ? held : { kind: 'region', job: CHANNEL, catalogs }
 
   // 3. AGENTS.md
   const agents = join(root, 'AGENTS.md')
   const existed = existsSync(agents)
   const before = existed ? readFileSync(agents, 'utf8') : ''
-  const named = announced?.catalogs.length ? announced.catalogs.map((c) => `\`${c}\``).join(' and in ') : `\`${catalog}\``
-  const extra = previewArgs({ ...inputs, catalog }).map((a) => ` ${a}`).join('')
-  const ours = OURS.filter((b) => announced || b.channel !== CHANNEL).map((b) => ({ ...b, lines: b.lines.map((l) => pinned(l.replaceAll('<catalogs>', () => named).replaceAll('<job>', () => announced?.job).replaceAll('<preview-args>', () => extra), uses, v)) }))
+  const list = (announced?.catalogs.length ? announced.catalogs : [linkTo]).map((c) => `\`${c}\``)
+  const named = list.length === 1 ? `the changelog ${list[0]}` : `the changelogs ${list.slice(0, -1).join(', ')} and ${list.at(-1)}`
+  const targets = announced?.kind === 'own'
+    ? `The job \`${announced.job}\` is the project's own: the skill leaves it as it is and names the changelogs it announces in.`
+    : `The job \`${CHANNEL}\` announces in every row of its list, \`strategy.matrix.include\`: add a row \`- { owner: <owner>, repo: <name> }\` to announce in one more changelog, delete its row to stop. Connect keeps the list and makes sure it holds \`${linkTo}\`, the changelog the other hubs link to: to stop announcing there, connect with another \`--catalog-repository\` first, then delete its row. Each row is a job of its own: a rerun of the failed jobs runs only the changelogs that failed again, and \`gh run rerun --job <job-id>\` one of them, its \`databaseId\` in \`gh run view <run-id> --json jobs\`.`
+  const extra = previewArgs({ ...inputs, catalog: linkTo }).map((a) => ` ${a}`).join('')
+  const fillBlock = (l) => l.replaceAll('<catalogs>', () => named).replaceAll('<catalog>', () => linkTo).replaceAll('<targets>', () => targets).replaceAll('<job>', () => announced?.job).replaceAll('<preview-args>', () => extra)
+  const ours = OURS.filter((b) => announced || b.channel !== CHANNEL).map((b) => ({ ...b, lines: b.lines.map((l) => pinned(fillBlock(l), uses, v)) }))
   const r = insert(before, ours)
 
   if (!dryRun) {
@@ -274,7 +289,7 @@ export function connect({ path = '.', catalog, maker, noMaker = false, notesUrl,
   }
   const dry = dryRun ? ' (dry run: not written)' : ''
   lines.push(r.changed ? `AGENTS.md: ${existed ? 'updated' : 'written'} with hub:presentation${announced ? ` and hub:${CHANNEL}` : ''}${dry}` : 'AGENTS.md: up to date')
-  if (!announced) lines.push(`AGENTS.md: the block hub:${CHANNEL} is neither written nor changed while the announcement is left to a person`)
+  if (!announced && !v1) lines.push(`AGENTS.md: the block hub:${CHANNEL} is neither written nor changed while the announcement is left to a person`)
   lines.push(...r.report)
   const kept = /# v([0-9]+\.[0-9]+\.[0-9]+)$/.exec(uses)?.[1]
   if (kept && kept !== run.version) lines.push(`the region hub:link:${CHANNEL} keeps the pin of ${ACTION} v${kept}, and the job, the check and the block take it: v${run.version} could not be resolved now; connect again with the network to pin v${run.version}`)
@@ -288,17 +303,22 @@ export function connect({ path = '.', catalog, maker, noMaker = false, notesUrl,
     lines.push(written.length ? `workflows: ${written.join(', ')}${dry}` : 'workflows: up to date')
   }
 
-  const owners = [...new Set((announced?.catalogs.length ? announced.catalogs : catalogs).map((c) => c.split('/')[0]))]
+  // the changelogs the job announces in: after the plan, or without the
+  // workflows the ones the job holds as it is
+  const told = announced?.catalogs.length ? announced.catalogs : !p && held?.catalogs?.length ? held.catalogs : !p ? [linkTo] : catalogs
+  const owners = [...new Set(told.map((c) => c.split('/')[0]))]
   lines.push(
     'For people:',
-    `- the secrets OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY, for the organization or the repository: the GitHub App installed on ${(announced?.catalogs.length ? announced.catalogs : catalogs).join(' and ')} with Contents: write and Variables: read;`,
+    `- the secrets OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY, for the organization or the repository: the GitHub App installed on ${told.join(' and ')} with Contents: write and Variables: read;`,
     `- the admission of this repository, by its id, in PUB_CHANGELOG of the ${owners.join(' and ')} organization${owners.length > 1 ? 's' : ''}, {"<repository id>": "owner/repo"}, by an owner: one key per repository, whatever projects it announces, none when it is admitted already; the refusal of the first announcement prints the command;`,
-    `- the name of the project in ownership.yml of each changelog: the first announcement claims a free name; preview below says whether it is yours, free or held by another repository in ${catalog}, and a held name needs another --project, or a maintainer of the changelog moves the line;`,
+    `- the name of the project in ownership.yml of each changelog: the first announcement claims a free name; preview below says whether it is yours, free or held by another repository in ${linkTo}, and a held name needs another --project, or a maintainer of the changelog moves the line;`,
     '- the repository description, website and README of hub:presentation, and the picture docs/public/thumb.png.',
     'Check now, and before every tag, with the note of the release written:',
-    `  ${previewCommand({ run, uses, v, path, catalog, ...inputs })}`,
+    `  ${previewCommand({ run, uses, v, path, catalog: linkTo, ...inputs })}`,
   )
-  const manual = [...pre, ...(p?.manual ?? [])]
+  // without the workflows, what keeps the job from being told goes to a
+  // person here; with them, the plan names it
+  const manual = [...pre, ...(p?.manual ?? []), ...(!workflow && held?.manual ? held.manual : [])]
   if (manual.length) lines.push('Needs a person: the skill could not settle these for certain and left them as they are:', ...manual.map((m) => `- ${m}`))
   return { changed: r.changed || hubChanged || Boolean(p?.writes.size), lines, manual }
 }
@@ -306,12 +326,11 @@ export function connect({ path = '.', catalog, maker, noMaker = false, notesUrl,
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const opts = { path: '.', dryRun: false, workflow: true }
-  const usage = 'usage: node connect.mjs --catalog-repository OWNER/NAME [--maker-repository OWNER/NAME | --no-maker-repository] [--notes-url URL] [--project NAME] [--note PATH] [--repo DIR] [--action DIR] [--dry-run] [--no-workflow]'
-  const VALUES = { '--repo': 'path', '--catalog-repository': 'catalog', '--maker-repository': 'maker', '--notes-url': 'notesUrl', '--project': 'project', '--note': 'note', '--action': 'action' }
+  const usage = 'usage: node connect.mjs --catalog-repository OWNER/NAME [--notes-url URL] [--project NAME] [--note PATH] [--repo DIR] [--action DIR] [--dry-run] [--no-workflow]'
+  const VALUES = { '--repo': 'path', '--catalog-repository': 'catalog', '--notes-url': 'notesUrl', '--project': 'project', '--note': 'note', '--action': 'action' }
   for (let i = 0; i < args.length; i++) {
     if (VALUES[args[i]] && args[i + 1] !== undefined) opts[VALUES[args[i]]] = args[++i]
     else if (args[i] === '--dry-run') opts.dryRun = true
-    else if (args[i] === '--no-maker-repository') opts.noMaker = true
     else if (args[i] === '--no-workflow') opts.workflow = false
     else {
       console.error(`unexpected ${args[i]}\n${usage}`)
