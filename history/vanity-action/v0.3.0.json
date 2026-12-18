@@ -15,7 +15,7 @@
     "url": "https://vanity-action.octolab.org/changelog/v0.3.0/",
     "slogan": "The gate admits repositories, not names"
   },
-  "written_by": "octomation/skills-action@v0.4.0",
+  "written_by": "octomation/skills-action@v0.4.1",
   "ref": "vanity-action--v0.3.0",
   "skills": [
     "vanity-action"
