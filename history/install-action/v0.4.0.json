@@ -15,7 +15,7 @@
     "url": "https://install-action.octolab.org/changelog/v0.4.0/",
     "slogan": "The gate admits repositories, not names"
   },
-  "written_by": "octomation/skills-action@v0.4.0",
+  "written_by": "octomation/skills-action@v0.4.1",
   "ref": "install-action--v0.4.0",
   "skills": [
     "install-action"
