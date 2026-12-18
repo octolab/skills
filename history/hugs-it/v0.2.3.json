@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.2.3",
+  "sha": "3a838ba6b2f6148f187f6b1c37db63d884e682bd",
+  "published_at": "2026-12-18T11:18:05Z",
+  "listed_at": "2026-12-18T11:18:47Z",
+  "slogan": "An unreadable path is never a free place",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.3"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.2.3/",
+    "slogan": "An unreadable path is never a free place"
+  },
+  "written_by": "octomation/skills-action@v0.4.1",
+  "ref": "hugs-it--v0.2.3",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.2.3 <0.3.0"
+}

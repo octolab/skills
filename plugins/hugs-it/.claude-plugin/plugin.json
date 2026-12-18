@@ -1,6 +1,6 @@
 {
   "name": "hugs-it",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Deploy and keep a family of Hugs showcases, and send a project to the skill of its channel. Hugs (octolab/hugs) checks a showcase against its contract, builds its site and guards its deploy; the showcases are of five types, install, brew, vanity, skills and changelog, and the octomation actions write their records. Covers hugs.json, ownership.yml, the workflows that pin octolab/hugs by the commit of a release tag, the guard before deploy-pages, GitHub Pages, the rulesets, the gates PUB_* that admit publishers, the GitHub App, family.json and its lock, the rollout of a new Hugs or action, the switch to strict, and the refusals of the actions and of the check of Hugs. Use when the user wants showcases of their own, asks what to move after a release of Hugs or of an action, reads a refusal of publish, of the check or of the guard, or asks where the showcases stand. Connecting a project to a channel is the job of that channel's skill.",
   "author": {
     "name": "octolab",
