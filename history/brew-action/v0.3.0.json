@@ -15,7 +15,7 @@
     "url": "https://brew-action.octolab.org/changelog/v0.3.0/",
     "slogan": "The gate admits repositories by id"
   },
-  "written_by": "octomation/skills-action@v0.4.0",
+  "written_by": "octomation/skills-action@v0.4.1",
   "ref": "brew-action--v0.3.0",
   "skills": [
     "brew-action"
