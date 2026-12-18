@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.4.3",
+  "sha": "c480ba13589258abcb090bd03493c4dc6cc0048c",
+  "published_at": "2026-12-18T11:18:49Z",
+  "listed_at": "2026-12-18T11:19:39Z",
+  "slogan": "Connect keeps what it cannot read",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.3"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.4.3/",
+    "slogan": "Connect keeps what it cannot read"
+  },
+  "written_by": "octomation/skills-action@v0.4.3",
+  "ref": "skills-action--v0.4.3",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.4.3 <0.5.0"
+}

@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.4.2",
-  "sha": "29634f64e3f9f2a28d711b007535447c71a56b2d",
-  "published_at": "2026-12-15T17:38:30Z",
-  "slogan": "The showcase checks the bundles it builds",
+  "tag": "v0.4.3",
+  "sha": "c480ba13589258abcb090bd03493c4dc6cc0048c",
+  "published_at": "2026-12-18T11:18:49Z",
+  "slogan": "Connect keeps what it cannot read",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.2"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.3"
   },
-  "written_by": "octomation/skills-action@v0.4.2",
+  "written_by": "octomation/skills-action@v0.4.3",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -33,9 +33,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "skills-action",
-      "tag": "v0.4.2",
-      "notes": "https://skills-action.octolab.org/changelog/v0.4.2/",
-      "slogan": "The showcase checks the bundles it builds"
+      "tag": "v0.4.3",
+      "notes": "https://skills-action.octolab.org/changelog/v0.4.3/",
+      "slogan": "Connect keeps what it cannot read"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.2 <0.5.0",
+  "tool_version_range": ">=0.4.3 <0.5.0",
   "platforms": [
     "macos",
     "linux",
@@ -62,5 +62,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:d4dc7707e5d63a92ce3a285bfb68fd221b8bdcf444ff0302d571c271e761b10b"
+  "digest": "sha256:48ebbad1eeca791216d3abdf5bf5ddf53461858bc913b70a02308d9e076e3786"
 }
