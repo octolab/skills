@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "tool": "vanity-action",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "source": {
     "repository": "octomation/vanity-action",
-    "tag": "v0.3.0",
-    "commit": "45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d",
+    "tag": "v0.3.1",
+    "commit": "0c216a314e331f86fd5a0ccc021587b80c1cfc83",
     "path": "skills/vanity-action"
   },
   "digest": {
     "algorithm": "octolab-skill-sha256-v1",
-    "value": "sha256:a87e4ea50c1dd07688e561af8f877f9982757bff1ee16f709fb2ce3bf0b1dc67"
+    "value": "sha256:843d31504ae43247f033a9623733cba5462316d2527d2be7c72fd4588e88dd50"
   },
-  "publisher": "octomation/skills-action@v0.4.0"
+  "publisher": "octomation/skills-action@v0.4.4"
 }

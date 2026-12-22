@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1455367945,
   "repository": "octomation/vanity-action",
-  "tag": "v0.3.0",
-  "sha": "45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d",
-  "published_at": "2026-12-14T14:51:10Z",
-  "slogan": "The gate admits repositories, not names",
+  "tag": "v0.3.1",
+  "sha": "0c216a314e331f86fd5a0ccc021587b80c1cfc83",
+  "published_at": "2026-12-22T17:04:59Z",
+  "slogan": "Find related modules and their guides",
   "links": {
-    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.3.0"
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.3.1"
   },
-  "written_by": "octomation/skills-action@v0.4.1",
+  "written_by": "octomation/skills-action@v0.4.4",
   "project": {
     "name": "vanity-action",
     "title": "Vanity action",
@@ -26,16 +26,17 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "series": "hugs"
   },
   "neighbors": [
     {
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "vanity-action",
-      "tag": "v0.3.0",
-      "notes": "https://vanity-action.octolab.org/changelog/v0.3.0/",
-      "slogan": "The gate admits repositories, not names"
+      "tag": "v0.3.1",
+      "notes": "https://vanity-action.octolab.org/changelog/v0.3.1/",
+      "slogan": "Find related modules and their guides"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.0 <0.4.0",
+  "tool_version_range": ">=0.3.1 <0.4.0",
   "platforms": [
     "macos",
     "linux",
@@ -62,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:a87e4ea50c1dd07688e561af8f877f9982757bff1ee16f709fb2ce3bf0b1dc67"
+  "digest": "sha256:843d31504ae43247f033a9623733cba5462316d2527d2be7c72fd4588e88dd50"
 }
