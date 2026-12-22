@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.2.4",
+  "sha": "c0e072355626002aa59144668f5c29d0b07b3048",
+  "published_at": "2026-12-22T11:58:19Z",
+  "listed_at": "2026-12-22T12:01:36Z",
+  "slogan": "Create a project from a template",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.4"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.2.4/",
+    "slogan": "Create a project from a template"
+  },
+  "written_by": "octomation/skills-action@v0.4.1",
+  "ref": "hugs-it--v0.2.4",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.2.4 <0.3.0"
+}

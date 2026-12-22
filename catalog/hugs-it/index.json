@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 133079269,
   "repository": "octolab/hugs",
-  "tag": "v0.2.3",
-  "sha": "3a838ba6b2f6148f187f6b1c37db63d884e682bd",
-  "published_at": "2026-12-18T11:18:05Z",
-  "slogan": "An unreadable path is never a free place",
+  "tag": "v0.2.4",
+  "sha": "c0e072355626002aa59144668f5c29d0b07b3048",
+  "published_at": "2026-12-22T11:58:19Z",
+  "slogan": "Create a project from a template",
   "links": {
-    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.3"
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.4"
   },
   "written_by": "octomation/skills-action@v0.4.1",
   "project": {
@@ -33,9 +33,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "hugs",
-      "tag": "v0.2.3",
-      "notes": "https://hugs.octolab.net/changelog/v0.2.3/",
-      "slogan": "An unreadable path is never a free place"
+      "tag": "v0.2.4",
+      "notes": "https://hugs.octolab.net/changelog/v0.2.4/",
+      "slogan": "Create a project from a template"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +49,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.3 <0.3.0",
+  "tool_version_range": ">=0.2.4 <0.3.0",
   "platforms": null,
   "surface": {
     "embedded": false,
@@ -57,5 +57,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:c7a3c604328eabb7408b5c2a0d9b9040f93711c0b581ea281860d3d059495df8"
+  "digest": "sha256:23a60380005a5417532c8b95d67a0dddf8280ac0e0534c14512fe0c9758593be"
 }

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "tool": "hugs-it",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "source": {
     "repository": "octolab/hugs",
-    "tag": "v0.2.3",
-    "commit": "3a838ba6b2f6148f187f6b1c37db63d884e682bd",
+    "tag": "v0.2.4",
+    "commit": "c0e072355626002aa59144668f5c29d0b07b3048",
     "path": "skills/hugs-it"
   },
   "digest": {
     "algorithm": "octolab-skill-sha256-v1",
-    "value": "sha256:c7a3c604328eabb7408b5c2a0d9b9040f93711c0b581ea281860d3d059495df8"
+    "value": "sha256:23a60380005a5417532c8b95d67a0dddf8280ac0e0534c14512fe0c9758593be"
   },
   "publisher": "octomation/skills-action@v0.4.1"
 }
