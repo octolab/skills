@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 133079269,
   "repository": "octolab/hugs",
-  "tag": "v0.2.4",
-  "sha": "c0e072355626002aa59144668f5c29d0b07b3048",
-  "published_at": "2026-12-22T11:58:19Z",
-  "slogan": "Create a project from a template",
+  "tag": "v0.2.5",
+  "sha": "61e6277338efe8d4c83d50a399226f2b07665216",
+  "published_at": "2026-12-22T16:46:43Z",
+  "slogan": "Find related projects and their guides",
   "links": {
-    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.4"
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.5"
   },
   "written_by": "octomation/skills-action@v0.4.1",
   "project": {
@@ -33,9 +33,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "hugs",
-      "tag": "v0.2.4",
-      "notes": "https://hugs.octolab.net/changelog/v0.2.4/",
-      "slogan": "Create a project from a template"
+      "tag": "v0.2.5",
+      "notes": "https://hugs.octolab.net/changelog/v0.2.5/",
+      "slogan": "Find related projects and their guides"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +49,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.4 <0.3.0",
+  "tool_version_range": ">=0.2.5 <0.3.0",
   "platforms": null,
   "surface": {
     "embedded": false,
@@ -57,5 +57,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:23a60380005a5417532c8b95d67a0dddf8280ac0e0534c14512fe0c9758593be"
+  "digest": "sha256:4a66aef60cfebd418cce664d12a98b0c15df368abea0c2107775c249044b4567"
 }
