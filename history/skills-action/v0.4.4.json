@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.4.4",
+  "sha": "cb81497973cdc69d287bb128bb8da3d320867750",
+  "published_at": "2026-12-22T16:56:49Z",
+  "listed_at": "2026-12-22T16:57:44Z",
+  "slogan": "Find related tools and their guides",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.4"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.4.4/",
+    "slogan": "Find related tools and their guides"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "skills-action--v0.4.4",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.4.4 <0.5.0"
+}
