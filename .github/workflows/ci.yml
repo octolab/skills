@@ -104,7 +104,7 @@ jobs:
       - name: Check the bundles
         id: bundles
         continue-on-error: ${{ github.event_name == 'push' }}
-        uses: octolab/hugs@580963b9f496b80d75e431438dacc1587fa20671 # v0.2.2
+        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
         with:
           command: bundle
           mode: check
@@ -118,7 +118,7 @@ jobs:
       # and marketplace.json; transition only tolerates a tool without a card
       # and what old pins write into marketplace.json
       - name: Check the records of the showcase
-        uses: octomation/skills-action@29634f64e3f9f2a28d711b007535447c71a56b2d # v0.4.2
+        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
         with:
           command: vet
           mode: transition
@@ -145,7 +145,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@29634f64e3f9f2a28d711b007535447c71a56b2d # v0.4.2
+        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json

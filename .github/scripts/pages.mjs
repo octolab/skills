@@ -108,11 +108,25 @@ export function siteCheck(site, expected) {
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex')
 
+// New template cards reserve the primary action for creating a project.
+// Read the actual command from the same-site record, never a URL supplied by the card.
+const templates = (index) => (index?.items ?? []).filter((entry) =>
+  entry.kind === 'template' && index.$schema && /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(entry.name)
+  && entry.record === `catalog/${entry.name}/index.json`)
+
+function installs(index, entry, records) {
+  if (!index.$schema || entry.kind !== 'template') return entry.install ?? []
+  const doc = records.get(entry.name)
+  if (entry.install?.length !== 0 || doc?.name !== entry.name || doc.channel !== 'skills' || doc.version !== entry.version
+    || doc.plan?.primary?.kind !== 'create-project' || doc.plan.ways?.length !== 0 || doc.plan.secondary?.kind !== 'install-demo') return []
+  return doc.plan.secondary.ways.map((way) => ({ command: way.install }))
+}
+
 // The index of the site (index.json, the twin of the page) against the
 // cards: every tool listed at the version of its card, with its page and a
 // command that installs it from the marketplace of hugs.json. A site built
 // before the last publication fails here.
-export function catalogErrors(index, tools, site, marketplace) {
+export function catalogErrors(index, tools, site, marketplace, records = new Map()) {
   const errors = []
   const listed = new Map((index?.items ?? []).map((entry) => [entry.name, entry]))
   for (const { tool, version } of tools) {
@@ -123,7 +137,7 @@ export function catalogErrors(index, tools, site, marketplace) {
     }
     if (!entry.page) errors.push(`${site}: ${tool} has no page`)
     if (version && entry.version !== `v${version}`) errors.push(`${site}: ${tool} is shown at ${entry.version ?? 'no version'}, its card is v${version}; the site is older than the catalog, rebuild it`)
-    if (marketplace && !(entry.install ?? []).some((way) => (way.command ?? '').split(/\s+/).includes(`${tool}@${marketplace}`))) {
+    if (marketplace && !installs(index, entry, records).some((way) => (way.command ?? '').split(/\s+/).includes(`${tool}@${marketplace}`))) {
       errors.push(`${site}: ${tool} has no command that installs ${tool}@${marketplace}`)
     }
   }
@@ -160,7 +174,12 @@ export function builtErrors(dir, manifest, tools, expected, marketplace) {
   const indexFile = join(dir, 'index.json')
   if (!existsSync(indexFile)) return [...errors, `${dir}: no index.json`]
   const index = JSON.parse(readFileSync(indexFile, 'utf8'))
-  errors.push(...catalogErrors(index, tools, origin, marketplace))
+  const records = new Map()
+  for (const entry of templates(index)) {
+    const path = join(dir, entry.record)
+    if (existsSync(path)) records.set(entry.name, JSON.parse(readFileSync(path, 'utf8')))
+  }
+  errors.push(...catalogErrors(index, tools, origin, marketplace, records))
   for (const { tool, version } of tools) {
     const entry = index.items?.find((e) => e.name === tool)
     if (!entry?.page) continue
@@ -242,7 +261,14 @@ export async function smokeOnce(site, { fallback = null, https = true, tools = [
   try { index = JSON.parse(twin.text) } catch { /* reported below */ }
   expect(twin.status === 200 && index, `${site}index.json: ${show(twin)}, want the index of the site as JSON`)
   if (index) {
-    errors.push(...catalogErrors(index, tools, site, marketplace))
+    const records = new Map()
+    for (const entry of templates(index)) {
+      const result = await get(new URL(entry.record, site).href)
+      if (result.status === 200) {
+        try { records.set(entry.name, JSON.parse(result.text)) } catch { /* missing command below */ }
+      }
+    }
+    errors.push(...catalogErrors(index, tools, site, marketplace, records))
     for (const { tool, version } of tools) {
       const entry = index.items?.find((e) => e.name === tool)
       if (!entry?.page) continue
