@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1474013747,
+  "tag": "v0.4.1",
+  "sha": "b00f4195f048ba2c48f7d94e5f97edcc72543678",
+  "published_at": "2026-12-22T17:05:05Z",
+  "listed_at": "2026-12-22T17:06:00Z",
+  "slogan": "Find related tools and their guides",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.1"
+  },
+  "notes": {
+    "url": "https://install-action.octolab.org/changelog/v0.4.1/",
+    "slogan": "Find related tools and their guides"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "install-action--v0.4.1",
+  "skills": [
+    "install-action"
+  ],
+  "tool_version_range": ">=0.4.1 <0.5.0"
+}

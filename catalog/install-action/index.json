@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1474013747,
   "repository": "octomation/install-action",
-  "tag": "v0.4.0",
-  "sha": "c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8",
-  "published_at": "2026-12-14T14:21:16Z",
-  "slogan": "The gate admits repositories, not names",
+  "tag": "v0.4.1",
+  "sha": "b00f4195f048ba2c48f7d94e5f97edcc72543678",
+  "published_at": "2026-12-22T17:05:05Z",
+  "slogan": "Find related tools and their guides",
   "links": {
-    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.0"
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.1"
   },
-  "written_by": "octomation/skills-action@v0.4.1",
+  "written_by": "octomation/skills-action@v0.4.4",
   "project": {
     "name": "install-action",
     "title": "Install action",
@@ -26,16 +26,17 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "series": "hugs"
   },
   "neighbors": [
     {
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "install-action",
-      "tag": "v0.4.0",
-      "notes": "https://install-action.octolab.org/changelog/v0.4.0/",
-      "slogan": "The gate admits repositories, not names"
+      "tag": "v0.4.1",
+      "notes": "https://install-action.octolab.org/changelog/v0.4.1/",
+      "slogan": "Find related tools and their guides"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.0 <0.5.0",
+  "tool_version_range": ">=0.4.1 <0.5.0",
   "platforms": [
     "macos",
     "linux"
@@ -60,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:beac41d84e742bee03ffcb8fdcbd3086a14af777d731995c8886f1290ab7347d"
+  "digest": "sha256:2de38ea290419a89ccbfbb7ea5cf08182c395bb7a67b4566e3417db1c2b71061"
 }
