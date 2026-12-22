@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.3.0",
-  "sha": "0a5df22ca9608a76a20a15f7a73294629a96e519",
-  "published_at": "2026-12-14T15:42:11Z",
-  "slogan": "The gate admits repositories by id",
+  "tag": "v0.3.1",
+  "sha": "760b45b68ffbcd5d00b90a4c3fbd899277ba8232",
+  "published_at": "2026-12-22T16:59:49Z",
+  "slogan": "Find related packages and their guides",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.0"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.1"
   },
-  "written_by": "octomation/skills-action@v0.4.1",
+  "written_by": "octomation/skills-action@v0.4.4",
   "project": {
     "name": "brew-action",
     "title": "Brew action",
@@ -26,16 +26,17 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "series": "hugs"
   },
   "neighbors": [
     {
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "brew-action",
-      "tag": "v0.3.0",
-      "notes": "https://brew-action.octolab.org/changelog/v0.3.0/",
-      "slogan": "The gate admits repositories by id"
+      "tag": "v0.3.1",
+      "notes": "https://brew-action.octolab.org/changelog/v0.3.1/",
+      "slogan": "Find related packages and their guides"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.0 <0.4.0",
+  "tool_version_range": ">=0.3.1 <0.4.0",
   "platforms": [
     "macos",
     "linux"
@@ -60,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:f28c05b060ab002fca420864c1bddb617c3f97c56302dbb85bb4a1ce80eccb24"
+  "digest": "sha256:934e3fd1d1eaa3f5914a154298c43f30ab7516599bda21aede611eb612c5d01c"
 }
