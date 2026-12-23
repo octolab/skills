@@ -5,8 +5,8 @@
   "skills": {
     "it": {
       "from": "hugs-it:hugs-it",
-      "source": "sha256:2056a407e92827b5a1a1af7fabcbfee23954627526e3f57312361cab08e169dd",
-      "copy": "sha256:ed69980c53f48004e31f8bc439cec80fbca5e13a6c10dd7b2bc859e128ed9171"
+      "source": "sha256:78f8e4569c05a562f5b2d01a0bf833658ca48344b3ded7c6747c78d8001f79bb",
+      "copy": "sha256:63588ddaf5c774f8e9a29033c7184cc671ec535f92942111808e573c95744f64"
     },
     "install": {
       "from": "install-action:install-action",
