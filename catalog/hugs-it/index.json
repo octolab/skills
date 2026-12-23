@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 133079269,
   "repository": "octolab/hugs",
-  "tag": "v0.2.5",
-  "sha": "61e6277338efe8d4c83d50a399226f2b07665216",
-  "published_at": "2026-12-22T16:46:43Z",
-  "slogan": "Find related projects and their guides",
+  "tag": "v0.2.6",
+  "sha": "9f54e246011fdef0c70fd1bb6aa1823feaa288c6",
+  "published_at": "2026-12-23T10:53:12Z",
+  "slogan": "Bring back template demos",
   "links": {
-    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.5"
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.6"
   },
-  "written_by": "octomation/skills-action@v0.4.1",
+  "written_by": "octomation/skills-action@v0.4.4",
   "project": {
     "name": "hugs-it",
     "title": "Hugs",
@@ -26,16 +26,17 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "series": "hugs"
   },
   "neighbors": [
     {
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "hugs",
-      "tag": "v0.2.5",
-      "notes": "https://hugs.octolab.net/changelog/v0.2.5/",
-      "slogan": "Find related projects and their guides"
+      "tag": "v0.2.6",
+      "notes": "https://hugs.octolab.net/changelog/v0.2.6/",
+      "slogan": "Bring back template demos"
     }
   ],
   "thumb": "thumb.png",
@@ -49,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.5 <0.3.0",
+  "tool_version_range": ">=0.2.6 <0.3.0",
   "platforms": null,
   "surface": {
     "embedded": false,
@@ -57,5 +58,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:4a66aef60cfebd418cce664d12a98b0c15df368abea0c2107775c249044b4567"
+  "digest": "sha256:2056a407e92827b5a1a1af7fabcbfee23954627526e3f57312361cab08e169dd"
 }
