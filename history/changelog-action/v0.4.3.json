@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1480960522,
+  "tag": "v0.4.3",
+  "sha": "ba403dac49e5b50593b650bba6d5183830d76fb5",
+  "published_at": "2026-12-23T10:42:06Z",
+  "listed_at": "2026-12-23T10:43:00Z",
+  "slogan": "Retry concurrent announcements",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.3"
+  },
+  "notes": {
+    "url": "https://changelog-action.octolab.org/changelog/v0.4.3/",
+    "slogan": "Retry concurrent announcements"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "changelog-action--v0.4.3",
+  "skills": [
+    "changelog-action"
+  ],
+  "tool_version_range": ">=0.4.3 <0.5.0"
+}
