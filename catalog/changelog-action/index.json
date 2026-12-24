@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1480960522,
   "repository": "octomation/changelog-action",
-  "tag": "v0.4.4",
-  "sha": "6814c2f17ce97a3ff02273087e681829f1496894",
-  "published_at": "2026-12-23T17:50:16Z",
-  "slogan": "Share project details across Hugs",
+  "tag": "v0.4.5",
+  "sha": "63a1a88ffce36c66c8f974c0628aa009e2398e07",
+  "published_at": "2026-12-24T10:42:20Z",
+  "slogan": "Check announcements with the action",
   "links": {
-    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.4"
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.5"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "changelog-action",
-      "tag": "v0.4.4",
-      "notes": "https://changelog-action.octolab.org/changelog/v0.4.4/",
-      "slogan": "Share project details across Hugs"
+      "tag": "v0.4.5",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.4.5/",
+      "slogan": "Check announcements with the action"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.4 <0.5.0",
+  "tool_version_range": ">=0.4.5 <0.5.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:85a62dde76ff455ee43f21fee20a98ffb91da07788d7094dd60f7b85205d19f1"
+  "digest": "sha256:080ba6a9aba9c8a51a17d6d87c1d4017fd11e723f2d9150f81d729e362d18b9d"
 }
