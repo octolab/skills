@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1474013747,
+  "tag": "v0.4.2",
+  "sha": "4963455fa1e140f13312666830ba264aca98320c",
+  "published_at": "2026-12-24T07:05:40Z",
+  "listed_at": "2026-12-24T07:06:26Z",
+  "slogan": "Build installer cards with Hugs",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.2"
+  },
+  "notes": {
+    "url": "https://install-action.octolab.org/changelog/v0.4.2/",
+    "slogan": "Build installer cards with Hugs"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "install-action--v0.4.2",
+  "skills": [
+    "install-action"
+  ],
+  "tool_version_range": ">=0.4.2 <0.5.0"
+}

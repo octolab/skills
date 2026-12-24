@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1474013747,
   "repository": "octomation/install-action",
-  "tag": "v0.4.1",
-  "sha": "b00f4195f048ba2c48f7d94e5f97edcc72543678",
-  "published_at": "2026-12-22T17:05:05Z",
-  "slogan": "Find related tools and their guides",
+  "tag": "v0.4.2",
+  "sha": "4963455fa1e140f13312666830ba264aca98320c",
+  "published_at": "2026-12-24T07:05:40Z",
+  "slogan": "Build installer cards with Hugs",
   "links": {
-    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.1"
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.2"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "install-action",
-      "tag": "v0.4.1",
-      "notes": "https://install-action.octolab.org/changelog/v0.4.1/",
-      "slogan": "Find related tools and their guides"
+      "tag": "v0.4.2",
+      "notes": "https://install-action.octolab.org/changelog/v0.4.2/",
+      "slogan": "Build installer cards with Hugs"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.1 <0.5.0",
+  "tool_version_range": ">=0.4.2 <0.5.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:2de38ea290419a89ccbfbb7ea5cf08182c395bb7a67b4566e3417db1c2b71061"
+  "digest": "sha256:3b689252197752944545a005381353efc917afd71b3f06efb46380a580bc0faa"
 }
