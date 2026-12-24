@@ -15,7 +15,9 @@ is proven or moved into an issue.
   Documentation delivery deploys and the page of the tool lists the
   version. Once `vet` in the mode of the transition names no tool in its
   warnings and `vet --mode strict` passes on main, switch `mode: transition`
-  to `mode: strict` in `ci.yml` and `cd.docs.yml`.
+  to `mode: strict` in `.github/actions/reader/action.yml`.
+  Verify both CI and Documentation delivery with the shared reader. If
+  either fails, keep transition mode and investigate the failing records.
 
 ## Checks by occasion
 
