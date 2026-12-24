@@ -1,0 +1,10 @@
+name: Check the showcase
+description: Check the published records with the action that writes them.
+runs:
+  using: composite
+  steps:
+    - uses: octomation/skills-action@1eed8361623bb773dbcd8d7a5ad8a3430193ec7c # v0.4.6
+      with:
+        command: vet
+        path: .
+        mode: transition

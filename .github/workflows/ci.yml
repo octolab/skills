@@ -56,7 +56,7 @@ jobs:
           fi
       - name: Check that the workflows pin one version of skills-action
         run: |
-          pins="$(grep -rhoE 'uses:[[:space:]]*octomation/skills-action@[^[:space:]]+' .github/workflows | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
+          pins="$(grep -rhoE 'uses:[[:space:]]*octomation/skills-action@[^[:space:]]+' .github/workflows .github/actions | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
           echo "${pins}"
           if [ "$(grep -c . <<<"${pins}")" -ne 1 ]; then
             echo '::error::.github/workflows must pin exactly one version of octomation/skills-action'
@@ -104,7 +104,7 @@ jobs:
       - name: Check the bundles
         id: bundles
         continue-on-error: ${{ github.event_name == 'push' }}
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: bundle
           mode: check
@@ -118,10 +118,7 @@ jobs:
       # and marketplace.json; transition only tolerates a tool without a card
       # and what old pins write into marketplace.json
       - name: Check the records of the showcase
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
-        with:
-          command: vet
-          mode: transition
+        uses: ./.github/actions/reader
       # as the page discovery of the documentation of skills-action gives
       # them: what the skills CLI finds against what the showcase publishes,
       # where check of v0.2 took the input discovery
@@ -145,7 +142,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
+        uses: octomation/skills-action@1eed8361623bb773dbcd8d7a5ad8a3430193ec7c # v0.4.6
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json

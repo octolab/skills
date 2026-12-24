@@ -117,7 +117,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
+        uses: octomation/skills-action@1eed8361623bb773dbcd8d7a5ad8a3430193ec7c # v0.4.6
         with:
           command: inspect
           tool: ${{ matrix.tool }}
@@ -211,7 +211,7 @@ jobs:
         with: { node-version: 24 }
       # the pin of octolab/hugs is the one of cd.docs.yml
       - name: Build the site
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: build
           root: .

@@ -26,6 +26,7 @@ on:
       - '.claude-plugin/marketplace.json'
       - '.github/scripts/commit.mjs'
       - '.github/workflows/cd.bundles.yml'
+      - '.github/actions/reader/**'
       - 'hugs.json'
       - 'plugins/**'
   workflow_dispatch:
@@ -82,7 +83,7 @@ jobs:
 
       - name: Build the bundles
         id: write
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: bundle
           mode: write
@@ -104,10 +105,7 @@ jobs:
       # what the commit will hold, as ci.yml checks it
       - name: Check the records of the showcase
         if: steps.changed.outputs.any == 'true'
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
-        with:
-          command: vet
-          mode: transition
+        uses: ./.github/actions/reader
       - name: Install the agent CLIs
         if: steps.changed.outputs.any == 'true'
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
@@ -143,7 +141,7 @@ jobs:
       - name: Plan the commit
         id: plan
         if: steps.changed.outputs.any == 'true'
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: bundle
           mode: plan

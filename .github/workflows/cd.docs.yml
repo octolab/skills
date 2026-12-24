@@ -101,10 +101,7 @@ jobs:
       # the digests of the skill folders and the <tool>--v* tags, as ci.yml
       # checks them; a refusal stops the build and the deployment
       - name: Check the records of the showcase
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
-        with:
-          command: vet
-          mode: transition
+        uses: ./.github/actions/reader
 
   build:
     name: Building
@@ -134,7 +131,7 @@ jobs:
       # hugs.json, the layout, every card and file of a version against
       # contract 1 of Hugs, and the files the records name
       - name: Check the showcase
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: check
           root: .
@@ -161,7 +158,7 @@ jobs:
       # the pinned cue is downloaded. The SHA-256 of every file it writes
       # goes to the manifest
       - name: Build the site
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: build
           root: .
@@ -213,7 +210,7 @@ jobs:
       # skips the deploy and ends green, which would leave a successful
       # deployment the guard takes for the live site
       - name: Guard the live site
-        uses: octolab/hugs@61e6277338efe8d4c83d50a399226f2b07665216 # v0.2.5
+        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
         with:
           command: guard
           sha: ${{ needs.build.outputs.sha }}

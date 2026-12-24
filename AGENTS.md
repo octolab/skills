@@ -454,8 +454,8 @@ What follows, in order:
    entries of `marketplace.json` stay as the last old publication left
    them, and `vet` in the mode of the transition names them in its
    warnings;
-2. when no warning is left and `vet --mode strict` passes, switch `ci.yml`
-   and `cd.docs.yml` to `mode: strict`;
+2. when no warning is left and `vet --mode strict` passes, set `mode: strict` in
+   `.github/actions/reader/action.yml`;
 3. the owner removes the variables of generation 1: `HUB_PROVENANCE*` and
    `HUB_MAINTAINERS` of this repository (nothing here reads them).
 
@@ -492,7 +492,7 @@ Dispatched with `ref`, as `cd.bundles.yml` dispatches it, it checks that
 commit instead of the head.
 
 Locally, the same check of the records: `npx --yes
-github:octomation/skills-action#<the sha ci.yml pins> vet . --mode
+github:octomation/skills-action#<the sha .github/actions/reader/action.yml pins> vet . --mode
 transition` (needs `cue` v0.18 in `PATH`); the check of the contract:
 `node "$HUGS/hub/hugs.mjs" check --root . --repository octolab/skills`
 ([Building the site](#building-the-site)). The tests of the Pages checks:
