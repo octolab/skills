@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.4.5",
+  "sha": "a6ec56990d0a6c9a0feeb576bc1e4294c5a68a2c",
+  "published_at": "2026-12-24T08:12:39Z",
+  "listed_at": "2026-12-24T08:13:31Z",
+  "slogan": "Build skill cards with Hugs",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.5"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.4.5/",
+    "slogan": "Build skill cards with Hugs"
+  },
+  "written_by": "octomation/skills-action@v0.4.5",
+  "ref": "skills-action--v0.4.5",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.4.5 <0.5.0"
+}
