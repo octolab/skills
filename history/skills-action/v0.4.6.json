@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.4.6",
+  "sha": "1eed8361623bb773dbcd8d7a5ad8a3430193ec7c",
+  "published_at": "2026-12-24T11:44:29Z",
+  "listed_at": "2026-12-24T11:45:25Z",
+  "slogan": "Test skill updates with both readers",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.6"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.4.6/",
+    "slogan": "Test skill updates with both readers"
+  },
+  "written_by": "octomation/skills-action@v0.4.6",
+  "ref": "skills-action--v0.4.6",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.4.6 <0.5.0"
+}

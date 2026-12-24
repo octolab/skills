@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.4.5",
-  "sha": "a6ec56990d0a6c9a0feeb576bc1e4294c5a68a2c",
-  "published_at": "2026-12-24T08:12:39Z",
-  "slogan": "Build skill cards with Hugs",
+  "tag": "v0.4.6",
+  "sha": "1eed8361623bb773dbcd8d7a5ad8a3430193ec7c",
+  "published_at": "2026-12-24T11:44:29Z",
+  "slogan": "Test skill updates with both readers",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.5"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.6"
   },
-  "written_by": "octomation/skills-action@v0.4.5",
+  "written_by": "octomation/skills-action@v0.4.6",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "skills-action",
-      "tag": "v0.4.5",
-      "notes": "https://skills-action.octolab.org/changelog/v0.4.5/",
-      "slogan": "Build skill cards with Hugs"
+      "tag": "v0.4.6",
+      "notes": "https://skills-action.octolab.org/changelog/v0.4.6/",
+      "slogan": "Test skill updates with both readers"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.5 <0.5.0",
+  "tool_version_range": ">=0.4.6 <0.5.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:28d307b4cd79d9d9da1b8a864a5b46aad0aee309aec3befce13585d068897205"
+  "digest": "sha256:425519bef4fd98b9d0f3280e51596569566761cd60845469600e69cf84193fe8"
 }
