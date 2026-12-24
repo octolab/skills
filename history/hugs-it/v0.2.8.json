@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.2.8",
+  "sha": "94105dbfd6cc8d94e4054fbc55a8df307489ace1",
+  "published_at": "2026-12-24T10:34:09Z",
+  "listed_at": "2026-12-24T10:36:46Z",
+  "slogan": "Check publisher updates with both readers",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.8"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.2.8/",
+    "slogan": "Check publisher updates with both readers"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "hugs-it--v0.2.8",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.2.8 <0.3.0"
+}
