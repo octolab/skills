@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.3.3",
+  "sha": "945e7c12981a9aca88ec0a66b38658cd8180f960",
+  "published_at": "2026-12-24T11:39:11Z",
+  "listed_at": "2026-12-24T11:40:05Z",
+  "slogan": "Check the tap with a pinned action",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.3"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.3.3/",
+    "slogan": "Check the tap with a pinned action"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "brew-action--v0.3.3",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.3.3 <0.4.0"
+}
