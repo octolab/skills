@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1474013747,
+  "tag": "v0.4.3",
+  "sha": "bb3bdb1c2faad72d6aa63d9fbc335d7e1ecd20c3",
+  "published_at": "2026-12-24T10:59:53Z",
+  "listed_at": "2026-12-24T11:00:44Z",
+  "slogan": "Check the installer catalog in one step",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.3"
+  },
+  "notes": {
+    "url": "https://install-action.octolab.org/changelog/v0.4.3/",
+    "slogan": "Check the installer catalog in one step"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "install-action--v0.4.3",
+  "skills": [
+    "install-action"
+  ],
+  "tool_version_range": ">=0.4.3 <0.5.0"
+}
