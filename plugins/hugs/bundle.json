@@ -25,8 +25,8 @@
     },
     "skills": {
       "from": "skills-action:skills-action",
-      "source": "sha256:e4d70994e977371b9a2a7a065cec4a56fc2783df7e3536c64e0c2a73f9324b48",
-      "copy": "sha256:bfb53c269e2fcd7f4f36278cf04d33ab387b71bc858ad910ed57d3fb25dfce39"
+      "source": "sha256:28d307b4cd79d9d9da1b8a864a5b46aad0aee309aec3befce13585d068897205",
+      "copy": "sha256:a6a739fb6f6f83f4aa5c7ed9bd9dfb795863d2284a67782ccc31bfb036902c04"
     },
     "changelog": {
       "from": "changelog-action:changelog-action",
