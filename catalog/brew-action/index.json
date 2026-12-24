@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.3.1",
-  "sha": "760b45b68ffbcd5d00b90a4c3fbd899277ba8232",
-  "published_at": "2026-12-22T16:59:49Z",
-  "slogan": "Find related packages and their guides",
+  "tag": "v0.3.2",
+  "sha": "a1de9a4036850c8aa176e2e58bfe3f72f1dcff16",
+  "published_at": "2026-12-24T07:18:20Z",
+  "slogan": "Build tap records with Hugs",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.1"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.2"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "brew-action",
-      "tag": "v0.3.1",
-      "notes": "https://brew-action.octolab.org/changelog/v0.3.1/",
-      "slogan": "Find related packages and their guides"
+      "tag": "v0.3.2",
+      "notes": "https://brew-action.octolab.org/changelog/v0.3.2/",
+      "slogan": "Build tap records with Hugs"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.1 <0.4.0",
+  "tool_version_range": ">=0.3.2 <0.4.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:934e3fd1d1eaa3f5914a154298c43f30ab7516599bda21aede611eb612c5d01c"
+  "digest": "sha256:159fd21bba7a94c37649bc13bc01059c9dd5193ea54e88dedd7146c709f74c7a"
 }

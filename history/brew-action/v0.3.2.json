@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.3.2",
+  "sha": "a1de9a4036850c8aa176e2e58bfe3f72f1dcff16",
+  "published_at": "2026-12-24T07:18:20Z",
+  "listed_at": "2026-12-24T07:19:09Z",
+  "slogan": "Build tap records with Hugs",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.3.2"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.3.2/",
+    "slogan": "Build tap records with Hugs"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "brew-action--v0.3.2",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.3.2 <0.4.0"
+}
