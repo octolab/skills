@@ -4,19 +4,19 @@
   "profile": "published",
   "repository_id": 1230552290,
   "repository": "octopot/indexit",
-  "tag": "v0.4.3",
-  "sha": "d4f70e7fcbe8d0ba7663de6a0deee1482da0c27f",
-  "published_at": "2026-12-25T13:08:45Z",
-  "slogan": "Telegram API layer 237",
+  "tag": "v0.5.0",
+  "sha": "b3eb531e3d827c16f0892474cd240d19792a1ab4",
+  "published_at": "2026-12-25T16:43:04Z",
+  "slogan": "Apple Notes in your terminal",
   "links": {
-    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.3"
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.5.0"
   },
   "written_by": "octomation/skills-action@v0.5.0",
   "project": {
     "name": "indexit",
     "title": "indexit",
     "about": "It's all indexed.",
-    "description": "Export conversations as JSONL, fetch individual messages by link, and save photos and files from chats or forum topics. Describe channels and their discussion groups, too. One Go CLI, using your Telegram account, with an offline skill for coding agents.",
+    "description": "Export Telegram conversations, photos and files on macOS or Linux. On macOS, browse Apple Notes by account and folder and save notes as Markdown. Both sources work with the bundled skill for coding agents.",
     "emoji": "🗃️",
     "url": "https://indexit.octolab.org/",
     "kind": "service",
@@ -37,7 +37,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "indexit",
-      "tag": "v0.4.3",
+      "tag": "v0.5.0",
       "package": "formula",
       "service": true
     },
@@ -45,15 +45,15 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "indexit",
-      "tag": "v0.4.3",
-      "notes": "https://indexit.octolab.org/changelog/v0.4.3/",
-      "slogan": "Telegram API layer 237"
+      "tag": "v0.5.0",
+      "notes": "https://indexit.octolab.org/changelog/v0.5.0/",
+      "slogan": "Apple Notes in your terminal"
     },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "indexit",
-      "tag": "v0.4.3",
+      "tag": "v0.5.0",
       "since": null,
       "platforms": [
         "darwin/amd64",
@@ -66,7 +66,7 @@
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "indexit",
-      "tag": "v0.4.3",
+      "tag": "v0.5.0",
       "module": "go.octolab.org/toolset/indexit",
       "main_packages": [
         "go.octolab.org/toolset/indexit"
@@ -81,7 +81,7 @@
       "platforms": null
     }
   ],
-  "tool_version_range": ">=0.4.3 <0.5.0",
+  "tool_version_range": ">=0.5.0 <0.6.0",
   "platforms": [
     "macos",
     "linux"
@@ -92,5 +92,5 @@
     "mcp": false
   },
   "guide": "https://indexit.octolab.org/guide/agents/",
-  "digest": "sha256:31e4a66ab66817508a664c3da322a5d77bf2a217d2e5b505af94be5a939804e2"
+  "digest": "sha256:0953ce3fb21b563329bcb46a3e37a6867ae91afba8c2a277ac37e404e9e63180"
 }
