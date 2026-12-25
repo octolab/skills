@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "type": "skills",
-  "profile": "derived",
+  "profile": "published",
   "repository_id": 1230552290,
   "repository": "octopot/indexit",
-  "tag": "v0.4.2",
-  "sha": "9630246284a552c964867982f4cc302594bd71aa",
-  "published_at": "2026-11-22T18:42:30Z",
-  "slogan": "A steadier line to Telegram",
+  "tag": "v0.4.3",
+  "sha": "d4f70e7fcbe8d0ba7663de6a0deee1482da0c27f",
+  "published_at": "2026-12-25T13:08:45Z",
+  "slogan": "Telegram API layer 237",
   "links": {
-    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.3"
   },
-  "written_by": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.5.0",
   "project": {
     "name": "indexit",
     "title": "indexit",
@@ -26,28 +26,35 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
-  },
-  "thumb": null,
-  "skills": [
-    {
-      "name": "indexit",
-      "summary": null,
-      "platforms": null
+    "license": "MIT",
+    "guides": {
+      "human": "quick-start/",
+      "agent": "guide/agents/"
     }
-  ],
-  "tool_version_range": ">=0.4.2 <0.5.0",
-  "platforms": null,
-  "surface": null,
-  "guide": null,
-  "digest": "sha256:d35e96cf07b0dfb59299944e0eaa8837bb37bb60e7c135afcca915566565702a",
+  },
   "neighbors": [
+    {
+      "type": "brew",
+      "showcase": "octolab/homebrew-tap",
+      "name": "indexit",
+      "tag": "v0.4.3",
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "indexit",
+      "tag": "v0.4.3",
+      "notes": "https://indexit.octolab.org/changelog/v0.4.3/",
+      "slogan": "Telegram API layer 237"
+    },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "indexit",
-      "tag": null,
-      "since": "v0.4.2",
+      "tag": "v0.4.3",
+      "since": null,
       "platforms": [
         "darwin/amd64",
         "darwin/arm64",
@@ -56,22 +63,34 @@
       ]
     },
     {
-      "type": "brew",
-      "showcase": "octolab/homebrew-tap",
-      "name": "indexit",
-      "tag": null,
-      "package": "formula",
-      "service": true
-    },
-    {
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "indexit",
-      "tag": "v0.4.2",
+      "tag": "v0.4.3",
       "module": "go.octolab.org/toolset/indexit",
       "main_packages": [
         "go.octolab.org/toolset/indexit"
       ]
     }
-  ]
+  ],
+  "thumb": null,
+  "skills": [
+    {
+      "name": "indexit",
+      "summary": null,
+      "platforms": null
+    }
+  ],
+  "tool_version_range": ">=0.4.3 <0.5.0",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "surface": {
+    "embedded": true,
+    "binary": "indexit",
+    "mcp": false
+  },
+  "guide": "https://indexit.octolab.org/guide/agents/",
+  "digest": "sha256:31e4a66ab66817508a664c3da322a5d77bf2a217d2e5b505af94be5a939804e2"
 }
