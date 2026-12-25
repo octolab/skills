@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.4.6",
-  "sha": "1eed8361623bb773dbcd8d7a5ad8a3430193ec7c",
-  "published_at": "2026-12-24T11:44:29Z",
-  "slogan": "Test skill updates with both readers",
+  "tag": "v0.5.0",
+  "sha": "8cd8de170494f02393883a29004dad44610858d4",
+  "published_at": "2026-12-25T07:55:46Z",
+  "slogan": "See how a skill passes validation",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.4.6"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.5.0"
   },
-  "written_by": "octomation/skills-action@v0.4.6",
+  "written_by": "octomation/skills-action@v0.5.0",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "skills-action",
-      "tag": "v0.4.6",
-      "notes": "https://skills-action.octolab.org/changelog/v0.4.6/",
-      "slogan": "Test skill updates with both readers"
+      "tag": "v0.5.0",
+      "notes": "https://skills-action.octolab.org/changelog/v0.5.0/",
+      "slogan": "See how a skill passes validation"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.6 <0.5.0",
+  "tool_version_range": ">=0.5.0 <0.6.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:425519bef4fd98b9d0f3280e51596569566761cd60845469600e69cf84193fe8"
+  "digest": "sha256:7444fc536956c5ede5c0b86b9e450deaef4b32c3b5a0f4786fd5c03d9a520593"
 }
