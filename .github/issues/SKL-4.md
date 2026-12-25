@@ -1,5 +1,5 @@
 ---
-code: SKLS-4
+code: SKL-4
 id: I_kwDOU7S7Ps8AAAABkZatsw
 databaseId: 6737538483
 number: 7

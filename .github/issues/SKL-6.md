@@ -1,5 +1,5 @@
 ---
-code: SKLS-6
+code: SKL-6
 id: I_kwDOU7S7Ps8AAAABpYObrg
 databaseId: 7071833006
 number: 11

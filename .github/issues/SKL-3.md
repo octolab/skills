@@ -1,5 +1,5 @@
 ---
-code: SKLS-3
+code: SKL-3
 id: I_kwDOU7S7Ps8AAAABj1xOyQ
 databaseId: 6700158665
 number: 6
@@ -21,8 +21,8 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-11-30T15:44:21Z
-updatedAt: 2026-12-06T18:55:08Z
-lastEditedAt: 2026-12-06T18:55:00Z
+updatedAt: 2026-12-25T11:03:40Z
+lastEditedAt: 2026-12-25T11:03:40Z
 closedAt: 2026-12-06T18:55:08Z
 ---
 
@@ -60,7 +60,7 @@ OK 4 records (schema 2: 4, 1 published, 3 derived; schema 1: 0), 4 plugins, 6 sk
 - [x] `ci` runs `vet` of skills-action and the discovery check of the skills CLI; every action of the workflows is pinned by SHA, and Settings → Actions requires it.
 - [x] README and AGENTS.md describe the admission, the records, the history, the initial filling and removing a tool.
 - [ ] `tools` leaves `catalog.json` and `ci` switches to `vet --mode strict`.
-  **Deferred:** after indexit, maintainer and reminders publish again with skills-action v0.3.1; tracked in `.github/self-control.md`.
+  **Deferred:** catalog.json is gone. The shared reader still uses transition mode until indexit, maintainer and reminders republish and strict validation succeeds. See [self-control](../self-control.md).
 
 ## Out of scope
 

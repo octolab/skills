@@ -1,5 +1,5 @@
 ---
-code: SKLS-1
+code: SKL-1
 id: I_kwDOU7S7Ps8AAAABivNhNg
 databaseId: 6626173238
 number: 4

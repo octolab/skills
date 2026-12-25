@@ -1,5 +1,5 @@
 ---
-code: SKLS-5
+code: SKL-5
 id: I_kwDOU7S7Ps8AAAABkZrQ-g
 databaseId: 6737809658
 number: 8
@@ -31,7 +31,7 @@ closedAt: null
 
 skills-action v0.3.x guards a publication at the moment it writes: `publish` admits the release by the `repository_id` in `PUB_SKILLS`, requires a signed tag of the source, and checks the signature of its own commit to the hub and of the tag `<tool>--vX.Y.Z` after writing. The hub itself checks afterwards only what it holds: `vet` in `ci` checks the records, `provenance.json`, the digest of every skill folder, the tags and the history. Nothing in the hub tells who made a commit under `plugins/`, `catalog/` or `history/`.
 
-So whoever holds a token of the App "OctoLab Releaser" can write a commit that looks like a publication: the author is the bot, the commit is verified (GitHub signs what an App writes through the API), and the trailers `Source:` and `Published-by:` are text. Such a token is minted in the release workflow of every publisher, without `permission-*`, with all the permissions of the installation, which `publish` needs to read `PUB_SKILLS`; the owner accepted that risk for v0.3.0 (CONTRACT.md of skills-action, the risks). The provenance check of [[SKLS-3]] that judged the trailers is gone with hub-kit.
+So whoever holds a token of the App "OctoLab Releaser" can write a commit that looks like a publication: the author is the bot, the commit is verified (GitHub signs what an App writes through the API), and the trailers `Source:` and `Published-by:` are text. Such a token is minted in the release workflow of every publisher, without `permission-*`, with all the permissions of the installation, which `publish` needs to read `PUB_SKILLS`; the owner accepted that risk for v0.3.0 (CONTRACT.md of skills-action, the risks). The provenance check of [[SKL-3]] that judged the trailers is gone with hub-kit.
 
 GitHub and Sigstore offer evidence the writer of a commit cannot forge: artifact attestations signed with the OIDC identity of a workflow run (its repository id, workflow file and ref), and rulesets that limit who may push to `plugins/`, `catalog/` and `history/`. The research decides whether the hub should verify a publication from the release that produced it, and at what cost, before anything is planned.
 
