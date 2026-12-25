@@ -15,8 +15,8 @@
     },
     "brew": {
       "from": "brew-action:brew-action",
-      "source": "sha256:d33973b7cbc30ae933e1872908ee4d861be55ecb9e6f49c64df927d030f9e626",
-      "copy": "sha256:8b54e2a169a6919f488c72c099eed5e3fb1c772894568d9531df021a36558f1d"
+      "source": "sha256:840f43e60f1319d952a4544d82f2e71270166b93ab81333288a7e2c799c4abc9",
+      "copy": "sha256:328425fe75b5e43fe8ec50788d56c8be9ac8c0ddbdc16cb4f5a6e54c7e9b6e13"
     },
     "vanity": {
       "from": "vanity-action:vanity-action",
