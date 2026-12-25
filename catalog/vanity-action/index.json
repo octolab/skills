@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1455367945,
   "repository": "octomation/vanity-action",
-  "tag": "v0.3.3",
-  "sha": "97ad485a13f7ffd0c2b9897258d6e14ce17580fe",
-  "published_at": "2026-12-24T11:28:58Z",
-  "slogan": "Check the Go showcase with the action",
+  "tag": "v0.4.0",
+  "sha": "cd04b0a8e3ae470179bdee3d89cc14a9ec5eebaf",
+  "published_at": "2026-12-25T07:53:09Z",
+  "slogan": "See which Go packages get published",
   "links": {
-    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.3.3"
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.4.0"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "vanity-action",
-      "tag": "v0.3.3",
-      "notes": "https://vanity-action.octolab.org/changelog/v0.3.3/",
-      "slogan": "Check the Go showcase with the action"
+      "tag": "v0.4.0",
+      "notes": "https://vanity-action.octolab.org/changelog/v0.4.0/",
+      "slogan": "See which Go packages get published"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.3 <0.4.0",
+  "tool_version_range": ">=0.4.0 <0.5.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:6f931eb4b97591f22ab3171bb4f92c860cba714a8f135be94dea50a2f71c87ae"
+  "digest": "sha256:a9c9d9451c3c1d743c30a1cdc58c031ca9723ab8105c39238de0d66ed15c6177"
 }
