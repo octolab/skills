@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.4.0",
+  "sha": "09afe1c368185ac211cbc136b3a7a9e9733420d0",
+  "published_at": "2026-12-25T07:45:21Z",
+  "listed_at": "2026-12-25T07:46:12Z",
+  "slogan": "See how brew-action verifies a checksum",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.4.0"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.4.0/",
+    "slogan": "See how brew-action verifies a checksum"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "brew-action--v0.4.0",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.4.0 <0.5.0"
+}
