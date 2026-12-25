@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "bundle": "hugs",
-  "builder": "octolab/hugs@v0.2.5",
+  "builder": "octolab/hugs@v0.2.8",
   "skills": {
     "it": {
       "from": "hugs-it:hugs-it",
@@ -10,8 +10,8 @@
     },
     "install": {
       "from": "install-action:install-action",
-      "source": "sha256:1a21d2de1f4d8bd36ca67c426f8e8f665a6f582932d45a4005988bfeef57c688",
-      "copy": "sha256:0b38418a5222bc2015435999949f13385cb47f9774b677776c082251d806a332"
+      "source": "sha256:958f134fb0a9f705ebf5b7c715e5d3236b8192878f4dcd6a5f2e02192068c92b",
+      "copy": "sha256:86679dab505fec77e076d87bc2430078d3200a7d83cc20e2543e4e558e8badfb"
     },
     "brew": {
       "from": "brew-action:brew-action",
