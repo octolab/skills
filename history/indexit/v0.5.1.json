@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1230552290,
+  "tag": "v0.5.1",
+  "sha": "3bee4b16cae144eb0538d26c38c99d6215e8a78d",
+  "published_at": "2026-12-25T17:26:31Z",
+  "listed_at": "2026-12-25T17:27:29Z",
+  "slogan": "Apple Reminders, list by list",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.5.1"
+  },
+  "notes": {
+    "url": "https://indexit.octolab.org/changelog/v0.5.1/",
+    "slogan": "Apple Reminders, list by list"
+  },
+  "written_by": "octomation/skills-action@v0.5.0",
+  "ref": "indexit--v0.5.1",
+  "skills": [
+    "indexit"
+  ],
+  "tool_version_range": ">=0.5.1 <0.6.0"
+}
