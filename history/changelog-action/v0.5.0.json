@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1480960522,
+  "tag": "v0.5.0",
+  "sha": "1cf1b8e90ee61ee4738d890470eeff6db8a1467d",
+  "published_at": "2026-12-25T08:00:12Z",
+  "listed_at": "2026-12-25T08:01:08Z",
+  "slogan": "See how a heading becomes a slogan",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.5.0"
+  },
+  "notes": {
+    "url": "https://changelog-action.octolab.org/changelog/v0.5.0/",
+    "slogan": "See how a heading becomes a slogan"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "changelog-action--v0.5.0",
+  "skills": [
+    "changelog-action"
+  ],
+  "tool_version_range": ">=0.5.0 <0.6.0"
+}

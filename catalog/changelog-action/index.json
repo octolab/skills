@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1480960522,
   "repository": "octomation/changelog-action",
-  "tag": "v0.4.5",
-  "sha": "63a1a88ffce36c66c8f974c0628aa009e2398e07",
-  "published_at": "2026-12-24T10:42:20Z",
-  "slogan": "Check announcements with the action",
+  "tag": "v0.5.0",
+  "sha": "1cf1b8e90ee61ee4738d890470eeff6db8a1467d",
+  "published_at": "2026-12-25T08:00:12Z",
+  "slogan": "See how a heading becomes a slogan",
   "links": {
-    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.4.5"
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.5.0"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "changelog-action",
-      "tag": "v0.4.5",
-      "notes": "https://changelog-action.octolab.org/changelog/v0.4.5/",
-      "slogan": "Check announcements with the action"
+      "tag": "v0.5.0",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.5.0/",
+      "slogan": "See how a heading becomes a slogan"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.5 <0.5.0",
+  "tool_version_range": ">=0.5.0 <0.6.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:080ba6a9aba9c8a51a17d6d87c1d4017fd11e723f2d9150f81d729e362d18b9d"
+  "digest": "sha256:5aa4851fdfdb6354d3d6bc8773947f4bebf8392a7e5d08fdba7c63c0dd0877c6"
 }

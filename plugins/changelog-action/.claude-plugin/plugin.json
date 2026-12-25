@@ -1,6 +1,6 @@
 {
   "name": "changelog-action",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "description": "Connects a project to one or more changelog showcases of Hugs, such as octolab/changelog, with octomation/changelog-action: keeps the hub blocks of AGENTS.md (the common block hub:presentation word for word and the block hub:changelog), writes the changelog link into .github/workflows/cd.hub.yml with the action's own connect, adds the job that announces the release and the job hub to the release workflow and the check of the note to CI, and runs preview to show what the announcement still lacks. Use when a project's releases should be announced in a changelog, when AGENTS.md lacks the hub:changelog block, before a tag to see the announcement it would get, or when an announcement of changelog-action was refused.",
   "author": {
     "name": "octomation",
