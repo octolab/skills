@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.2.9",
+  "sha": "28660e7fd865a05106e03fec12ebbf97bebb7f96",
+  "published_at": "2026-12-25T08:28:00Z",
+  "listed_at": "2026-12-25T08:30:42Z",
+  "slogan": "Share the hub presentation block",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.2.9"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.2.9/",
+    "slogan": "Share the hub presentation block"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "hugs-it--v0.2.9",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.2.9 <0.3.0"
+}
