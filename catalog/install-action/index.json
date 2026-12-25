@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1474013747,
   "repository": "octomation/install-action",
-  "tag": "v0.4.3",
-  "sha": "bb3bdb1c2faad72d6aa63d9fbc335d7e1ecd20c3",
-  "published_at": "2026-12-24T10:59:53Z",
-  "slogan": "Check the installer catalog in one step",
+  "tag": "v0.5.0",
+  "sha": "e9ae1af0278c55463413ce5d78d7c51d2f283d2c",
+  "published_at": "2026-12-25T07:42:31Z",
+  "slogan": "See how an installer picks an archive",
   "links": {
-    "release": "https://github.com/octomation/install-action/releases/tag/v0.4.3"
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.5.0"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "install-action",
-      "tag": "v0.4.3",
-      "notes": "https://install-action.octolab.org/changelog/v0.4.3/",
-      "slogan": "Check the installer catalog in one step"
+      "tag": "v0.5.0",
+      "notes": "https://install-action.octolab.org/changelog/v0.5.0/",
+      "slogan": "See how an installer picks an archive"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.3 <0.5.0",
+  "tool_version_range": ">=0.5.0 <0.6.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:1a21d2de1f4d8bd36ca67c426f8e8f665a6f582932d45a4005988bfeef57c688"
+  "digest": "sha256:958f134fb0a9f705ebf5b7c715e5d3236b8192878f4dcd6a5f2e02192068c92b"
 }

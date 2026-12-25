@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1474013747,
+  "tag": "v0.5.0",
+  "sha": "e9ae1af0278c55463413ce5d78d7c51d2f283d2c",
+  "published_at": "2026-12-25T07:42:31Z",
+  "listed_at": "2026-12-25T07:43:22Z",
+  "slogan": "See how an installer picks an archive",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.5.0"
+  },
+  "notes": {
+    "url": "https://install-action.octolab.org/changelog/v0.5.0/",
+    "slogan": "See how an installer picks an archive"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "install-action--v0.5.0",
+  "skills": [
+    "install-action"
+  ],
+  "tool_version_range": ">=0.5.0 <0.6.0"
+}
