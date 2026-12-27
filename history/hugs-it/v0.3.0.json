@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.3.0",
+  "sha": "7fcf3a50181f8694f504edc460650fa691c0ed45",
+  "published_at": "2026-12-27T18:57:35Z",
+  "listed_at": "2026-12-27T19:00:16Z",
+  "slogan": "Identity by ID and zero-network event checks",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.3.0"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.3.0/",
+    "slogan": "Identity by ID and zero-network event checks"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "hugs-it--v0.3.0",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.3.0 <0.4.0"
+}
