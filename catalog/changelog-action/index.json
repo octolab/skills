@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1480960522,
   "repository": "octomation/changelog-action",
-  "tag": "v0.5.0",
-  "sha": "1cf1b8e90ee61ee4738d890470eeff6db8a1467d",
-  "published_at": "2026-12-25T08:00:12Z",
-  "slogan": "See how a heading becomes a slogan",
+  "tag": "v0.6.0",
+  "sha": "76d4071177d0a99efe8cc3e584a1cac0d59d0aa5",
+  "published_at": "2026-12-27T19:20:22Z",
+  "slogan": "Zero-network check from local inputs",
   "links": {
-    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.5.0"
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.6.0"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "changelog-action",
-      "tag": "v0.5.0",
-      "notes": "https://changelog-action.octolab.org/changelog/v0.5.0/",
-      "slogan": "See how a heading becomes a slogan"
+      "tag": "v0.6.0",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.6.0/",
+      "slogan": "Zero-network check from local inputs"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.5.0 <0.6.0",
+  "tool_version_range": ">=0.6.0 <0.7.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:5aa4851fdfdb6354d3d6bc8773947f4bebf8392a7e5d08fdba7c63c0dd0877c6"
+  "digest": "sha256:c68729b9f7fc0f45511b9b4e116a51ad4ce00359e528b5ae924828aa9e0b598d"
 }
