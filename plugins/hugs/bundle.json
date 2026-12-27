@@ -30,8 +30,8 @@
     },
     "changelog": {
       "from": "changelog-action:changelog-action",
-      "source": "sha256:5aa4851fdfdb6354d3d6bc8773947f4bebf8392a7e5d08fdba7c63c0dd0877c6",
-      "copy": "sha256:ea3c94cdf85e685d97ac41c019456a0031932c1f260e74eb6c1673c39eb2847f"
+      "source": "sha256:c68729b9f7fc0f45511b9b4e116a51ad4ce00359e528b5ae924828aa9e0b598d",
+      "copy": "sha256:f29e25bb5d8a971fef08bc67ad892c739ddaf049b75ee2a068198f81dcbafac3"
     }
   }
 }
