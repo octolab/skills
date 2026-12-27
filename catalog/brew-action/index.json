@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.4.0",
-  "sha": "09afe1c368185ac211cbc136b3a7a9e9733420d0",
-  "published_at": "2026-12-25T07:45:21Z",
-  "slogan": "See how brew-action verifies a checksum",
+  "tag": "v0.4.1",
+  "sha": "96d1820ba4289dac5c41990bbc99dc3b4b1dd9dd",
+  "published_at": "2026-12-27T11:12:20Z",
+  "slogan": "Zero-network check from local inputs",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.4.0"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.4.1"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "brew-action",
-      "tag": "v0.4.0",
-      "notes": "https://brew-action.octolab.org/changelog/v0.4.0/",
-      "slogan": "See how brew-action verifies a checksum"
+      "tag": "v0.4.1",
+      "notes": "https://brew-action.octolab.org/changelog/v0.4.1/",
+      "slogan": "Zero-network check from local inputs"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.0 <0.5.0",
+  "tool_version_range": ">=0.4.1 <0.5.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:840f43e60f1319d952a4544d82f2e71270166b93ab81333288a7e2c799c4abc9"
+  "digest": "sha256:bbb79fd6c70d25933c8d2aa580dbf93b668b6133f9a65cdd76ffc4c2d52b6dae"
 }

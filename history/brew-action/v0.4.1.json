@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.4.1",
+  "sha": "96d1820ba4289dac5c41990bbc99dc3b4b1dd9dd",
+  "published_at": "2026-12-27T11:12:20Z",
+  "listed_at": "2026-12-27T11:13:08Z",
+  "slogan": "Zero-network check from local inputs",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.4.1"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.4.1/",
+    "slogan": "Zero-network check from local inputs"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "brew-action--v0.4.1",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.4.1 <0.5.0"
+}
