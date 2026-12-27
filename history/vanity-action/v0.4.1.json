@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1455367945,
+  "tag": "v0.4.1",
+  "sha": "2e0e97633ed0fbb441a5606f88b38cb0b3eebc4b",
+  "published_at": "2026-12-27T11:24:24Z",
+  "listed_at": "2026-12-27T11:25:15Z",
+  "slogan": "Old tags publish on the latest Go",
+  "links": {
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.4.1"
+  },
+  "notes": {
+    "url": "https://vanity-action.octolab.org/changelog/v0.4.1/",
+    "slogan": "Old tags publish on the latest Go"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "vanity-action--v0.4.1",
+  "skills": [
+    "vanity-action"
+  ],
+  "tool_version_range": ">=0.4.1 <0.5.0"
+}
