@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1455367945,
   "repository": "octomation/vanity-action",
-  "tag": "v0.4.1",
-  "sha": "2e0e97633ed0fbb441a5606f88b38cb0b3eebc4b",
-  "published_at": "2026-12-27T11:24:24Z",
-  "slogan": "Old tags publish on the latest Go",
+  "tag": "v0.5.0",
+  "sha": "d4f69ef39b6f3463c762a035594d705ad144cdd1",
+  "published_at": "2026-12-28T05:08:03Z",
+  "slogan": "Zero-network check from local inputs",
   "links": {
-    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.4.1"
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.5.0"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "vanity-action",
-      "tag": "v0.4.1",
-      "notes": "https://vanity-action.octolab.org/changelog/v0.4.1/",
-      "slogan": "Old tags publish on the latest Go"
+      "tag": "v0.5.0",
+      "notes": "https://vanity-action.octolab.org/changelog/v0.5.0/",
+      "slogan": "Zero-network check from local inputs"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.1 <0.5.0",
+  "tool_version_range": ">=0.5.0 <0.6.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:35d4fb61593938fdd6602fc8587a1ffa0217c31c178599bb436a4dafadc6b6f5"
+  "digest": "sha256:7f7da9f1c3059d0cc7f5a19927ce712189f84b399e7da45bd57c443911a55a9f"
 }
