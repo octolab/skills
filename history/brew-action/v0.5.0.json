@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1479084211,
+  "tag": "v0.5.0",
+  "sha": "02c3a4ad112c73337c400a738c0672d131683615",
+  "published_at": "2026-12-28T04:31:50Z",
+  "listed_at": "2026-12-28T04:32:38Z",
+  "slogan": "Shared event contract and zero-cron CI",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.5.0"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.5.0/",
+    "slogan": "Shared event contract and zero-cron CI"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "brew-action--v0.5.0",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.5.0 <0.6.0"
+}

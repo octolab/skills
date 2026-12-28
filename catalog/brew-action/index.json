@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.4.1",
-  "sha": "96d1820ba4289dac5c41990bbc99dc3b4b1dd9dd",
-  "published_at": "2026-12-27T11:12:20Z",
-  "slogan": "Zero-network check from local inputs",
+  "tag": "v0.5.0",
+  "sha": "02c3a4ad112c73337c400a738c0672d131683615",
+  "published_at": "2026-12-28T04:31:50Z",
+  "slogan": "Shared event contract and zero-cron CI",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.4.1"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.5.0"
   },
   "written_by": "octomation/skills-action@v0.4.4",
   "project": {
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "brew-action",
-      "tag": "v0.4.1",
-      "notes": "https://brew-action.octolab.org/changelog/v0.4.1/",
-      "slogan": "Zero-network check from local inputs"
+      "tag": "v0.5.0",
+      "notes": "https://brew-action.octolab.org/changelog/v0.5.0/",
+      "slogan": "Shared event contract and zero-cron CI"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.4.1 <0.5.0",
+  "tool_version_range": ">=0.5.0 <0.6.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:bbb79fd6c70d25933c8d2aa580dbf93b668b6133f9a65cdd76ffc4c2d52b6dae"
+  "digest": "sha256:423da8fdfbf4c2009f918ba2259b65b47bd016ae091917cb652e6a5f1a06e090"
 }
