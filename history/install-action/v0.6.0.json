@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1474013747,
+  "tag": "v0.6.0",
+  "sha": "c1f6e7e84fda32832e4e9ea0ec20ddca15bcd870",
+  "published_at": "2026-12-28T04:57:37Z",
+  "listed_at": "2026-12-28T04:58:29Z",
+  "slogan": "Zero-network check from local inputs",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.6.0"
+  },
+  "notes": {
+    "url": "https://install-action.octolab.org/changelog/v0.6.0/",
+    "slogan": "Zero-network check from local inputs"
+  },
+  "written_by": "octomation/skills-action@v0.4.4",
+  "ref": "install-action--v0.6.0",
+  "skills": [
+    "install-action"
+  ],
+  "tool_version_range": ">=0.6.0 <0.7.0"
+}
