@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.5.0",
-  "sha": "8cd8de170494f02393883a29004dad44610858d4",
-  "published_at": "2026-12-25T07:55:46Z",
-  "slogan": "See how a skill passes validation",
+  "tag": "v0.6.0",
+  "sha": "5a07de8602c9db6258f7ff9df641c635677c15a1",
+  "published_at": "2026-12-28T05:16:23Z",
+  "slogan": "Zero-network check from local inputs",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.5.0"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.6.0"
   },
-  "written_by": "octomation/skills-action@v0.5.0",
+  "written_by": "octomation/skills-action@v0.6.0",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "skills-action",
-      "tag": "v0.5.0",
-      "notes": "https://skills-action.octolab.org/changelog/v0.5.0/",
-      "slogan": "See how a skill passes validation"
+      "tag": "v0.6.0",
+      "notes": "https://skills-action.octolab.org/changelog/v0.6.0/",
+      "slogan": "Zero-network check from local inputs"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.5.0 <0.6.0",
+  "tool_version_range": ">=0.6.0 <0.7.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:7444fc536956c5ede5c0b86b9e450deaef4b32c3b5a0f4786fd5c03d9a520593"
+  "digest": "sha256:4bb8eaed355c4a3835db35d9d292ae419edd917c009098a40da1e97697984f31"
 }

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.6.0",
+  "sha": "5a07de8602c9db6258f7ff9df641c635677c15a1",
+  "published_at": "2026-12-28T05:16:23Z",
+  "listed_at": "2026-12-28T05:17:17Z",
+  "slogan": "Zero-network check from local inputs",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.6.0"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.6.0/",
+    "slogan": "Zero-network check from local inputs"
+  },
+  "written_by": "octomation/skills-action@v0.6.0",
+  "ref": "skills-action--v0.6.0",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.6.0 <0.7.0"
+}
