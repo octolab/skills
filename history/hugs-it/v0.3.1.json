@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.3.1",
+  "sha": "a996ef8f3462bb0cf8d1eaf3f337e858ade106c3",
+  "published_at": "2026-12-28T18:02:08Z",
+  "listed_at": "2026-12-28T18:05:16Z",
+  "slogan": "Plugins can define their main skill",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.3.1"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.3.1/",
+    "slogan": "Plugins can define their main skill"
+  },
+  "written_by": "octomation/skills-action@v0.6.0",
+  "ref": "hugs-it--v0.3.1",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.3.1 <0.4.0"
+}

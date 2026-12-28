@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 133079269,
   "repository": "octolab/hugs",
-  "tag": "v0.3.0",
-  "sha": "7fcf3a50181f8694f504edc460650fa691c0ed45",
-  "published_at": "2026-12-27T18:57:35Z",
-  "slogan": "Identity by ID and zero-network event checks",
+  "tag": "v0.3.1",
+  "sha": "a996ef8f3462bb0cf8d1eaf3f337e858ade106c3",
+  "published_at": "2026-12-28T18:02:08Z",
+  "slogan": "Plugins can define their main skill",
   "links": {
-    "release": "https://github.com/octolab/hugs/releases/tag/v0.3.0"
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.3.1"
   },
-  "written_by": "octomation/skills-action@v0.4.4",
+  "written_by": "octomation/skills-action@v0.6.0",
   "project": {
     "name": "hugs-it",
     "title": "Hugs",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "hugs",
-      "tag": "v0.3.0",
-      "notes": "https://hugs.octolab.net/changelog/v0.3.0/",
-      "slogan": "Identity by ID and zero-network event checks"
+      "tag": "v0.3.1",
+      "notes": "https://hugs.octolab.net/changelog/v0.3.1/",
+      "slogan": "Plugins can define their main skill"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.3.0 <0.4.0",
+  "tool_version_range": ">=0.3.1 <0.4.0",
   "platforms": null,
   "surface": {
     "embedded": false,
@@ -58,5 +58,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:953029109ca57d8c8e6e3d82fec3cacd3ff8a7f3d088609b618f4303117472cc"
+  "digest": "sha256:5d9ee6a3997b36aa140acaf9476a6e234ac63fef7694f38b8381b9cd07179a93"
 }
