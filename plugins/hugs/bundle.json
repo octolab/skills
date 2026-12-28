@@ -20,8 +20,8 @@
     },
     "vanity": {
       "from": "vanity-action:vanity-action",
-      "source": "sha256:35d4fb61593938fdd6602fc8587a1ffa0217c31c178599bb436a4dafadc6b6f5",
-      "copy": "sha256:82119ea85f92d288c2ff0c559d926289067beb2bb0fe3238b41f1c669decc3b5"
+      "source": "sha256:7f7da9f1c3059d0cc7f5a19927ce712189f84b399e7da45bd57c443911a55a9f",
+      "copy": "sha256:f2868b9ac9d1eeca455de76d927cdf518dfffa9944283a2c71d259cee39de150"
     },
     "skills": {
       "from": "skills-action:skills-action",
