@@ -10,8 +10,8 @@
     },
     "install": {
       "from": "install-action:install-action",
-      "source": "sha256:eee6722db26422d4bf170cd396e0bdcb5a56d2618e966e2f85802e0a3d836484",
-      "copy": "sha256:290487e805865f1114665dbaf59666c24ba34e080c81eed908c6898a04a6fdec"
+      "source": "sha256:85effc89c343582be2aea0c0851b4d0f142ab6b92ebc56285b155d527daf7e9e",
+      "copy": "sha256:948eea4882b40176b0efa45e8d7ac00e4ebb07fd9bf53606a6ad60198575c233"
     },
     "brew": {
       "from": "brew-action:brew-action",
