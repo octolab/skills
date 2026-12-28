@@ -21,9 +21,9 @@ compatibility: >-
   local checkouts offline. Changes on GitHub run under the owner's own gh.
 metadata:
   author: octolab
-  version: "0.3.0"
+  version: "0.3.1"
   tool: hugs-it
-  tool-version-range: ">=0.3.0 <0.4.0"
+  tool-version-range: ">=0.3.1 <0.4.0"
   summary: Deploy and keep a family of Hugs showcases, read their refusals, and send each project to the skill of its channel.
   platforms: macos linux
 ---
@@ -64,10 +64,13 @@ it is copied from
 with the showcase the user named: those skills know no showcase of their
 own. When the skill is not installed, say so and name where it comes from.
 
-The changelog is the one channel without a job of its own in `cd.hub.yml`:
-its announcement runs in the release workflow, and `cd.hub.yml` holds only
-its link, which `changelog-action@octolab` writes. A changelog has no
-revoke: [references/owner.md](references/owner.md#revoke-a-project).
+A multi-channel publisher keeps its changelog job
+(`# hub:publish:changelog v1`) in `cd.hub.yml`, where it passes `links` as
+neighbours, alongside its link region; a standalone project may keep
+`# hub:announce:changelog v1` in the release workflow instead, without
+forced relocation, and never runs both. `changelog-action@octolab` manages
+both shapes. A changelog has no revoke:
+[references/owner.md](references/owner.md#revoke-a-project).
 
 ## Survey
 
