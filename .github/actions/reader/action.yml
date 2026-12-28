@@ -3,7 +3,7 @@ description: Check the published records with the action that writes them.
 runs:
   using: composite
   steps:
-    - uses: octomation/skills-action@1eed8361623bb773dbcd8d7a5ad8a3430193ec7c # v0.4.6
+    - uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
       with:
         command: vet
         path: .

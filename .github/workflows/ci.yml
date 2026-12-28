@@ -104,7 +104,7 @@ jobs:
       - name: Check the bundles
         id: bundles
         continue-on-error: ${{ github.event_name == 'push' }}
-        uses: octolab/hugs@94105dbfd6cc8d94e4054fbc55a8df307489ace1 # v0.2.8
+        uses: octolab/hugs@7fcf3a50181f8694f504edc460650fa691c0ed45 # v0.3.0
         with:
           command: bundle
           mode: check
@@ -142,7 +142,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@1eed8361623bb773dbcd8d7a5ad8a3430193ec7c # v0.4.6
+        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json
