@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.6.0",
-  "sha": "5a07de8602c9db6258f7ff9df641c635677c15a1",
-  "published_at": "2026-12-28T05:16:23Z",
-  "slogan": "Zero-network check from local inputs",
+  "tag": "v0.6.1",
+  "sha": "906953f91edd5919b29e5ff4e3f4613bc0440835",
+  "published_at": "2026-12-29T06:38:24Z",
+  "slogan": "Choose the primary skill",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.6.0"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.6.1"
   },
-  "written_by": "octomation/skills-action@v0.6.0",
+  "written_by": "octomation/skills-action@v0.6.1",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "skills-action",
-      "tag": "v0.6.0",
-      "notes": "https://skills-action.octolab.org/changelog/v0.6.0/",
-      "slogan": "Zero-network check from local inputs"
+      "tag": "v0.6.1",
+      "notes": "https://skills-action.octolab.org/changelog/v0.6.1/",
+      "slogan": "Choose the primary skill"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.6.0 <0.7.0",
+  "tool_version_range": ">=0.6.1 <0.7.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:4bb8eaed355c4a3835db35d9d292ae419edd917c009098a40da1e97697984f31"
+  "digest": "sha256:8164b5d2255f289354a31994c2bc199fe3bb08630bf142163dbb99b508727a2c"
 }
