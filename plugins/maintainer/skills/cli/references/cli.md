@@ -231,6 +231,45 @@ maintainer github contribution lookup 2022/+10
 maintainer github contribution lookup now/-4
 ```
 
+## maintainer github contribution prune
+
+Show the saved forecast and ResetID, or discard that exact state
+
+```text
+maintainer github contribution prune [flags]
+```
+
+Flags:
+
+- `--discard string`: owner only: discard this ResetID after independent verification
+
+## maintainer github contribution push
+
+Run at the checkout root with GITHUB_TOKEN. Preview by default.
+Choose a UTC author time after counting the existing outgoing commits.
+Use --local with files and a message to commit without pushing.
+This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
+and use --apply --include-ahead SHA without files to publish the whole range.
+Use --forecast N to preview N new changes plus the existing outgoing range.
+Otherwise omit files and message to check only the existing outgoing range.
+Use --check to inspect an earlier push. After a lost Git response, run it
+from the original repository on the published branch.
+
+```text
+maintainer github contribution push [files...] [flags]
+```
+
+Flags:
+
+- `--apply`: publish the outgoing range, optionally adding one commit
+- `--check`: verify any outstanding push without publishing
+- `--day stringArray`: past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)
+- `--forecast int`: estimate UTC slots for N new changes without publishing
+- `--include-ahead string`: approve outgoing commits through this full HEAD SHA
+- `--local`: create one local commit without pushing (exclusive with --apply)
+- `-m, --message string`: one-line message for the named files
+- `--week stringArray`: completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)
+
 ## maintainer github contribution snapshot
 
 Prints the contributions of the token owner for a year as a JSON object:
@@ -374,7 +413,7 @@ Flags:
 Shows or installs the agent skills for this release.
 
 The cli skill guides CLI use, review checks structured reports, release
-guides releases of maintainer and Tact Reminders. All three
+guides releases, and contribute checks each calendar push. All four
 ship inside the binary and match its version. These commands work offline,
 need no token and never read .env.
 
@@ -386,7 +425,7 @@ maintainer skill [command]
 
 Write the skills into a directory, each into a folder named after it, with an
 ownership marker next to its SKILL.md: -o skills writes skills/cli, skills/review,
-and skills/release.
+skills/release and skills/contribute.
 
 A new or empty folder is written. --replace replaces a copy that maintainer
 installed and nobody changed since; any other folder is left alone. An extra skill
@@ -401,7 +440,7 @@ Flags:
 
 - `-o, --output string` (required): directory to write the skills into
 - `--replace`: replace a copy that maintainer installed earlier
-- `--skill strings`: skills to write: cli, review, release (default all)
+- `--skill strings`: skills to write: cli, review, release, contribute (default all)
 
 ## maintainer skill info
 
@@ -414,7 +453,7 @@ maintainer skill info [flags]
 Flags:
 
 - `--json`: print one JSON object per skill
-- `--skill strings`: skills to print: cli, review, release (default all)
+- `--skill strings`: skills to print: cli, review, release, contribute (default all)
 
 ## maintainer skill install
 
@@ -436,7 +475,7 @@ Flags:
 - `--agent strings` (required): agents to install for: claude-code, codex
 - `--project`: install into the current directory instead of the user's skills
 - `--replace`: replace a copy that maintainer installed earlier
-- `--skill strings`: skills to install: cli, review, release (default all)
+- `--skill strings`: skills to install: cli, review, release, contribute (default all)
 
 Examples:
 
@@ -457,7 +496,7 @@ maintainer skill show [flags]
 Flags:
 
 - `--file string`: file to print, e.g. references/cli.md (default "SKILL.md")
-- `--skill string`: skill to print: cli, review, release (default "cli")
+- `--skill string`: skill to print: cli, review, release, contribute (default "cli")
 
 ## maintainer skill status
 
@@ -481,7 +520,7 @@ Flags:
 - `--agent strings`: agents to check: claude-code, codex (default all)
 - `--exact`: also fail when a copy differs from this release or a plugin lacks a skill
 - `--json`: print one JSON record per copy
-- `--skill strings`: skills to check: cli, review, release (default all)
+- `--skill strings`: skills to check: cli, review, release, contribute (default all)
 
 ## maintainer status
 

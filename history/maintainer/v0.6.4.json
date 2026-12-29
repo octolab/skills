@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 325270885,
+  "tag": "v0.6.4",
+  "sha": "9a4d36f0544f2b7b04a509a4691d5d4d5c107082",
+  "published_at": "2026-12-29T18:01:55Z",
+  "listed_at": "2026-12-29T18:02:57Z",
+  "slogan": "One confirmed step at a time",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.4"
+  },
+  "notes": {
+    "url": "https://maintainer.octolab.org/changelog/v0.6.4/",
+    "slogan": "One confirmed step at a time"
+  },
+  "written_by": "octomation/skills-action@v0.6.1",
+  "ref": "maintainer--v0.6.4",
+  "skills": [
+    "cli",
+    "review",
+    "release",
+    "contribute"
+  ],
+  "tool_version_range": ">=0.6.4 <0.7.0"
+}

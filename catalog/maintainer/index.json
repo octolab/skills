@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
-  "tag": "v0.6.3",
-  "sha": "0f5c787752b1131b03d1881da037a88f2e1a4882",
-  "published_at": "2026-12-29T11:35:44Z",
-  "slogan": "Three skills, one plugin",
+  "tag": "v0.6.4",
+  "sha": "9a4d36f0544f2b7b04a509a4691d5d4d5c107082",
+  "published_at": "2026-12-29T18:01:55Z",
+  "slogan": "One confirmed step at a time",
   "links": {
-    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.3"
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.4"
   },
   "written_by": "octomation/skills-action@v0.6.1",
   "project": {
@@ -37,7 +37,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "maintainer",
-      "tag": "v0.6.3",
+      "tag": "v0.6.4",
       "package": "formula",
       "service": true
     },
@@ -45,15 +45,15 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "maintainer",
-      "tag": "v0.6.3",
-      "notes": "https://maintainer.octolab.org/changelog/v0.6.3/",
-      "slogan": "Three skills, one plugin"
+      "tag": "v0.6.4",
+      "notes": "https://maintainer.octolab.org/changelog/v0.6.4/",
+      "slogan": "One confirmed step at a time"
     },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "maintainer",
-      "tag": "v0.6.3",
+      "tag": "v0.6.4",
       "since": null,
       "platforms": [
         "darwin/amd64",
@@ -66,7 +66,7 @@
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "maintainer",
-      "tag": "v0.6.3",
+      "tag": "v0.6.4",
       "module": "go.octolab.org/toolset/maintainer",
       "main_packages": [
         "go.octolab.org/toolset/maintainer"
@@ -98,9 +98,17 @@
         "macos",
         "linux"
       ]
+    },
+    {
+      "name": "contribute",
+      "summary": "Forecast the whole list, then publish and verify each change autonomously.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
     }
   ],
-  "tool_version_range": ">=0.6.3 <0.7.0",
+  "tool_version_range": ">=0.6.4 <0.7.0",
   "platforms": [
     "macos",
     "linux"
@@ -111,5 +119,5 @@
     "mcp": false
   },
   "guide": "https://maintainer.octolab.org/agents/",
-  "digest": "sha256:aa5cbd1b3daad99a30faaa0c82195389c52ff7bf8d0d5d25a0fcb34191e5f542"
+  "digest": "sha256:b6d80f1f0fcabaa50ec962868cb64300e99350b9361ba4b1a9f14a54e3ed48fe"
 }

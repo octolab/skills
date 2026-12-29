@@ -13,14 +13,14 @@ description: >-
   .github/.
 license: MIT
 compatibility: >-
-  Requires the maintainer binary >=0.6.3 <0.7.0 on macOS or Linux and Git on
+  Requires the maintainer binary >=0.6.4 <0.7.0 on macOS or Linux and Git on
   PATH. Fetching repositories and reading the live contribution calendar need
   a GitHub token. Status and comparing two snapshots work offline.
 metadata:
   author: octomation
-  version: "0.6.3"
+  version: "0.6.4"
   tool: maintainer
-  tool-version-range: ">=0.6.3 <0.7.0"
+  tool-version-range: ">=0.6.4 <0.7.0"
   summary: Manage local GitHub checkouts, inspect status, run the local hub service, and plan contributions with maintainer.
   platforms: macos linux
 ---
@@ -38,7 +38,7 @@ browser.
 
 ## 1. Check the binary first
 
-This skill describes maintainer `>=0.6.3 <0.7.0`. Before anything else:
+This skill describes maintainer `>=0.6.4 <0.7.0`. Before anything else:
 
 1. Run `maintainer version` and read the `version` line.
 2. Compare it with that range.
@@ -71,6 +71,7 @@ This skill describes maintainer `>=0.6.3 <0.7.0`. Before anything else:
 For a review report of a repository, use the review skill that comes with
 this one: `maintainer:review` in the plugin, or `review` from the binary.
 For a release of octomation/maintainer or tact-app/reminders, follow `maintainer:release`.
+For a reviewed GitHub calendar push, use `maintainer:contribute`.
 
 ## 2. Ground rules
 
@@ -85,8 +86,9 @@ For a release of octomation/maintainer or tact-app/reminders, follow `maintainer
   removed and exits `2`. Ask the user to set the token themselves: for
   `fetch`, in its profile (see §4); for `github contribution`, which reads
   nothing else, as `GITHUB_TOKEN` in the environment.
-- **Leave the checkouts to Git and the user.** maintainer never pushes,
-  merges, resets or deletes, and neither should you on its behalf: don't
+- **Leave the checkouts to Git and the user.** For everyday CLI work, never push,
+  merge, reset or delete. Only the dedicated contribute skill handles
+  explicitly approved publications. Don't
   delete an `orphan`, don't remove a push lock (`no_push`), don't edit the
   state file by hand. Removing a directory, such as an incomplete clone, is
   the user's call.

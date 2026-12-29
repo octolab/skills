@@ -147,7 +147,7 @@ day off because GitHub gives no date for some of their contributions.
 
 ## Install and update this skill
 
-The binary carries cli, review and release for its own version:
+The binary carries cli, review, release and contribute for its own version:
 
 ```sh
 maintainer skill info
@@ -186,3 +186,13 @@ other tools unless explicitly selected; `--skill` picks one skill. `maintainer s
 writes one directory per skill under `skills/`, and
 `maintainer skill show --file references/cli.md` prints one of this skill's
 files.
+
+## Check a calendar push
+
+Follow `maintainer:contribute` for `maintainer github contribution push`.
+Forecast the list with `--forecast N`. Use `--local` for each change in a
+group. Check the committed tree, then publish the tested range once with
+`--apply --include-ahead SHA` and no files. Without either write flag
+the command previews changes. Inspect uncertain outcomes with
+`maintainer github contribution push --check`. Show the saved forecast
+with `maintainer github contribution prune`. Leave discard to the owner.
