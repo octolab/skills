@@ -13,7 +13,7 @@
     },
     {
       "name": "maintainer",
-      "description": "Teach your coding agent to keep a workspace of GitHub checkouts in step with the maintainer CLI",
+      "description": "Use maintainer:cli to manage a workspace of local GitHub checkouts with the maintainer CLI: plan and apply fetch (clone, refresh, move, adopt), check fetch.toml against its schema, read the state and pins, and see branches, uncommitted work, divergence and push locks across checkouts with status. Also runs the local hub, maintainer service, that shows the checkouts and the issues they mirror in one place in the browser, and plans contributions with the GitHub contribution calendar. Use when the user wants to clone or refresh their repositories, find local work across checkouts, run or configure the local hub, or troubleshoot a maintainer command. Not for mirroring GitHub issues into .github/.",
       "source": "./plugins/maintainer"
     },
     {

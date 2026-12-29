@@ -1,22 +1,22 @@
 {
   "schema": 1,
   "type": "skills",
-  "profile": "derived",
+  "profile": "published",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
-  "tag": "v0.6.2",
-  "sha": "8b73de35768ff20dada7cd4930983e92c0513ba4",
-  "published_at": "2026-11-27T18:25:27Z",
-  "slogan": "Room to breathe",
+  "tag": "v0.6.3",
+  "sha": "0f5c787752b1131b03d1881da037a88f2e1a4882",
+  "published_at": "2026-12-29T11:35:44Z",
+  "slogan": "Three skills, one plugin",
   "links": {
-    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.3"
   },
-  "written_by": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.6.1",
   "project": {
     "name": "maintainer",
     "title": "I'm a maintainer",
     "about": "Contribution assistant for open-source projects.",
-    "description": null,
+    "description": "Maintainer helps you track GitHub contributions, find repositories across multiple owners and keep local checkouts up to date.",
     "emoji": "👨‍🔧",
     "url": "https://maintainer.octolab.org/",
     "kind": "service",
@@ -26,33 +26,35 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
+    "license": "MIT",
+    "guides": {
+      "human": "quickstart/",
+      "agent": "agents/"
+    }
   },
-  "thumb": null,
-  "skills": [
+  "neighbors": [
     {
+      "type": "brew",
+      "showcase": "octolab/homebrew-tap",
       "name": "maintainer",
-      "summary": null,
-      "platforms": null
+      "tag": "v0.6.3",
+      "package": "formula",
+      "service": true
     },
     {
-      "name": "review",
-      "summary": null,
-      "platforms": null
-    }
-  ],
-  "tool_version_range": ">=0.6.2 <0.7.0",
-  "platforms": null,
-  "surface": null,
-  "guide": null,
-  "digest": "sha256:51ce06ce5be3b04642a67d6e3de63307b09e81a9cf8285c690c4b039df8d86fa",
-  "neighbors": [
+      "type": "changelog",
+      "showcase": "octolab/changelog",
+      "name": "maintainer",
+      "tag": "v0.6.3",
+      "notes": "https://maintainer.octolab.org/changelog/v0.6.3/",
+      "slogan": "Three skills, one plugin"
+    },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "maintainer",
-      "tag": null,
-      "since": "v0.6.2",
+      "tag": "v0.6.3",
+      "since": null,
       "platforms": [
         "darwin/amd64",
         "darwin/arm64",
@@ -61,22 +63,53 @@
       ]
     },
     {
-      "type": "brew",
-      "showcase": "octolab/homebrew-tap",
-      "name": "maintainer",
-      "tag": null,
-      "package": "formula",
-      "service": true
-    },
-    {
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "maintainer",
-      "tag": "v0.6.2",
+      "tag": "v0.6.3",
       "module": "go.octolab.org/toolset/maintainer",
       "main_packages": [
         "go.octolab.org/toolset/maintainer"
       ]
     }
-  ]
+  ],
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "cli",
+      "summary": "Manage local GitHub checkouts, inspect status, run the local hub service, and plan contributions with maintainer.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "name": "review",
+      "summary": "Write and check structured code, issue, and security review reports for a repository.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "name": "release",
+      "summary": "Prepare and verify stable releases and candidates of maintainer and Tact Reminders.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.6.3 <0.7.0",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "surface": {
+    "embedded": true,
+    "binary": "maintainer",
+    "mcp": false
+  },
+  "guide": "https://maintainer.octolab.org/agents/",
+  "digest": "sha256:aa5cbd1b3daad99a30faaa0c82195389c52ff7bf8d0d5d25a0fcb34191e5f542"
 }

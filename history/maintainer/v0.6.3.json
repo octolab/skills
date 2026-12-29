@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 325270885,
+  "tag": "v0.6.3",
+  "sha": "0f5c787752b1131b03d1881da037a88f2e1a4882",
+  "published_at": "2026-12-29T11:35:44Z",
+  "listed_at": "2026-12-29T11:36:49Z",
+  "slogan": "Three skills, one plugin",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.3"
+  },
+  "notes": {
+    "url": "https://maintainer.octolab.org/changelog/v0.6.3/",
+    "slogan": "Three skills, one plugin"
+  },
+  "written_by": "octomation/skills-action@v0.6.1",
+  "ref": "maintainer--v0.6.3",
+  "skills": [
+    "cli",
+    "review",
+    "release"
+  ],
+  "tool_version_range": ">=0.6.3 <0.7.0"
+}
