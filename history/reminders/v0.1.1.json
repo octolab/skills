@@ -11,7 +11,10 @@
   "links": {
     "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.1"
   },
-  "notes": null,
+  "notes": {
+    "url": "https://reminders.octolab.org/changelog/v0.1.1/",
+    "slogan": "A shorter name for the CLI skill"
+  },
   "written_by": "octomation/skills-action@v0.6.1",
   "ref": "reminders--v0.1.1",
   "skills": [
