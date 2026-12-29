@@ -68,7 +68,7 @@ history/<tool>/<tag>.json           one file per version the catalog listed (#Sk
 plugins/<tool>/
   .claude-plugin/plugin.json        version = the tool release
   provenance.json                   source repository, tag, commit, digest of every skill
-  skills/<tool>/                    exact copy of the tool's main skill at the release tag
+  skills/<main>/                    exact copy of the first skill on the tool's card at the release tag
   skills/<name>/                    exact copy of each extra skill the release published
 plugins/<bundle>/                   a bundle hugs.json declares, built by Hugs: no provenance.json, card, history or tag
   .claude-plugin/plugin.json        no version
@@ -102,16 +102,22 @@ Continuous integration checks both. The repository is not written there:
 Hugs is given it (`github.repository` in the action, `--repository` on the
 command line).
 
-A tool has one main skill, named after the tool, and may publish extra skills
-next to it. Agents show plugin skills as `<plugin>:<skill>`, e.g.
+Hugs uses the first skill on the card as the main skill. The tool name
+identifies the plugin and its version tags. Before publishing a main skill
+with a different name, upgrade the catalog's skills-action checks to a
+release that supports ordered skills.
+
+Agents show plugin skills as `<plugin>:<skill>`, e.g.
 `maintainer:review`. A plugin name belongs to one repository, the one its
 line of `ownership.yml` gives (see [Names](#names)): `publish` refuses a
 plugin name held by another repository. That is a rule of this catalog, not
-of the admission. A skill name is unique
-inside its plugin and may repeat in another plugin. Known limitation: the
-skills CLI installs skills by bare name, so of two skills with one name it
-installs only the first; `discovery` names such a pair in a notice. Claude
-Code and Codex tell them apart by the plugin.
+of the admission. A skill name is unique inside its plugin and may repeat
+in another plugin. Claude Code and Codex tell them apart by the plugin.
+
+For CLI installs, use
+`octolab/skills/plugins/<tool>` or `octolab/skills/plugins/<tool>#<tool>--vX.Y.Z`.
+An install from the catalog root takes only the first match for each name.
+`discovery` names such a pair in a notice.
 
 Claude Code and Codex read the same `.claude-plugin/` manifests. The skills CLI
 follows the catalog's local `./plugins/<tool>` entries; keep every entry
