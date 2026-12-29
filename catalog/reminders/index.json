@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "type": "skills",
-  "profile": "derived",
+  "profile": "published",
   "repository_id": 1477481831,
   "repository": "tact-app/reminders",
-  "tag": "v0.1.0",
-  "sha": "b1034fd9a389f9a48db64c31f5d280efd118d1a4",
-  "published_at": "2026-11-30T16:34:36Z",
-  "slogan": "Reminders with working windows",
+  "tag": "v0.1.1",
+  "sha": "66a7d6d49d04624b19b26a7767732ecd2de85f8a",
+  "published_at": "2026-12-29T09:54:33Z",
+  "slogan": "A shorter name for the CLI skill",
   "links": {
-    "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.0"
+    "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.1"
   },
-  "written_by": "octomation/skills-action@v0.3.0",
+  "written_by": "octomation/skills-action@v0.6.1",
   "project": {
     "name": "reminders",
     "title": "Tact Reminders",
@@ -26,33 +26,27 @@
     "archived": false,
     "fork": false,
     "upstream": null,
-    "license": "MIT"
-  },
-  "thumb": null,
-  "skills": [
-    {
-      "name": "reminders",
-      "summary": null,
-      "platforms": null
-    },
-    {
-      "name": "sync",
-      "summary": null,
-      "platforms": null
+    "license": "MIT",
+    "guides": {
+      "human": "quickstart/",
+      "agent": "agents/"
     }
-  ],
-  "tool_version_range": ">=0.1.0 <0.2.0",
-  "platforms": null,
-  "surface": null,
-  "guide": null,
-  "digest": "sha256:67b9fc7d36843d2d4ed56163e09b40f08f2203977cf64560a9fe0300b711b041",
+  },
   "neighbors": [
+    {
+      "type": "brew",
+      "showcase": "octolab/homebrew-tap",
+      "name": "reminders",
+      "tag": "v0.1.1",
+      "package": "formula",
+      "service": true
+    },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "reminders",
-      "tag": null,
-      "since": "v0.1.0",
+      "tag": "v0.1.1",
+      "since": null,
       "platforms": [
         "darwin/amd64",
         "darwin/arm64",
@@ -61,23 +55,46 @@
       ]
     },
     {
-      "type": "brew",
-      "showcase": "octolab/homebrew-tap",
-      "name": "reminders",
-      "tag": null,
-      "package": "formula",
-      "service": true
-    },
-    {
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "reminders",
-      "tag": "v0.1.0",
+      "tag": "v0.1.1",
       "module": "go.octolab.org/tact/reminders",
       "main_packages": [
         "go.octolab.org/tact/reminders/cmd/reminders",
         "go.octolab.org/tact/reminders/cmd/remindersctl"
       ]
     }
-  ]
+  ],
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "cli",
+      "summary": "Inspect working windows, compare deadlines, manage Markdown reminder notes, and snooze alerts through remindersctl or MCP.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "name": "sync",
+      "summary": "Import or export reminders between a Tact vault and an Apple Reminders list or a portable JSON file with remindersctl.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.1.1 <0.2.0",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "surface": {
+    "embedded": true,
+    "binary": "remindersctl",
+    "mcp": true
+  },
+  "guide": "https://reminders.octolab.org/agents/",
+  "digest": "sha256:2eff45d151de22554731234092430bf6ac6702245135627bd77a3746e4fdc202"
 }

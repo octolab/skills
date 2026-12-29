@@ -1,11 +1,13 @@
 ---
-name: reminders
+name: cli
 description: Manage Tact Reminders in a local Obsidian vault using remindersctl or its MCP tools. Use to inspect today's active windows, compare deadlines, create or edit a note, complete or reopen it, and snooze a notification.
 license: MIT
 metadata:
   tool: reminders
-  version: "0.1.0"
-  tool-version-range: ">=0.1.0 <0.2.0"
+  version: "0.1.1"
+  tool-version-range: ">=0.1.1 <0.2.0"
+  summary: Inspect working windows, compare deadlines, manage Markdown reminder notes, and snooze alerts through remindersctl or MCP.
+  platforms: macos linux
 ---
 
 # Tact Reminders
