@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 133079269,
+  "tag": "v0.4.0",
+  "sha": "7fbbb86f00c5521fe08ff243d4ae1cc403cae3cb",
+  "published_at": "2026-12-31T18:52:31Z",
+  "listed_at": "2026-12-31T18:54:59Z",
+  "slogan": "Install skills with Antigravity",
+  "links": {
+    "release": "https://github.com/octolab/hugs/releases/tag/v0.4.0"
+  },
+  "notes": {
+    "url": "https://hugs.octolab.net/changelog/v0.4.0/",
+    "slogan": "Install skills with Antigravity"
+  },
+  "written_by": "octomation/skills-action@v0.6.1",
+  "ref": "hugs-it--v0.4.0",
+  "skills": [
+    "hugs-it"
+  ],
+  "tool_version_range": ">=0.4.0 <0.5.0"
+}
