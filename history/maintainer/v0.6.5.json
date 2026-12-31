@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 325270885,
+  "tag": "v0.6.5",
+  "sha": "818e0d6046c5c8f710be6354b39f258fb065bef3",
+  "published_at": "2026-12-31T10:58:29Z",
+  "listed_at": "2026-12-31T10:59:33Z",
+  "slogan": "Plan the batch from Git",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.5"
+  },
+  "notes": {
+    "url": "https://maintainer.octolab.org/changelog/v0.6.5/",
+    "slogan": "Plan the batch from Git"
+  },
+  "written_by": "octomation/skills-action@v0.6.1",
+  "ref": "maintainer--v0.6.5",
+  "skills": [
+    "cli",
+    "review",
+    "release",
+    "contribute"
+  ],
+  "tool_version_range": ">=0.6.5 <0.7.0"
+}
