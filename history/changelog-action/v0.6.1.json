@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1480960522,
+  "tag": "v0.6.1",
+  "sha": "01cdfbf4bf65a37dce46d4510fc62bc2bd3e757e",
+  "published_at": "2026-12-31T18:46:49Z",
+  "listed_at": "2026-12-31T18:47:39Z",
+  "slogan": "The full skill fits in Antigravity",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.6.1"
+  },
+  "notes": {
+    "url": "https://changelog-action.octolab.org/changelog/v0.6.1/",
+    "slogan": "The full skill fits in Antigravity"
+  },
+  "written_by": "octomation/skills-action@v0.6.0",
+  "ref": "changelog-action--v0.6.1",
+  "skills": [
+    "changelog-action"
+  ],
+  "tool_version_range": ">=0.6.1 <0.7.0"
+}

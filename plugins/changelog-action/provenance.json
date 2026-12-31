@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "tool": "changelog-action",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "source": {
     "repository": "octomation/changelog-action",
-    "tag": "v0.6.0",
-    "commit": "76d4071177d0a99efe8cc3e584a1cac0d59d0aa5",
+    "tag": "v0.6.1",
+    "commit": "01cdfbf4bf65a37dce46d4510fc62bc2bd3e757e",
     "path": "skills/changelog-action"
   },
   "digest": {
     "algorithm": "octolab-skill-sha256-v1",
-    "value": "sha256:c68729b9f7fc0f45511b9b4e116a51ad4ce00359e528b5ae924828aa9e0b598d"
+    "value": "sha256:9e3f9b4b0465be398ce17f6f93f5698d6d6fa0ec31635e7ca5ff20a755899be2"
   },
-  "publisher": "octomation/skills-action@v0.4.4"
+  "publisher": "octomation/skills-action@v0.6.0"
 }

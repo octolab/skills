@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1480960522,
   "repository": "octomation/changelog-action",
-  "tag": "v0.6.0",
-  "sha": "76d4071177d0a99efe8cc3e584a1cac0d59d0aa5",
-  "published_at": "2026-12-27T19:20:22Z",
-  "slogan": "Zero-network check from local inputs",
+  "tag": "v0.6.1",
+  "sha": "01cdfbf4bf65a37dce46d4510fc62bc2bd3e757e",
+  "published_at": "2026-12-31T18:46:49Z",
+  "slogan": "The full skill fits in Antigravity",
   "links": {
-    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.6.0"
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.6.1"
   },
-  "written_by": "octomation/skills-action@v0.4.4",
+  "written_by": "octomation/skills-action@v0.6.0",
   "project": {
     "name": "changelog-action",
     "title": "Changelog action",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "changelog-action",
-      "tag": "v0.6.0",
-      "notes": "https://changelog-action.octolab.org/changelog/v0.6.0/",
-      "slogan": "Zero-network check from local inputs"
+      "tag": "v0.6.1",
+      "notes": "https://changelog-action.octolab.org/changelog/v0.6.1/",
+      "slogan": "The full skill fits in Antigravity"
     }
   ],
   "thumb": "thumb.png",
@@ -50,7 +50,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.6.0 <0.7.0",
+  "tool_version_range": ">=0.6.1 <0.7.0",
   "platforms": [
     "macos",
     "linux"
@@ -61,5 +61,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:c68729b9f7fc0f45511b9b4e116a51ad4ce00359e528b5ae924828aa9e0b598d"
+  "digest": "sha256:9e3f9b4b0465be398ce17f6f93f5698d6d6fa0ec31635e7ca5ff20a755899be2"
 }
