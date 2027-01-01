@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
-  "tag": "v0.6.5",
-  "sha": "818e0d6046c5c8f710be6354b39f258fb065bef3",
-  "published_at": "2026-12-31T10:58:29Z",
-  "slogan": "Plan the batch from Git",
+  "tag": "v0.6.6",
+  "sha": "c35451ff25e211bb1ed6460aa3bd981c74c8694f",
+  "published_at": "2027-01-01T16:04:15Z",
+  "slogan": "Use today’s remaining slots",
   "links": {
-    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.5"
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.6"
   },
   "written_by": "octomation/skills-action@v0.6.1",
   "project": {
@@ -37,7 +37,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "maintainer",
-      "tag": "v0.6.5",
+      "tag": "v0.6.6",
       "package": "formula",
       "service": true
     },
@@ -45,15 +45,15 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "maintainer",
-      "tag": "v0.6.5",
-      "notes": "https://maintainer.octolab.org/changelog/v0.6.5/",
-      "slogan": "Plan the batch from Git"
+      "tag": "v0.6.6",
+      "notes": "https://maintainer.octolab.org/changelog/v0.6.6/",
+      "slogan": "Use today’s remaining slots"
     },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "maintainer",
-      "tag": "v0.6.5",
+      "tag": "v0.6.6",
       "since": null,
       "platforms": [
         "darwin/amd64",
@@ -66,7 +66,7 @@
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "maintainer",
-      "tag": "v0.6.5",
+      "tag": "v0.6.6",
       "module": "go.octolab.org/toolset/maintainer",
       "main_packages": [
         "go.octolab.org/toolset/maintainer"
@@ -108,7 +108,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.6.5 <0.7.0",
+  "tool_version_range": ">=0.6.6 <0.7.0",
   "platforms": [
     "macos",
     "linux"
@@ -119,5 +119,5 @@
     "mcp": false
   },
   "guide": "https://maintainer.octolab.org/agents/",
-  "digest": "sha256:25fe6cf130d1c1c0372b4e78b5b6c9b31544910a7ccdf9a9e9294e84d44b17b5"
+  "digest": "sha256:24076c1517b1f7c04e825674481448c1a9737ce9f4242a119be96780d9171644"
 }

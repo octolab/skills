@@ -1,33 +1,33 @@
 {
   "schema": 1,
   "tool": "maintainer",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "source": {
     "repository": "octomation/maintainer",
-    "tag": "v0.6.5",
-    "commit": "818e0d6046c5c8f710be6354b39f258fb065bef3",
+    "tag": "v0.6.6",
+    "commit": "c35451ff25e211bb1ed6460aa3bd981c74c8694f",
     "path": "skills/cli"
   },
   "digest": {
     "algorithm": "octolab-skill-sha256-v1",
-    "value": "sha256:25fe6cf130d1c1c0372b4e78b5b6c9b31544910a7ccdf9a9e9294e84d44b17b5"
+    "value": "sha256:24076c1517b1f7c04e825674481448c1a9737ce9f4242a119be96780d9171644"
   },
   "skills": {
     "cli": {
       "path": "skills/cli",
-      "digest": "sha256:25fe6cf130d1c1c0372b4e78b5b6c9b31544910a7ccdf9a9e9294e84d44b17b5"
+      "digest": "sha256:24076c1517b1f7c04e825674481448c1a9737ce9f4242a119be96780d9171644"
     },
     "review": {
       "path": "skills/review",
-      "digest": "sha256:9a4a81025634eace2e5ebdf864e8dab306a0d17b942f9e7cea2ea4d4bf698ebe"
+      "digest": "sha256:aba997fef5fc0e6dbda812f0b71d66238e6934119ebef14d7cf7f3095ff34bc2"
     },
     "release": {
       "path": "skills/release",
-      "digest": "sha256:14b1bcf5ef89523b33ff604abcc6c16aa1a15ee10e469b00cdb776edd4c6f682"
+      "digest": "sha256:dfa53d1986eb58bddd441d02fafe32e835f2152d260a030b5845d31bd6e8985e"
     },
     "contribute": {
       "path": "skills/contribute",
-      "digest": "sha256:93f044f65654fd844fa6c0d01c973561f977420f494bb490140ffcafd097b6e6"
+      "digest": "sha256:009416b7b2564881600a2a58a7e647cec3b98dd8db0e9c9c0eb0472de1be1910"
     }
   },
   "publisher": "octomation/skills-action@v0.6.1"

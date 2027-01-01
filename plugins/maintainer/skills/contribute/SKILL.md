@@ -4,12 +4,12 @@ description: >-
   Forecast and autonomously publish an authorized list of GitHub contributions within daily limits. Use for delayed calendar counts or recovery after an uncertain publication.
 license: MIT
 compatibility: >-
-  Requires maintainer >=0.6.5 <0.7.0, Git and a GitHub token on macOS or Linux.
+  Requires maintainer >=0.6.6 <0.7.0, Git and a GitHub token on macOS or Linux.
 metadata:
   author: octomation
-  version: "0.6.5"
+  version: "0.6.6"
   tool: maintainer
-  tool-version-range: ">=0.6.5 <0.7.0"
+  tool-version-range: ">=0.6.6 <0.7.0"
   summary: Forecast the whole list, then publish and verify each change autonomously.
   platforms: macos linux
 ---
@@ -28,7 +28,9 @@ Run the forecast with the number of **new** items. The CLI includes existing out
 maintainer github contribution push --forecast 3
 ```
 
-Without bounds, use the Git suggestion rule (`suggest --target 25 git/3`): start after the latest author time, use past UTC days and take the higher of 25 and each Sunday week’s peak. Never run Git aliases. When `Inferred` is true, show the resulting `Days` and pin each reviewed date and ceiling with `--day YYYY-MM-DD:N` for writes and subsequent forecasts. Explicit bounds restrict writes. Check every UTC author timestamp from the remote tip through HEAD and each new item. Require parent time < child time, even on the same day. Fill the earliest open UTC day first, including weekends (05:00:00 through 18:59:59). A single suggestion cannot account for unpublished commits. Use the batch forecast for that. Never move to a later date to bypass drift, an omitted date or a lower ceiling. If blocked, stop and forecast again without bounds. A forecast grants no permission to publish.
+Without bounds, use the Git suggestion rule (`suggest --target 25 git/3`): start after the latest author time, consider elapsed seconds through now in UTC and take the higher of 25 and each Sunday week’s peak. Never run Git aliases. When `Inferred` is true, show the resulting `Days` and pin each reviewed date and ceiling with `--day YYYY-MM-DD:N` for writes and subsequent forecasts. Explicit bounds restrict writes. Check every UTC author timestamp from the remote tip through HEAD and each new item. Require parent time < child time, even on the same day. Fill the earliest open UTC day first, including weekends (05:00:00 through 18:59:59). A single suggestion cannot account for unpublished commits. Use the batch forecast for that. Never move to a later date to bypass drift, an omitted date or a lower ceiling. If blocked, stop and forecast again without bounds. A forecast grants no permission to publish.
+
+Pin today with `--day`. Use `--week` only for completed weeks. If no working second has elapsed after HEAD, retry when the next one is available. After closing, earlier unused seconds after HEAD still qualify. A full day requires a later eligible day. If the UTC calendar is incomplete or the month boundary is uncertain, stop and check the profile before retrying. Report the first unscheduled item. Recheck the forecast before writing because more seconds can become available during the day.
 
 Use one multiline message or repeat `-m 'subject' -m 'body'` for separate paragraphs. Preserve lines beginning with `#`. Keep body indentation. Reject empty arguments, outer whitespace around the combined message, co-author trailers and controls except tabs and line feeds.
 

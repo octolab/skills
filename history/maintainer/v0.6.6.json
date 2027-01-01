@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 325270885,
+  "tag": "v0.6.6",
+  "sha": "c35451ff25e211bb1ed6460aa3bd981c74c8694f",
+  "published_at": "2027-01-01T16:04:15Z",
+  "listed_at": "2027-01-01T16:05:20Z",
+  "slogan": "Use today’s remaining slots",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.6"
+  },
+  "notes": {
+    "url": "https://maintainer.octolab.org/changelog/v0.6.6/",
+    "slogan": "Use today’s remaining slots"
+  },
+  "written_by": "octomation/skills-action@v0.6.1",
+  "ref": "maintainer--v0.6.6",
+  "skills": [
+    "cli",
+    "review",
+    "release",
+    "contribute"
+  ],
+  "tool_version_range": ">=0.6.6 <0.7.0"
+}
