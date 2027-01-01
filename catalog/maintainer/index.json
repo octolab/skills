@@ -4,12 +4,12 @@
   "profile": "published",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
-  "tag": "v0.6.6",
-  "sha": "c35451ff25e211bb1ed6460aa3bd981c74c8694f",
-  "published_at": "2027-01-01T16:04:15Z",
-  "slogan": "Use today’s remaining slots",
+  "tag": "v0.6.7",
+  "sha": "a6ea364d13f2a07264540469551d31aa93841c2c",
+  "published_at": "2027-01-01T17:20:01Z",
+  "slogan": "Choose your weekly targets",
   "links": {
-    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.6"
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.7"
   },
   "written_by": "octomation/skills-action@v0.6.1",
   "project": {
@@ -37,7 +37,7 @@
       "type": "brew",
       "showcase": "octolab/homebrew-tap",
       "name": "maintainer",
-      "tag": "v0.6.6",
+      "tag": "v0.6.7",
       "package": "formula",
       "service": true
     },
@@ -45,15 +45,15 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "maintainer",
-      "tag": "v0.6.6",
-      "notes": "https://maintainer.octolab.org/changelog/v0.6.6/",
-      "slogan": "Use today’s remaining slots"
+      "tag": "v0.6.7",
+      "notes": "https://maintainer.octolab.org/changelog/v0.6.7/",
+      "slogan": "Choose your weekly targets"
     },
     {
       "type": "install",
       "showcase": "octolab/install",
       "name": "maintainer",
-      "tag": "v0.6.6",
+      "tag": "v0.6.7",
       "since": null,
       "platforms": [
         "darwin/amd64",
@@ -66,7 +66,7 @@
       "type": "vanity",
       "showcase": "octolab/vanity",
       "name": "maintainer",
-      "tag": "v0.6.6",
+      "tag": "v0.6.7",
       "module": "go.octolab.org/toolset/maintainer",
       "main_packages": [
         "go.octolab.org/toolset/maintainer"
@@ -108,7 +108,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.6.6 <0.7.0",
+  "tool_version_range": ">=0.6.7 <0.7.0",
   "platforms": [
     "macos",
     "linux"
@@ -119,5 +119,5 @@
     "mcp": false
   },
   "guide": "https://maintainer.octolab.org/agents/",
-  "digest": "sha256:24076c1517b1f7c04e825674481448c1a9737ce9f4242a119be96780d9171644"
+  "digest": "sha256:396c1b2e42f7d41f0e9351583ea55b58717c211f6ba53d5bd7e3625c21546578"
 }
