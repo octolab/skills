@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 1424309016,
+  "tag": "v0.7.0",
+  "sha": "3d2156e58aac7fc84006c62f1599812ed24a2c42",
+  "published_at": "2027-01-02T11:06:03Z",
+  "listed_at": "2027-01-02T11:06:49Z",
+  "slogan": "Publish native Antigravity plugins",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.7.0"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.7.0/",
+    "slogan": "Publish native Antigravity plugins"
+  },
+  "written_by": "octomation/skills-action@v0.7.0",
+  "ref": "skills-action--v0.7.0",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.7.0 <0.8.0"
+}

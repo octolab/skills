@@ -4,14 +4,14 @@
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
-  "tag": "v0.6.1",
-  "sha": "906953f91edd5919b29e5ff4e3f4613bc0440835",
-  "published_at": "2026-12-29T06:38:24Z",
-  "slogan": "Choose the primary skill",
+  "tag": "v0.7.0",
+  "sha": "3d2156e58aac7fc84006c62f1599812ed24a2c42",
+  "published_at": "2027-01-02T11:06:03Z",
+  "slogan": "Publish native Antigravity plugins",
   "links": {
-    "release": "https://github.com/octomation/skills-action/releases/tag/v0.6.1"
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.7.0"
   },
-  "written_by": "octomation/skills-action@v0.6.1",
+  "written_by": "octomation/skills-action@v0.7.0",
   "project": {
     "name": "skills-action",
     "title": "Skills action",
@@ -34,9 +34,9 @@
       "type": "changelog",
       "showcase": "octolab/changelog",
       "name": "skills-action",
-      "tag": "v0.6.1",
-      "notes": "https://skills-action.octolab.org/changelog/v0.6.1/",
-      "slogan": "Choose the primary skill"
+      "tag": "v0.7.0",
+      "notes": "https://skills-action.octolab.org/changelog/v0.7.0/",
+      "slogan": "Publish native Antigravity plugins"
     }
   ],
   "thumb": "thumb.png",
@@ -51,7 +51,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.6.1 <0.7.0",
+  "tool_version_range": ">=0.7.0 <0.8.0",
   "platforms": [
     "macos",
     "linux",
@@ -63,5 +63,5 @@
     "mcp": false
   },
   "guide": null,
-  "digest": "sha256:8164b5d2255f289354a31994c2bc199fe3bb08630bf142163dbb99b508727a2c"
+  "digest": "sha256:10a7bec8041d302a21d3df8c1e84eba669831598517b9c940dbbd0338afab9dc"
 }
