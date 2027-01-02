@@ -7,7 +7,7 @@ name: Bundles delivery
 # or of this workflow builds them on the head of main; when nothing differs
 # from what Hugs builds, the run ends there.
 #
-# The job build runs Hugs, vet of skills-action, claude and codex with a
+# The job build runs Hugs, vet of skills-action, agy, claude and codex with a
 # read-only token and leaves a plan of the commit as an artifact; the job
 # commit, the only one with the right to write, runs no code but
 # .github/scripts/commit.mjs of the commit the plan was built on. It holds the
@@ -25,6 +25,8 @@ on:
     paths:
       - '.claude-plugin/marketplace.json'
       - '.github/scripts/commit.mjs'
+      - '.github/scripts/antigravity.mjs'
+      - '.github/actions/antigravity/**'
       - '.github/workflows/cd.bundles.yml'
       - '.github/actions/reader/**'
       - 'hugs.json'
@@ -106,6 +108,10 @@ jobs:
       - name: Check the records of the showcase
         if: steps.changed.outputs.any == 'true'
         uses: ./.github/actions/reader
+      - name: Validate, install, update and remove the rebuilt plugins with Antigravity
+        if: steps.changed.outputs.any == 'true'
+        uses: ./.github/actions/antigravity
+        with: { check: local }
       - name: Install the agent CLIs
         if: steps.changed.outputs.any == 'true'
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"

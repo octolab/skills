@@ -23,7 +23,7 @@ in the lock of the family it carries. Read this before changing anything.
 | `plugins/<tool>/` | `publish` of the tool's release | never, except [removing a tool](#removing-a-tool); a published skill is frozen |
 | `catalog/<tool>/index.json`, `catalog/<tool>/thumb.png` | `publish`, or once `describe` of the initial filling | never, except [removing a tool](#removing-a-tool) |
 | `history/<tool>/<tag>.json` | `publish`, or once the initial filling | never, except [removing a tool](#removing-a-tool) |
-| `plugins/<tool>/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | `publish` (`describe` does not write them) | never, except [removing a tool](#removing-a-tool) |
+| `plugins/<tool>/.antigravity-plugin/plugin.json`, `plugins/<tool>/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | `publish` (`describe` does not write them) | never, except [removing a tool](#removing-a-tool) |
 | `plugins/<bundle>/` and its entry of `.claude-plugin/marketplace.json` | `hugs bundle`: `cd.bundles.yml`, or a maintainer with a change of `bundles` | never, see [Bundles](#bundles) |
 | `README.md`, `AGENTS.md`, `.github/` | maintainers | yes |
 
@@ -66,12 +66,14 @@ catalog/<tool>/thumb.png            the picture a card names
 history/<tool>/<tag>.json           one file per version the catalog listed (#SkillsVersion): day, slogan, release note, skills, the showcase tag
 .claude-plugin/marketplace.json     catalog "octolab" for Claude Code, Codex and the skills CLI
 plugins/<tool>/
-  .claude-plugin/plugin.json        version = the tool release
+  .antigravity-plugin/plugin.json   native descriptor for direct GitHub installation
+  .claude-plugin/plugin.json        same descriptor, version = the tool release
   provenance.json                   source repository, tag, commit, digest of every skill
   skills/<main>/                    exact copy of the first skill on the tool's card at the release tag
   skills/<name>/                    exact copy of each extra skill the release published
 plugins/<bundle>/                   a bundle hugs.json declares, built by Hugs: no provenance.json, card, history or tag
-  .claude-plugin/plugin.json        no version
+  .antigravity-plugin/plugin.json   native descriptor, no version
+  .claude-plugin/plugin.json        same descriptor, no version
   bundle.json                       the builder, and for every skill its source and the digests of the source and the copy
   README.md                         how to install it, what it holds and why it has an index and no version
   skills/<name>/                    copy of a published skill, renamed only in the name of its SKILL.md
@@ -86,6 +88,7 @@ plugins/<bundle>/                   a bundle hugs.json declares, built by Hugs: 
 .github/actions/notify/             the Slack notification of a run
 .github/scripts/
   pages.mjs                         the Pages checks, the check of a build against its manifest and the smoke test of the deployed site
+  antigravity.mjs                   native validation and isolated installation checks
   commit.mjs                        the commit of the bundles cd.bundles.yml built, held to the folders of the bundles
 ```
 
@@ -112,13 +115,16 @@ Agents show plugin skills as `<plugin>:<skill>`, e.g.
 line of `ownership.yml` gives (see [Names](#names)): `publish` refuses a
 plugin name held by another repository. That is a rule of this catalog, not
 of the admission. A skill name is unique inside its plugin and may repeat
-in another plugin. Claude Code and Codex tell them apart by the plugin.
+in another plugin. Select the plugin by its direct GitHub URL in
+Antigravity or by its marketplace name in Codex and Claude Code.
 
 For CLI installs, use
 `octolab/skills/plugins/<tool>` or `octolab/skills/plugins/<tool>#<tool>--vX.Y.Z`.
 An install from the catalog root takes only the first match for each name.
 `discovery` names such a pair in a notice.
 
+Antigravity reads `.antigravity-plugin/plugin.json` and loads the same
+`skills/` tree. There is no Antigravity marketplace to maintain here.
 Claude Code and Codex read the same `.claude-plugin/` manifests. The skills CLI
 follows the catalog's local `./plugins/<tool>` entries; keep every entry
 local. Don't add a `bin/` or `CLAUDE.md` to a plugin root, or `SKILL.md` files
@@ -427,8 +433,9 @@ Bundles delivery (`cd.bundles.yml`) runs on a push to `main` that touches
 the author of a bundle), `.github/scripts/commit.mjs` or itself, and by
 hand; its runs take turns. The job build, with a read-only token, checks out
 the head of `main`, runs `command: bundle` of Hugs and ends when nothing
-changed; otherwise it runs `vet`, `claude plugin validate` and installs the
-changed bundles with Codex, then leaves the plan of the commit (its base,
+changed. Otherwise it runs `vet`, validates and installs with Antigravity,
+runs `claude plugin validate` and installs the changed bundles with Codex.
+It then leaves the plan of the commit (its base,
 the builder, the bundles, the files added and deleted) as an artifact. The
 job commit, with `contents: write` and `actions: write`, runs no code but
 `.github/scripts/commit.mjs` of the base. It refuses a path outside
@@ -445,25 +452,43 @@ it made. If the commit landed and a dispatch failed, dispatch them by hand
 with the commit the run names: `gh workflow run ci.yml -f ref=<sha>` and
 `gh workflow run ci.install.yml -f only=bundles -f ref=<sha>`.
 
+## Migrating to native Antigravity plugins
+
+1. Publish the shorter changelog-action skill first. The old standalone
+   and bundled copies exceed the 24,000-byte UTF-8 body limit in agy 1.6.5.
+   Release Hugs v0.4.0 with the current publisher. Keep the current
+   bundle writer until the compatible reader is in place.
+2. Before the first dual publication, pin the reviewed skills-action
+   v0.7.0 release commit in `.github/actions/reader/action.yml`, `ci.yml`
+   and `ci.install.yml` together. Keep `mode: transition`. Confirm the shared
+   reader passes before tagging skills-action, whose own release publishes
+   the first dual plugin. Only legacy writers may omit the native
+   descriptor. A broken or divergent descriptor always fails.
+3. Pin Hugs v0.4.0 in every workflow using its signed release commit.
+   Regenerate the bundles with that version (see [Building the
+   bundles](#building-the-bundles)) and check the resulting inventory in
+   the same change. Each plugin shares one skill tree and two equal
+   manifests. Bundles stay versionless.
+4. Upgrade the publishers to the new skills-action and rerun their
+   `cd.hub.yml` for the current tags. This fills in the descriptor on
+   `main` and preserves frozen skill bytes, provenance and original tags.
+   Check a fresh release tag with both manifests and the historical
+   `hugs-it--v0.3.1` through conversion. Once all current entries pass
+   `vet . --mode strict`, switch the shared reader to `mode: strict`.
+   Confirm Continuous integration and Documentation delivery both pass.
+   If a check fails, fix the publication or the bundle at its source.
+   Never move a tag or edit a published copy by hand.
+
 ## The transition to contract 1
 
 The records of the catalog were moved to contract 1 once, in place: the
 cards and the files of versions lost their addresses and commands, the
 neighbours became links to their showcases, `hub.json` and `catalog.json`
 gave way to `hugs.json`, and the site build of the catalog gave way to
-Hugs. Three cards are still `derived`: indexit, maintainer and reminders.
-What follows, in order:
-
-1. indexit, maintainer and reminders publish with the skills-action of
-   contract 1, with their presentation (the block `hub:presentation`);
-   their cards become `published`. Until then their `plugin.json` and
-   entries of `marketplace.json` stay as the last old publication left
-   them, and `vet` in the mode of the transition names them in its
-   warnings;
-2. when no warning is left and `vet --mode strict` passes, set `mode: strict` in
-   `.github/actions/reader/action.yml`;
-3. the owner removes the variables of generation 1: `HUB_PROVENANCE*` and
-   `HUB_MAINTAINERS` of this repository (nothing here reads them).
+Hugs. The cards of indexit, maintainer and reminders are now `published`.
+Finish the native plugin migration above before switching the reader to
+strict. The owner can then remove the generation 1 variables
+`HUB_PROVENANCE*` and `HUB_MAINTAINERS` of this repository.
 
 A tool whose workflow still pins a skills-action of the contract before
 writes the form before: `vet` and the check of Hugs refuse it, and the site
@@ -490,6 +515,13 @@ Continuous integration (`ci.yml`) runs on every push and pull request:
   bundle that is not what Hugs builds from its sources. A publication always
   comes before `cd.bundles.yml` builds the bundles again, so on a push it
   only leaves a notice; a pull request, a dispatch and the schedule fail;
+- Antigravity CLI pinned by version and archive SHA-512 in
+  `.github/actions/antigravity/action.yml`. Run `agy plugin validate
+  --strict` for native releases. For a bundle, `validate --json` permits
+  only the warning that the marketplace cannot list a versionless plugin.
+  Install all plugins in an empty profile, change each temporary source,
+  reinstall, compare skill names and bytes again, then uninstall everything.
+  Run locally with `node .github/scripts/antigravity.mjs local`.
 - `claude plugin validate` of the marketplace and of every plugin;
 - installing every plugin from the working tree with Claude Code and Codex,
   a bundle at the version `local`.
@@ -507,17 +539,23 @@ transition` (needs `cue` v0.18 in `PATH`); the check of the contract:
 Continuous integration (install) (`ci.install.yml`) installs a published
 tag from GitHub through every channel and compares every skill that
 `inspect` reads from the tag with the tool's release: each new tag, weekly
-and on a change of the workflow. It also builds the site with Hugs and runs
-the `claude` and `codex` commands its index offers for every card, twice.
+and on a change of the workflow or its Antigravity checker. The default
+matrix includes the old `hugs-it--v0.3.1` tag. Fetch the checker at the
+workflow revision so the old tag needs no change. Antigravity installs
+from each plugin's GitHub URL and must report `source: antigravity` when
+both manifests are present. The card job builds the site with Hugs and
+runs the Antigravity, Codex and Claude Code commands twice. It keeps both
+`maintainer:cli` and `reminders:cli` installed together in Antigravity.
 The skills CLI installs a tool by the path of its plugin,
 `octolab/skills/plugins/<tool>#<tag>`: by the bare repository it would take
 a copy in a bundle for a skill of the same name. The job of the bundles
 installs every bundle of `hugs.json` from one commit of `main`, the input
-`ref` or the head, with Codex (`--ref`), the skills CLI
+`ref` or the head, with Antigravity, Codex (`--ref`), the skills CLI
 (`octolab/skills/plugins/<bundle>#<ref> --skill '*'`) and Claude Code, and
-compares every skill with the folder of the bundle. Claude Code installs
-only the head of the branch: when `main` has moved past `ref`, its check
-ends with a notice. `only: bundles` runs this job alone; a tag skips it.
+compares every skill with the folder of the bundle. Antigravity accepts a
+branch or tag in the URL. It and Claude Code install the current branch
+head, so when `main` has moved past `ref`, their checks end with a notice.
+`only: bundles` runs this job alone. A tag skips it.
 
 Repository doctor (`doctor.yml`) runs daily: it compares the Pages settings
 with `.github/settings.json`, and Settings → Actions with its
@@ -535,8 +573,8 @@ every workflow monthly, or of one workflow by hand. Documentation delivery
 and the cleanup notify Slack through `.github/actions/notify` when the
 secret `SLACK_WEBHOOK` is set.
 
-Not covered automatically: upgrading an installed plugin from one release to
-the next. Codex accepts only git hosts for upgradable catalogs, so this needs
+Upgrading an installed Codex plugin still needs manual testing.
+Codex accepts only git hosts for upgradable catalogs, so this needs
 two real releases. It was checked by hand with maintainer releases up to
 v0.6.2; check it again when a channel changes how it upgrades plugins.
 

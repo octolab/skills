@@ -7,17 +7,21 @@ is proven or moved into an issue.
 
 ## Watch
 
-### The transition to contract 1
+### Native Antigravity plugins
 
-- [ ] **When indexit, maintainer and reminders publish with the skills-action
-  of contract 1**: each publication writes a `published` card, its
-  `neighbors` and the file of its version (`history/<tool>/<tag>.json`);
-  Documentation delivery deploys and the page of the tool lists the
-  version. Once `vet` in the mode of the transition names no tool in its
-  warnings and `vet --mode strict` passes on main, switch `mode: transition`
-  to `mode: strict` in `.github/actions/reader/action.yml`.
-  Verify both CI and Documentation delivery with the shared reader. If
-  either fails, keep transition mode and investigate the failing records.
+- [ ] After the reader upgrade, bundle regeneration and republication on
+  `main`, run the [HUGS-105](https://github.com/octolab/hugs/issues/108)
+  install matrix. A new catalog tag and the versionless Hugs bundle must
+  report `source: antigravity` with the exact files, while
+  `hugs-it--v0.3.1` still reports `source: claude-code`. Check both
+  `cli` skills, reinstall and uninstall, and all three other clients.
+- [ ] After that matrix passes, complete the contract 1 checks for
+  indexit, maintainer and reminders. Verify their `published` cards,
+  neighbors, history and versions on the deployed pages. When the reader
+  has no transition warnings and `vet . --mode strict` passes on `main`,
+  set `mode: strict` in `.github/actions/reader/action.yml` and verify CI
+  and Documentation delivery. If any check fails, keep transition mode,
+  identify the publisher or builder and fix it without moving a tag.
 
 ## Checks by occasion
 

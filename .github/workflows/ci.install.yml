@@ -3,7 +3,7 @@ name: Continuous integration (install)
 # Installs a published skill from GitHub through every channel, the way users
 # do, and compares each installed copy with the tool's release. Runs for each
 # new <tool>--v* tag and weekly for the latest tag of every tool; older tags
-# are checked only on demand, through the tag input. A change of this
+# are checked on demand, plus the immutable hugs-it--v0.3.1 conversion test. A change of this
 # workflow runs it for the latest tags too, so a new pin of the action runs
 # before the next publication does.
 #
@@ -15,11 +15,11 @@ name: Continuous integration (install)
 on:
   pull_request:
     branches: [ main ]
-    paths: [ .github/workflows/ci.install.yml ]
+    paths: [ .github/workflows/ci.install.yml, .github/actions/antigravity/**, .github/scripts/antigravity.mjs ]
   push:
     branches: [ main ]
     tags: [ '*--v*' ]
-    paths: [ .github/workflows/ci.install.yml ] # tag pushes ignore paths
+    paths: [ .github/workflows/ci.install.yml, .github/actions/antigravity/**, .github/scripts/antigravity.mjs ] # tag pushes ignore paths
   schedule:
     - cron: 0 7 * * 1 # at 07:00 on Monday, UTC
   workflow_dispatch:
@@ -67,7 +67,7 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = tag ]; then tags="${GITHUB_REF_NAME}"
           elif [ -n "${INPUT_TAG}" ]; then tags="${INPUT_TAG}"
           else
-            tags=''
+            tags='hugs-it--v0.3.1'
             for dir in plugins/*/; do
               # a tool has its provenance.json; a bundle has none, and no tag
               [ -f "${dir}provenance.json" ] || continue
@@ -77,7 +77,7 @@ jobs:
             done
           fi
           # shellcheck disable=SC2016,SC2086 # ${...} is a JavaScript template; one tag per word
-          json="$(node -e 'console.log(JSON.stringify(process.argv.slice(1).map((tag) => {
+          json="$(node -e 'console.log(JSON.stringify([...new Set(process.argv.slice(1))].map((tag) => {
             const [, tool, version] = tag.match(/^([a-z0-9-]+)--v(\d+\.\d+\.\d+)$/) || []
             if (!tool) {
               console.error(`::error::${tag}: not a catalog tag <tool>--vX.Y.Z`)
@@ -105,7 +105,7 @@ jobs:
     steps:
       - name: Checkout the tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { ref: '${{ matrix.tag }}' }
+        with: { ref: '${{ matrix.tag }}', persist-credentials: false }
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
@@ -117,7 +117,7 @@ jobs:
       # against its digest and the plugin holding exactly these folders.
       - name: Read the published skills
         id: published
-        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
+        uses: octomation/skills-action@3d2156e58aac7fc84006c62f1599812ed24a2c42 # v0.7.0
         with:
           command: inspect
           tool: ${{ matrix.tool }}
@@ -135,6 +135,20 @@ jobs:
           while read -r name path; do
             diff -r "${src}/${path}" "plugins/${TOOL}/skills/${name}"
           done <<<"${skills}"
+
+      # Older catalog tags have neither this action nor its checker.
+      - name: Checkout the Antigravity checker at the workflow revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: checks
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Validate, install, check and remove the tag with Antigravity
+        uses: ./checks/.github/actions/antigravity
+        with:
+          check: tag
+          tag: ${{ matrix.tag }}
 
       - name: Install with the skills CLI
         env:
@@ -218,6 +232,9 @@ jobs:
           out: _site
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+      - name: Check the Antigravity commands and install each card twice
+        uses: ./.github/actions/antigravity
+        with: { check: cards }
       - name: Run the commands claude and codex of every card twice
         env:
           CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude
@@ -248,8 +265,8 @@ jobs:
   # The bundles of hugs.json from GitHub through every channel, against
   # plugins/<bundle>/ of one commit: the ref input (cd.bundles.yml passes
   # the commit it made), else the head of main. Codex and the skills CLI
-  # take that commit. Claude Code clones the branch and takes no commit:
-  # when main has moved past it, its check ends with a notice, since the
+  # take that commit. Antigravity and Claude Code clone the branch:
+  # when main has moved past it, those checks end with a notice, since the
   # newer commit gets a check of its own. A tag holds no bundle to check.
   bundles:
     name: Install the bundles
@@ -276,6 +293,19 @@ jobs:
       - name: Install the agent CLIs
         if: steps.bundles.outputs.bundles != ''
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
+
+      - name: Checkout the Antigravity checker at the workflow revision
+        if: steps.bundles.outputs.bundles != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: checks
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Validate, install, check and remove the bundles with Antigravity
+        if: steps.bundles.outputs.bundles != ''
+        uses: ./checks/.github/actions/antigravity
+        with: { check: bundles }
 
       # a bundle has no version: Codex installs it as local
       - name: Install, check and remove with Codex

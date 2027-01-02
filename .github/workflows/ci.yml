@@ -41,6 +41,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ inputs.ref }}
+          persist-credentials: false
       # ci.yml and cd.docs.yml check with the action and ci.install.yml
       # inspects with it: one version for all, whichever file a bump reaches.
       # every uses: of the workflows and the local actions by SHA with its
@@ -93,6 +94,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
+      - name: Check the Antigravity validation and installation rules
+        run: node --test .github/scripts/antigravity.test.mjs
       - name: Install the agent CLIs
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}"
 
@@ -119,6 +122,9 @@ jobs:
       # and what old pins write into marketplace.json
       - name: Check the records of the showcase
         uses: ./.github/actions/reader
+      - name: Validate, install, update and remove the plugins with Antigravity
+        uses: ./.github/actions/antigravity
+        with: { check: local }
       # as the page discovery of the documentation of skills-action gives
       # them: what the skills CLI finds against what the showcase publishes,
       # where check of v0.2 took the input discovery
@@ -142,7 +148,7 @@ jobs:
           " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 
       - name: Compare it with the published skills
-        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
+        uses: octomation/skills-action@3d2156e58aac7fc84006c62f1599812ed24a2c42 # v0.7.0
         with:
           command: discovery
           listing: ${{ runner.temp }}/skills-listing.json

@@ -1,7 +1,7 @@
 # 📚 Skills
 
 OctoLab's catalog of [agent skills](https://agentskills.io) that teach coding
-agents — Claude Code, Codex and others — to use OctoLab command-line tools.
+agents — Antigravity, Codex, Claude Code and others — to use OctoLab command-line tools.
 <!-- 📚 Skills to use OctoLab products. -->
 
 Browse what the catalog holds, with a card and a link to the site of every
@@ -15,12 +15,24 @@ separately.
 
 ## 🧩 Installation
 
-Register the catalog once, then install the skills you need.
+With [Antigravity](https://antigravity.google/docs/plugins/), install a
+plugin directly from GitHub. These commands install Maintainer and show
+its skills.
+
+```sh
+agy plugin install https://github.com/octolab/skills/tree/main/plugins/maintainer
+agy plugin list --json
+```
+
+Run the same install command again to update. Remove the plugin with
+`agy plugin uninstall maintainer`. The plugin path selects the right
+`cli` skill even when both Maintainer and Reminders are installed.
 
 | Agent | Register | Install a skill | Update |
 |:------|:---------|:----------------|:-------|
-| Claude Code | `claude plugin marketplace add octolab/skills` | `claude plugin install <tool>@octolab` | `claude plugin update <tool>@octolab` |
+| Antigravity | — | `agy plugin install https://github.com/octolab/skills/tree/main/plugins/<tool>` | Repeat the install command |
 | Codex | `codex plugin marketplace add octolab/skills` | `codex plugin add <tool>@octolab` | `codex plugin marketplace upgrade octolab` |
+| Claude Code | `claude plugin marketplace add octolab/skills` | `claude plugin install <tool>@octolab` | `claude plugin update <tool>@octolab` |
 | Any agent, via [skills.sh](https://skills.sh/) | — | `npx skills add octolab/skills/plugins/<tool> --skill <skill>` | `npx skills update` |
 
 A plugin is named after its tool. The first skill on its card is the main
@@ -49,10 +61,13 @@ it past what an older binary supports; the skill then tells the agent to use
 the copy embedded in the binary instead. Codex upgrades registered catalogs
 when a session starts; Claude Code does so only if you turn on auto-update.
 
-Each release is also tagged `<tool>--v<version>`. To keep one skill on a
-release (`X.Y.Z` stands for the version you need):
+A catalog tag `<tool>--v<version>` pins the plugin at its original
+publication. Older tags can show `source: claude-code` in Antigravity
+because the CLI converts the old manifest. You do not need Claude Code.
+For a pinned plugin or an individual skill, substitute the version you need.
 
 ```bash
+agy plugin install 'https://github.com/octolab/skills/tree/<tool>--vX.Y.Z/plugins/<tool>'
 npx skills add 'octolab/skills/plugins/<tool>#<tool>--vX.Y.Z' --skill <skill>
 ```
 
@@ -62,8 +77,9 @@ Registering the catalog at a tag pins the whole catalog, every tool included:
 refuses to change the ref of a catalog that is already registered: run
 `codex plugin marketplace remove octolab` first.
 
-A tool that embeds its skill installs the copy that matches the binary, offline:
-`<tool> skill install --agent claude-code` or `--agent codex`.
+A tool that embeds its skills may offer an offline installer. Check
+`<tool> skill install --help` for supported agents. If the binary does
+not list your agent, install the plugin from GitHub.
 
 Use one channel per agent. Two copies of a skill — say, a plugin and an
 installed copy — both load, and an outdated one can mislead the agent.
@@ -73,19 +89,20 @@ installed copy — both load, and an outdated one can mislead the agent.
 A bundle is a plugin that gathers the skills of several tools under one
 name. The catalog builds it from what the tools published here, and builds
 it again after each of their publications; the tools know nothing of it.
-Install it as any plugin, or every skill of it with the skills CLI:
+Install the whole Hugs family with one of these commands.
 
 ```bash
-claude plugin install <bundle>@octolab
-codex plugin add <bundle>@octolab
-npx skills add octolab/skills/plugins/<bundle> --skill '*'
+agy plugin install https://github.com/octolab/skills/tree/main/plugins/hugs
+codex plugin add hugs@octolab
+claude plugin install hugs@octolab
+npx skills add octolab/skills/plugins/hugs --skill '*'
 ```
 
-A bundle has no version and no tag: Claude Code takes the commit of the
-catalog for its version and Codex installs it as `local`. Both clients are
-expected to update it with the catalog, as their documentation describes;
-an upgrade of a real bundle has not been seen yet. The skills CLI takes the skills one by one: a skill added
-to a bundle later comes only with another `add`. The `README.md` of the
+A bundle has no version or tag. Reinstall it in Antigravity to get the
+current skills and the generated `hugs` index. Codex installs the bundle
+as `local` and Claude Code takes the catalog commit as its version. Use
+their catalog update commands above. The skills CLI needs another
+`add` to pick up new skills in a bundle. The `README.md` of the
 bundle's folder tells what it holds and how its skills are named. The
 bundles are those `hugs.json` declares:
 
@@ -133,7 +150,7 @@ catalog works.
 | `ownership.yml` | the plugin names and the repository that holds each, by id | skills-action `vet` against the records |
 | `catalog/<tool>/` | the card of a tool and its picture | skills-action `vet` against the plugins; Hugs against the contract |
 | `history/<tool>/<tag>.json` | a file per version the catalog listed | the same |
-| `plugins/`, `.claude-plugin/` | the marketplace agents install from | skills-action `vet` and `discovery`, `claude plugin validate`, installs with Claude Code and Codex |
+| `plugins/`, `.claude-plugin/` | one skill tree per plugin and the marketplace | skills-action `vet` and `discovery`, Antigravity and Claude validation, installs with Antigravity, Codex and Claude Code |
 | `plugins/<bundle>/` | a bundle `hugs.json` declares, built by Hugs (`hugs bundle`) | the same, and `hugs bundle --mode check` |
 
 skills-action writes the cards, the files of versions and the marketplace
