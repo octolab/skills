@@ -11,7 +11,7 @@
   "links": {
     "release": "https://github.com/tact-app/reminders/releases/tag/v0.1.1"
   },
-  "written_by": "octomation/skills-action@v0.6.1",
+  "written_by": "octomation/skills-action@v0.7.0",
   "project": {
     "name": "reminders",
     "title": "Tact Reminders",
@@ -101,7 +101,11 @@
   "surface": {
     "embedded": true,
     "binary": "remindersctl",
-    "mcp": true
+    "mcp": true,
+    "agents": [
+      "codex",
+      "claude-code"
+    ]
   },
   "guide": "https://reminders.octolab.org/agents/",
   "digest": "sha256:2eff45d151de22554731234092430bf6ac6702245135627bd77a3746e4fdc202"

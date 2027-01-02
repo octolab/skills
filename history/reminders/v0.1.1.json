@@ -15,7 +15,7 @@
     "url": "https://reminders.octolab.org/changelog/v0.1.1/",
     "slogan": "A shorter name for the CLI skill"
   },
-  "written_by": "octomation/skills-action@v0.6.1",
+  "written_by": "octomation/skills-action@v0.7.0",
   "ref": "reminders--v0.1.1",
   "skills": [
     "cli",
