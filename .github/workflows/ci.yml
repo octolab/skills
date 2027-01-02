@@ -118,8 +118,8 @@ jobs:
       # the cards and the files of versions against contract 1 of Hugs and
       # their agreement with the plugins: provenance.json, the digests of the
       # skill folders and the <tool>--v* tags (fetch-depth: 0), plugin.json
-      # and marketplace.json; transition only tolerates a tool without a card
-      # and what old pins write into marketplace.json
+      # and marketplace.json. Strict mode requires both manifests on main.
+      # The install workflow also checks conversion at a historical tag.
       - name: Check the records of the showcase
         uses: ./.github/actions/reader
       - name: Validate, install, update and remove the plugins with Antigravity

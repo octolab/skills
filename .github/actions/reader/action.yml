@@ -7,4 +7,4 @@ runs:
       with:
         command: vet
         path: .
-        mode: transition
+        mode: strict

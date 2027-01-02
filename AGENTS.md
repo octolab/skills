@@ -245,9 +245,8 @@ the version the workflows pin, and its own deployment:
 - `.github/scripts/pages.mjs`: the Pages settings, the folder of the build
   against its manifest with every card at its version, and after the
   deployment every file of the site against the manifest. Hugs draws cards
-  only: a plugin without its card (`vet` in the mode of the transition
-  warns of it) is in the marketplace but not on the site, and `built`
-  names it in a warning.
+  only. Strict `vet` rejects a published plugin without a card before the
+  build. The standalone `built` check also names it in a warning.
 
 Hugs, taken as the action `octolab/hugs` by the commit of its release, does
 the rest:
@@ -452,7 +451,14 @@ it made. If the commit landed and a dispatch failed, dispatch them by hand
 with the commit the run names: `gh workflow run ci.yml -f ref=<sha>` and
 `gh workflow run ci.install.yml -f only=bundles -f ref=<sha>`.
 
-## Migrating to native Antigravity plugins
+## Native Antigravity plugins
+
+On `main` the shared reader requires matching Antigravity and Claude Code
+manifests for every plugin, including the versionless Hugs bundle. To
+update a plugin, reinstall it from its GitHub directory. Historical tags
+keep the manifests they shipped with.
+
+### Migration order for a legacy showcase
 
 1. Publish the shorter changelog-action skill first. The old standalone
    and bundled copies exceed the 24,000-byte UTF-8 body limit in agy 1.6.5.
@@ -486,8 +492,8 @@ cards and the files of versions lost their addresses and commands, the
 neighbours became links to their showcases, `hub.json` and `catalog.json`
 gave way to `hugs.json`, and the site build of the catalog gave way to
 Hugs. The cards of indexit, maintainer and reminders are now `published`.
-Finish the native plugin migration above before switching the reader to
-strict. The owner can then remove the generation 1 variables
+The reader runs in strict mode. The owner can remove the generation 1
+variables
 `HUB_PROVENANCE*` and `HUB_MAINTAINERS` of this repository.
 
 A tool whose workflow still pins a skills-action of the contract before
@@ -506,7 +512,7 @@ Continuous integration (`ci.yml`) runs on every push and pull request:
 - that the host of `site` of `hugs.json` is `pages.cname` of
   `.github/settings.json`, the domain the Pages serve, and that its
   `marketplace` is the `name` of `.claude-plugin/marketplace.json`;
-- `vet` of skills-action in the mode of the transition; Documentation
+- `vet` of skills-action in strict mode. Documentation
   delivery runs the same `vet` before it builds;
 - `discovery` of skills-action on the list the skills CLI builds for this
   checkout (`resolveSource` of the pinned skills CLI): every published skill
@@ -531,7 +537,7 @@ commit instead of the head.
 
 Locally, the same check of the records: `npx --yes
 github:octomation/skills-action#<the sha .github/actions/reader/action.yml pins> vet . --mode
-transition` (needs `cue` v0.18 in `PATH`); the check of the contract:
+strict` (needs `cue` v0.18 in `PATH`); the check of the contract:
 `node "$HUGS/hub/hugs.mjs" check --root . --repository octolab/skills`
 ([Building the site](#building-the-site)). The tests of the Pages checks:
 `node --test --test-concurrency=1 .github/scripts/*.test.mjs`.
