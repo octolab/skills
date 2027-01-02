@@ -15,7 +15,7 @@
     "url": "https://hugs.octolab.net/changelog/v0.4.0/",
     "slogan": "Install skills with Antigravity"
   },
-  "written_by": "octomation/skills-action@v0.6.1",
+  "written_by": "octomation/skills-action@v0.7.0",
   "ref": "hugs-it--v0.4.0",
   "skills": [
     "hugs-it"
