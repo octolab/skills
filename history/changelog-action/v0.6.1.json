@@ -15,7 +15,7 @@
     "url": "https://changelog-action.octolab.org/changelog/v0.6.1/",
     "slogan": "The full skill fits in Antigravity"
   },
-  "written_by": "octomation/skills-action@v0.6.0",
+  "written_by": "octomation/skills-action@v0.7.0",
   "ref": "changelog-action--v0.6.1",
   "skills": [
     "changelog-action"
