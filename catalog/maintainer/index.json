@@ -11,7 +11,7 @@
   "links": {
     "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.7"
   },
-  "written_by": "octomation/skills-action@v0.6.1",
+  "written_by": "octomation/skills-action@v0.7.0",
   "project": {
     "name": "maintainer",
     "title": "I'm a maintainer",
@@ -116,7 +116,11 @@
   "surface": {
     "embedded": true,
     "binary": "maintainer",
-    "mcp": false
+    "mcp": false,
+    "agents": [
+      "codex",
+      "claude-code"
+    ]
   },
   "guide": "https://maintainer.octolab.org/agents/",
   "digest": "sha256:396c1b2e42f7d41f0e9351583ea55b58717c211f6ba53d5bd7e3625c21546578"

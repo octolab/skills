@@ -15,7 +15,7 @@
     "url": "https://maintainer.octolab.org/changelog/v0.6.7/",
     "slogan": "Choose your weekly targets"
   },
-  "written_by": "octomation/skills-action@v0.6.1",
+  "written_by": "octomation/skills-action@v0.7.0",
   "ref": "maintainer--v0.6.7",
   "skills": [
     "cli",
