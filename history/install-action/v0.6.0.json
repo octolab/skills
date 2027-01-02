@@ -15,7 +15,7 @@
     "url": "https://install-action.octolab.org/changelog/v0.6.0/",
     "slogan": "Zero-network check from local inputs"
   },
-  "written_by": "octomation/skills-action@v0.4.4",
+  "written_by": "octomation/skills-action@v0.7.0",
   "ref": "install-action--v0.6.0",
   "skills": [
     "install-action"
