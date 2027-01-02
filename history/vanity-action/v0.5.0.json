@@ -15,7 +15,7 @@
     "url": "https://vanity-action.octolab.org/changelog/v0.5.0/",
     "slogan": "Zero-network check from local inputs"
   },
-  "written_by": "octomation/skills-action@v0.4.4",
+  "written_by": "octomation/skills-action@v0.7.0",
   "ref": "vanity-action--v0.5.0",
   "skills": [
     "vanity-action"
